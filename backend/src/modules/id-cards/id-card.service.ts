@@ -736,9 +736,9 @@ export const createIdCardService = (tx: any = prisma) => ({
                 student: {
                     ...idCard.student,
                     fullName: idCard.student.name,
-                    photoUrl: idCard.student.photoUrl
-                        ? await getPresignedUrl(idCard.student.photoUrl, 3600)
-                        : '/placeholder-photo.png',
+                    // Inline, not a signed URL: the render sandbox blocks the
+                    // S3 endpoint, and private photos have no public URL.
+                    photoUrl: (await toDataUri(idCard.student.photoUrl)) || '/placeholder-photo.png',
                 },
                 class: {
                     name: idCard.student.section?.class?.name || '',

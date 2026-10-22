@@ -100,7 +100,7 @@ export const createCertificateService = (tx: any = prisma) => ({
                 fatherName: student.fatherName,
                 dateOfBirth: student.dob,
                 gender: student.sex,
-                photoUrl: student.photoUrl,
+                photoUrl: studentPhoto,
             },
             class: {
                 name: student.section?.class?.name || '',

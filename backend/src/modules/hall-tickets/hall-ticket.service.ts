@@ -240,7 +240,7 @@ export const createHallTicketService = (tx: any = prisma) => ({
                 id: student.id,
                 name: student.name,
                 admissionNumber: student.admissionNumber,
-                photoUrl: student.photoUrl,
+                photoUrl: studentPhoto, // already inlined above
                 fatherName: student.fatherName,
                 motherName: student.motherName,
                 dob: student.dob,

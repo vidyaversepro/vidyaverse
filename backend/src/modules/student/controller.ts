@@ -130,6 +130,8 @@ export const controller = {
     async getByToken(request: FastifyRequest, reply: FastifyReply) {
         const { token } = request.params as { token: string };
         const data = await getService(request).findByToken(token);
+        // No membership behind a form link: scope its files to the student's institution.
+        request.storageScope = (data as { institutionId?: string } | null)?.institutionId;
         return reply.send({ success: true, data });
     },
 
@@ -137,6 +139,7 @@ export const controller = {
         const { token } = request.params as { token: string };
         const body = request.body as { tab: string, data: any };
         const data = await getService(request).saveTabByToken(token, body.tab, body.data);
+        request.storageScope = (data as { institutionId?: string } | null)?.institutionId;
         return reply.send({ success: true, data });
     },
 
@@ -150,6 +153,7 @@ export const controller = {
 
             const buffer = await data.toBuffer();
             const result = await getService(request).uploadPhotoByToken(token, buffer);
+            request.storageScope = (result as { institutionId?: string } | null)?.institutionId;
             return reply.send({ success: true, data: result });
         } catch (error: any) {
             if (error.code === 'FST_REQ_FILE_TOO_LARGE') {
