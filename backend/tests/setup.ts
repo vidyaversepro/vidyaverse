@@ -1,6 +1,11 @@
 import { vi, beforeAll, afterAll } from 'vitest';
 import { prisma } from '../src/config/database';
 import { auth } from '../src/lib/auth';
+import { env } from '../src/config/env';
+
+// Most suites create school_admin users without enrolling a second factor;
+// admin-mfa.test.ts turns enforcement back on for itself.
+env.MFA_ENFORCEMENT = 'off';
 
 // Mock Redis
 vi.mock('../src/config/redis', () => {
@@ -32,8 +37,10 @@ vi.mock('../src/config/redis', () => {
     };
 });
 
-// Mock MinIO storage
-vi.mock('../src/config/minio', () => ({
+// Mock MinIO storage. Partial: the pure key-classification helpers stay real
+// (the response-signing hook runs on every request); upload/delete are stubbed.
+vi.mock('../src/config/minio', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../src/config/minio')>()),
     storage: {
         uploadFile: vi.fn().mockResolvedValue('https://storage.example.com/file.pdf'),
         deleteFile: vi.fn().mockResolvedValue(true),

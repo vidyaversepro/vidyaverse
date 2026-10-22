@@ -3,11 +3,12 @@ import fp from 'fastify-plugin';
 import { UnauthorizedError } from '../utils/errors.js';
 
 import { auth } from '../lib/auth.js';
+import { assertMfaSatisfied } from '../lib/mfa-policy.js';
 
 
 declare module 'fastify' {
     interface FastifyRequest {
-        user: { userId: string; email: string; type: string; globalRole?: string } | null;
+        user: { userId: string; email: string; type: string; globalRole?: string; twoFactorEnabled?: boolean } | null;
         institutionId: string | null;
         userRole: {
             role: string;
@@ -34,18 +35,23 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
                 throw new UnauthorizedError('Invalid or missing authentication token');
             }
 
-            request.log?.info({ user: sessionData.user }, 'Session Data User Object');
+            // Id only — the full user object is PII and was logged on every request.
+            request.log?.debug({ userId: sessionData.user.id }, 'Session resolved');
 
             request.user = {
                 userId: sessionData.user.id,
                 email: sessionData.user.email,
                 type: 'access',
-                globalRole: (sessionData.user as any).globalRole || (sessionData.user as any).role || undefined
+                globalRole: (sessionData.user as any).globalRole || (sessionData.user as any).role || undefined,
+                twoFactorEnabled: Boolean((sessionData.user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled),
             };
         } catch (error) {
             request.log?.error({ err: error }, 'Authentication failed');
             throw new UnauthorizedError('Authentication failed');
         }
+        // Outside the try: a missing second factor is a 403 with its own code,
+        // which the SPA turns into a redirect to enrolment — not a 401.
+        await assertMfaSatisfied(request.url, request.user);
     });
 
     // Optional authentication (doesn't fail if no token)

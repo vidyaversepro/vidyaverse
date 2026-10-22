@@ -53,6 +53,17 @@ api.interceptors.response.use(
             );
         }
 
+        // Admin accounts must set up two-factor sign-in before anything else
+        // (backend lib/mfa-policy.ts). Send them to enrolment from wherever they are.
+        if (
+            error.response.status === 403 &&
+            error.response.data?.error?.code === 'MFA_ENROLLMENT_REQUIRED' &&
+            window.location.pathname !== '/security/two-factor'
+        ) {
+            const back = window.location.pathname + window.location.search;
+            window.location.assign(`/security/two-factor?next=${encodeURIComponent(back)}`);
+        }
+
         return Promise.reject(error);
     }
 );

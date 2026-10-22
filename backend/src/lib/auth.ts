@@ -2,6 +2,9 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { jwt } from 'better-auth/plugins/jwt';
 import { oidcProvider } from 'better-auth/plugins/oidc-provider';
+import { twoFactor } from 'better-auth/plugins/two-factor';
+import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import type { BetterAuthPlugin } from 'better-auth';
 import { prisma } from '../config/database.js';
 import { sendEmail } from '../utils/mailer.js';
 import { env } from '../config/env.js';
@@ -11,6 +14,7 @@ import { hashClientSecret } from '../modules/oidc/client-secret-hash.js';
 import { normaliseEmail } from './email/normalise.js';
 import { AUTH_COOKIE_PREFIX } from './auth-cookies.js';
 import { syncUserMemberships } from '../modules/entitlements/capabilities/membership-sync.js';
+import { isMfaEnforced, mfaRequiredFor } from './mfa-policy.js';
 
 const frontendUrl = env.FRONTEND_URL || 'http://localhost:5173';
 
@@ -108,15 +112,56 @@ const baseConfig = {
             '/forget-password': { window: 900, max: 5 },
             '/reset-password': { window: 900, max: 8 },
             '/send-verification-email': { window: 900, max: 5 },
+            // A 6-digit code has 10^6 values; the plugin's own 3-per-10s limit
+            // still allows ~26k guesses a day per IP. Clamp further.
+            '/two-factor/verify-totp': { window: 300, max: 10 },
+            '/two-factor/verify-backup-code': { window: 300, max: 10 },
+            '/two-factor/enable': { window: 300, max: 10 },
+            '/two-factor/disable': { window: 300, max: 10 },
         },
     },
     trustedOrigins,
 } satisfies BetterAuthOptions;
 
+/**
+ * An admin who has not enrolled a second factor must not leave with an OIDC code:
+ * the RPs would then hold a password-only login for the most privileged account.
+ * Send them to enrolment instead, with the authorize URL to resume afterwards.
+ * (API calls are gated separately in plugins/auth.plugin.ts.)
+ */
+const requireMfaBeforeOidc = (): BetterAuthPlugin => ({
+    id: 'vidyaverse-mfa-gate',
+    hooks: {
+        before: [{
+            matcher: (ctx) => ctx.path === '/oauth2/authorize',
+            handler: createAuthMiddleware(async (ctx) => {
+                if (!isMfaEnforced()) return;
+                const session = await getSessionFromCtx(ctx);
+                if (!session) return; // the provider sends anonymous users to loginPage itself
+                const user = session.user as { id: string; globalRole?: string | null; twoFactorEnabled?: boolean | null };
+                if (user.twoFactorEnabled || !(await mfaRequiredFor(user.id, user.globalRole))) return;
+                const resume = `${(env.BETTER_AUTH_URL || '').replace(/\/$/, '')}/api/auth/oauth2/authorize?${new URLSearchParams(ctx.query as Record<string, string>).toString()}`;
+                throw ctx.redirect(`${frontendUrl}/security/two-factor?return_to=${encodeURIComponent(resume)}`);
+            }),
+        }],
+    },
+});
+
+const securityPlugins = [
+    // TOTP second factor (P0-4). Who MUST enrol is decided in lib/mfa-policy.ts;
+    // anyone may opt in. Secrets and backup codes are stored encrypted.
+    twoFactor({
+        issuer: 'Vidyaverse Pro',
+        // "Trust this device" skips the code on that browser for 30 days.
+        trustDeviceMaxAge: 30 * 24 * 60 * 60,
+    }),
+    requireMfaBeforeOidc(),
+];
+
 // OIDC provider is opt-in via OIDC_ENABLED so existing dev/test environments
 // keep their behaviour. When enabled, Vidyaverse becomes an Identity Provider
 // for PDLMS and DigiClassroom (see docs/identity-federation-design.md).
-const plugins = env.OIDC_ENABLED
+const oidcPlugins = env.OIDC_ENABLED
     ? [
           jwt({
               jwks: {
@@ -156,7 +201,7 @@ const plugins = env.OIDC_ENABLED
 
 export const auth = betterAuth({
     ...baseConfig,
-    plugins,
+    plugins: [...securityPlugins, ...oidcPlugins],
     databaseHooks: {
         user: {
             create: {

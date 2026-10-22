@@ -20,6 +20,7 @@ const LandingPage = lazyPage(() => import('@/pages/landing/LandingPage'));
 const LoginPage = lazyPage(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazyPage(() => import('@/pages/auth/RegisterPage'));
 const ForgotPasswordPage = lazyPage(() => import('@/pages/auth/ForgotPasswordPage'));
+const TwoFactorSetupPage = lazyPage(() => import('@/pages/security/TwoFactorSetupPage'));
 const ResetPasswordPage = lazyPage(() => import('@/pages/auth/ResetPasswordPage'));
 const AdminSignupPage = lazyPage(() => import('@/pages/auth/AdminSignupPage'));
 const VerifyEmailPage = lazyPage(() => import('@/pages/auth/VerifyEmailPage'));
@@ -238,6 +239,17 @@ export default function App() {
                         the confirmation. */}
                     <Route path="/verify-email" element={<VerifyEmailPage />} />
                     <Route path="/oauth/consent" element={<ConsentPage />} />
+                    {/* Two-step sign-in enrolment. Outside the dashboard layout on
+                        purpose: an admin who has not enrolled gets 403 from every
+                        data API, so this page uses only the auth endpoints. */}
+                    <Route
+                        path="/security/two-factor"
+                        element={
+                            <ProtectedRoute>
+                                <TwoFactorSetupPage />
+                            </ProtectedRoute>
+                        }
+                    />
 
                     {/* Admin Setup Route */}
                     <Route
