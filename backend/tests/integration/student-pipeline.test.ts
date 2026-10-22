@@ -17,6 +17,7 @@ describe('Student Pipeline Integration Tests', () => {
         // Setup initial data for testing
         const institution = await prisma.institution.create({
             data: {
+                enabledFields: {}, customFields: {}, enabledServices: [],
                 name: 'Test Setup Academy',
                 code: 'TSA',
                 academicYear: '2025-2026',
@@ -96,6 +97,7 @@ describe('Student Pipeline Integration Tests', () => {
         // Create a dummy student
         const student = await prisma.student.create({
             data: {
+                customData: {},
                 institutionId: testInstitutionId,
                 sectionId: testSectionId,
                 name: 'Corrupted Image Tester',

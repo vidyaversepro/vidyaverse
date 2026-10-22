@@ -12,6 +12,7 @@ describe('Institution Service - Secondary Onboarding', () => {
         // Create a dummy institution for testing
         const institution = await prisma.institution.create({
             data: {
+                enabledFields: {}, customFields: {}, enabledServices: [],
                 name: 'Test Onboarding Institution',
                 code: `ONB_${Date.now()} `,
                 academicYear: '2025-2026',
