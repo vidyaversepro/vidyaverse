@@ -31,6 +31,11 @@ const envSchema = z.object({
     R2_PUBLIC_URL: z.string().url('R2_PUBLIC_URL must be a valid URL'),
     R2_REGION: z.string().default('auto'),
 
+    // Extra hosts (comma-separated, host[:port]) the PDF/image renderer may fetch
+    // from. The R2_PUBLIC_URL host is always allowed; everything else is blocked so
+    // a tenant-authored template cannot make the server call internal services.
+    PDF_RENDER_ALLOWED_HOSTS: z.string().default(''),
+
     // AI Enhancement
     GEMINI_API_KEY: z.string().optional(),
     ENABLE_AI_ENHANCEMENT: z.string().transform((v) => v === 'true').default('true'),
