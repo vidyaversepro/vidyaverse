@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { env } from './env.js';
 import { logger } from '../utils/logger.js';
 import { superAdminGuard } from './super-admin-guard.js';
+import { aadhaarProtection } from './aadhaar-protection.js';
 
 declare global {
     // eslint-disable-next-line no-var
@@ -20,6 +21,8 @@ const prismaClientSingleton = () => {
     // Guards the platform-owner role across every User write, whatever the call
     // site. The database enforces the same rules in a trigger.
     client.$use(superAdminGuard());
+    // Encrypts Aadhaar on every Student write and masks it in every result.
+    client.$use(aadhaarProtection());
     return client;
 };
 

@@ -15,6 +15,11 @@ export const logger = pino({
         pid: process.pid,
     },
     timestamp: pino.stdTimeFunctions.isoTime,
+    // Backstop for structured log objects that carry a student row or form payload.
+    redact: {
+        paths: ['aadharNumber', '*.aadharNumber', '*.*.aadharNumber', 'aadhaarCiphertext', '*.aadhaarCiphertext'],
+        censor: '[REDACTED]',
+    },
 });
 
 export function createChildLogger(context: Record<string, unknown>) {
