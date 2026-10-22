@@ -121,6 +121,11 @@ const envSchema = z.object({
     PII_ENCRYPTION_KEY: z.string().optional(),
     PII_ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
 
+    // Two-factor sign-in for administrators (lib/mfa-policy.ts). `enforce` blocks
+    // every API call except enrolment until an admin has set up TOTP; `off` is a
+    // break-glass switch and what the integration suite runs with.
+    MFA_ENFORCEMENT: z.enum(['enforce', 'off']).default('enforce'),
+
     // Better Auth
     BETTER_AUTH_URL: z.string().default('http://localhost:3002'),
     BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),

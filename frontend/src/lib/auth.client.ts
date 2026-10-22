@@ -1,4 +1,5 @@
 import { createAuthClient } from "better-auth/react";
+import { twoFactorClient } from "better-auth/client/plugins";
 
 // Backend runs on port 3002 — Better Auth is mounted at /api/auth/*
 // @ts-ignore
@@ -7,7 +8,10 @@ const apiUrl = import.meta.env.VITE_API_URL || "";
 const baseURL = apiUrl.endsWith('/api/v1') ? apiUrl.replace('/api/v1', '') : apiUrl;
 
 export const authClient = createAuthClient({
-    baseURL
+    baseURL,
+    // Sign-in may answer { twoFactorRedirect: true } instead of a session;
+    // LoginPage handles that itself, so no global redirect here.
+    plugins: [twoFactorClient()],
 });
 
 // Origin of the Better Auth handler (the API host). The SPA and the backend are

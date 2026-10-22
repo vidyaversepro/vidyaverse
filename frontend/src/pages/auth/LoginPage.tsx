@@ -3,13 +3,13 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, ArrowRight, Mail, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Loader2, ArrowRight, Mail, KeyRound, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
-import { signIn, AUTH_BASE } from '@/lib/auth.client';
+import { signIn, authClient, AUTH_BASE } from '@/lib/auth.client';
 import { AuthShell } from './components/AuthShell';
 
 // Schema for Login
@@ -20,12 +20,42 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+// Between the password and the code, better-auth fires its session signal and
+// PublicRoute briefly unmounts this page, which would reset React state back to
+// the password form. Remember the pending step for as long as the server-side
+// challenge lives (better-auth's two_factor cookie: 10 minutes).
+const PENDING_2FA_KEY = 'vv-2fa-pending';
+const PENDING_2FA_TTL_MS = 10 * 60 * 1000;
+
+function isTwoFactorPending(): boolean {
+    try {
+        const at = Number(sessionStorage.getItem(PENDING_2FA_KEY));
+        return at > 0 && Date.now() - at < PENDING_2FA_TTL_MS;
+    } catch {
+        return false;
+    }
+}
+
+function setTwoFactorPending(pending: boolean): void {
+    try {
+        if (pending) sessionStorage.setItem(PENDING_2FA_KEY, String(Date.now()));
+        else sessionStorage.removeItem(PENDING_2FA_KEY);
+    } catch {
+        // storage unavailable (private mode): the in-memory stage still works
+    }
+}
+
 export default function LoginPage() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [showPw, setShowPw] = useState(false);
+    // Accounts with two-factor sign-in get a second step after the password.
+    const [stage, setStage] = useState<'password' | 'code'>(() => (isTwoFactorPending() ? 'code' : 'password'));
+    const [useBackupCode, setUseBackupCode] = useState(false);
+    const [code, setCode] = useState('');
+    const [trustDevice, setTrustDevice] = useState(false);
     // OIDC federated flow: Better Auth redirects here with the full authorize query
     // (client_id, response_type, redirect_uri, scope, state, code_challenge…). After
     // sign-in we must loop the browser back to the authorize endpoint to resume.
@@ -41,6 +71,23 @@ export default function LoginPage() {
         resolver: zodResolver(loginSchema),
     });
 
+    const continueAfterSignIn = () => {
+        setTwoFactorPending(false);
+        toast({
+            title: 'Welcome back!',
+            description: `Logged in successfully`,
+        });
+        if (isOidcFlow) {
+            // Resume the OIDC flow: re-hit authorize (now authenticated)
+            // with the original query → Better Auth proceeds to consent.
+            window.location.href = `${AUTH_BASE}/api/auth/oauth2/authorize?${searchParams.toString()}`;
+        } else if (returnTo) {
+            window.location.href = returnTo;
+        } else {
+            navigate('/student/feed');
+        }
+    };
+
     const onSubmit = async (data: LoginFormData) => {
         setIsLoading(true);
         try {
@@ -48,21 +95,14 @@ export default function LoginPage() {
                 email: data.email,
                 password: data.password,
                 fetchOptions: {
-                    onSuccess: () => {
-
-                        toast({
-                            title: 'Welcome back!',
-                            description: `Logged in successfully`,
-                        });
-                        if (isOidcFlow) {
-                            // Resume the OIDC flow: re-hit authorize (now authenticated)
-                            // with the original query → Better Auth proceeds to consent.
-                            window.location.href = `${AUTH_BASE}/api/auth/oauth2/authorize?${searchParams.toString()}`;
-                        } else if (returnTo) {
-                            window.location.href = returnTo;
-                        } else {
-                            navigate('/student/feed');
+                    onSuccess: (ctx: { data?: { twoFactorRedirect?: boolean } }) => {
+                        // Password accepted, but no session yet: ask for the code.
+                        if (ctx.data?.twoFactorRedirect) {
+                            setTwoFactorPending(true);
+                            setStage('code');
+                            return;
                         }
+                        continueAfterSignIn();
                     },
                     onError: (ctx: any) => {
                         toast({
@@ -77,6 +117,95 @@ export default function LoginPage() {
             setIsLoading(false);
         }
     };
+
+    const onSubmitCode = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const trimmed = code.replace(/\s+/g, '');
+        if (!trimmed) return;
+        setIsLoading(true);
+        try {
+            const { error } = useBackupCode
+                ? await authClient.twoFactor.verifyBackupCode({ code: trimmed, trustDevice })
+                : await authClient.twoFactor.verifyTotp({ code: trimmed, trustDevice });
+            if (error) {
+                toast({
+                    variant: 'destructive',
+                    title: 'That code did not work',
+                    description: useBackupCode
+                        ? 'Check the backup code. Each one works only once.'
+                        : 'Enter the current 6-digit code from your authenticator app.',
+                });
+                setCode('');
+                return;
+            }
+            continueAfterSignIn();
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    if (stage === 'code') {
+        return (
+            <AuthShell
+                heading={<span className="gradient-text-indic-soft">Two-step verification</span>}
+                sub={
+                    useBackupCode
+                        ? 'Enter one of the backup codes you saved when you set up two-step sign-in.'
+                        : 'Open your authenticator app and enter the 6-digit code for Vidyaverse Pro.'
+                }
+            >
+                <form key="code-step" onSubmit={onSubmitCode} className="space-y-[15px]">
+                    <div className="space-y-1.5">
+                        <Label htmlFor="code">{useBackupCode ? 'Backup code' : 'Verification code'}</Label>
+                        <div className="relative">
+                            <ShieldCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                id="code"
+                                autoFocus
+                                autoComplete="one-time-code"
+                                inputMode={useBackupCode ? 'text' : 'numeric'}
+                                maxLength={useBackupCode ? 32 : 6}
+                                placeholder={useBackupCode ? 'xxxxx-xxxxx' : '123456'}
+                                value={code}
+                                onChange={(e) => setCode(useBackupCode ? e.target.value : e.target.value.replace(/\D/g, ''))}
+                                className="h-12 rounded-[13px] pl-[42px] tracking-[0.3em] font-mono"
+                            />
+                        </div>
+                    </div>
+
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground select-none">
+                        <input
+                            type="checkbox"
+                            checked={trustDevice}
+                            onChange={(e) => setTrustDevice(e.target.checked)}
+                            className="h-4 w-4 rounded border-input"
+                        />
+                        Trust this device for 30 days
+                    </label>
+
+                    <Button type="submit" className="w-full h-[50px] rounded-[14px] text-[15px] font-bold" disabled={isLoading || !code}>
+                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        Verify and sign in
+                    </Button>
+
+                    <button
+                        type="button"
+                        onClick={() => { setUseBackupCode(!useBackupCode); setCode(''); }}
+                        className="w-full text-xs font-bold text-primary"
+                    >
+                        {useBackupCode ? 'Use the authenticator app instead' : 'Lost your phone? Use a backup code'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => { setTwoFactorPending(false); setStage('password'); setCode(''); }}
+                        className="w-full text-xs text-muted-foreground"
+                    >
+                        Back to sign in
+                    </button>
+                </form>
+            </AuthShell>
+        );
+    }
 
     return (
         <AuthShell

@@ -339,6 +339,7 @@ model User {
   oauthConsents             OauthConsent[]
   classTeacherSections      Section[]               @relation("SectionClassTeacher")
   sessions                  Session[]
+  twoFactors                TwoFactor[]
   socialComments            SocialComment[]         @relation("UserComments")
   socialPosts               SocialPost[]            @relation("UserPosts")
   socialReactions           SocialReaction[]        @relation("UserReactions")
@@ -1683,6 +1684,19 @@ model SocialReaction {
   @@index([postId])
   @@index([userId])
   @@map("social_reactions")
+}
+
+/// TOTP secret and backup codes for better-auth's two-factor plugin
+/// (lib/auth.ts). better-auth encrypts both before they reach this table.
+model TwoFactor {
+  id          String @id
+  secret      String @db.Text
+  backupCodes String @map("backup_codes") @db.Text
+  userId      String @map("user_id") @db.VarChar(36)
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("two_factors")
 }
 
 model Session {
