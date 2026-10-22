@@ -96,7 +96,7 @@ export const createLibraryCardService = (tx: any = prisma) => ({
                 id: student.id,
                 name: student.name,
                 admissionNumber: student.admissionNumber,
-                photoUrl: student.photoUrl,
+                photoUrl: studentPhoto, // already inlined above
                 sex: student.sex,
             },
             section: student.section,

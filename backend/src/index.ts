@@ -13,6 +13,7 @@ import fastifyWebsocket from '@fastify/websocket';
 
 
 import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio } from './config/index.js';
+import { registerPrivateReferenceSigning } from './utils/storage-access.js';
 import { authPlugin, rbacPlugin, errorHandlerPlugin } from './plugins/index.js';
 import { logger } from './utils/logger.js';
 
@@ -257,6 +258,10 @@ export async function buildApp() {
         // Throws UnauthorizedError (→ 401) when there is no valid session.
         await (fastify as typeof fastify & { authenticate: (req: typeof request, rep: typeof reply) => Promise<void> }).authenticate(request, reply);
     });
+
+    // Private files (student photos, documents) leave the API only as short-lived
+    // signed URLs, and only for the requester's own institutions.
+    registerPrivateReferenceSigning(fastify);
 
     // Root health check — used by Docker HEALTHCHECK and load balancers
     fastify.get('/health', async () => ({

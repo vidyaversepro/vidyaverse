@@ -9,6 +9,7 @@ function getService(request) {
     return createCertificateService();
 }
 import { createCertificateSchema, generateBulkCertificatesSchema, certificateQuerySchema, } from '@vidyaverse/shared-validation';
+import { clientUrlFor, storageAccessFor } from '../../utils/storage-access.js';
 const certificateRoutes: FastifyPluginAsync = async (fastify) => {
     /**
      * Public endpoint: Verify certificate
@@ -99,7 +100,9 @@ const certificateRoutes: FastifyPluginAsync = async (fastify) => {
                         error: 'PDF not available',
                     });
                 }
-                return reply.redirect(certificate.pdfUrl);
+                const url = await clientUrlFor(certificate.pdfUrl, await storageAccessFor(request));
+                if (!url) return reply.status(404).send({ success: false, error: 'PDF not available' });
+                return reply.redirect(url);
             },
         });
     });

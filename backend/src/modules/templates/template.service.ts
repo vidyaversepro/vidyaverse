@@ -177,7 +177,9 @@ export const createTemplateService = (tx: any = prisma) => ({
 
         try {
             const { applyMasking } = await import('../../utils/pii-masking.js');
-            const maskedData = applyMasking(data);
+            const { inlineStorageReferences } = await import('../../lib/asset-inline.js');
+            // Private files become data URIs; another institution's are dropped.
+            const maskedData = await inlineStorageReferences(applyMasking(data), institutionId);
 
             // JSON templates (Studio canvas: elements[]/pages[]) must go through
             // the layout renderer; only raw-HTML templates are plain Handlebars.

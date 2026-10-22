@@ -30,6 +30,10 @@ const envSchema = z.object({
     R2_BUCKET_NAME: z.string().default('vidyaverse'),
     R2_PUBLIC_URL: z.string().url('R2_PUBLIC_URL must be a valid URL'),
     R2_REGION: z.string().default('auto'),
+    // Private bucket for student files (photos, signatures, generated documents,
+    // WhatsApp media). Unset = everything stays in R2_BUCKET_NAME, as before.
+    // Must NOT have public access. See config/minio.ts "Public vs private objects".
+    R2_PRIVATE_BUCKET_NAME: z.string().optional(),
 
     // Extra hosts (comma-separated, host[:port]) the PDF/image renderer may fetch
     // from. The R2_PUBLIC_URL host is always allowed; everything else is blocked so

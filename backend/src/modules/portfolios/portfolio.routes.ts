@@ -15,6 +15,8 @@ const portfolioRoutes: FastifyPluginAsync = async (fastify) => {
         handler: async (request) => {
             const { slug } = request.params;
             const portfolio = await getService(request).getBySlug(slug);
+            // A published portfolio is shown to anyone with the link; scope its files to its own institution.
+            request.storageScope = (portfolio as { institutionId?: string } | null)?.institutionId;
             return { success: true, data: portfolio };
         },
     });

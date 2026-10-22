@@ -51,16 +51,19 @@ export function getMinioClient(): S3Client {
 export async function initializeMinio(): Promise<void> {
     try {
         const client = getS3Client();
-        // Quick HEAD on a known-missing key to verify credentials & connectivity
-        await client.send(new HeadObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
-            Key: '__health-check__',
-        })).catch((err: any) => {
-            // 404 = bucket exists, key doesn't → credentials work
-            if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) return;
-            throw err;
-        });
-        logger.info(`✅ R2 storage connected — bucket "${env.R2_BUCKET_NAME}"`);
+        const buckets = [env.R2_BUCKET_NAME, env.R2_PRIVATE_BUCKET_NAME].filter((b): b is string => Boolean(b));
+        for (const bucket of buckets) {
+            // Quick HEAD on a known-missing key to verify credentials & connectivity
+            await client.send(new HeadObjectCommand({
+                Bucket: bucket,
+                Key: '__health-check__',
+            })).catch((err: any) => {
+                // 404 = bucket exists, key doesn't → credentials work
+                if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) return;
+                throw err;
+            });
+        }
+        logger.info(`✅ R2 storage connected — bucket(s) ${buckets.map((b) => `"${b}"`).join(', ')}`);
     } catch (error) {
         logger.error(`❌ R2 storage initialization failed: ${error}`);
         // In production a broken storage layer is fatal. In development we let the
@@ -69,6 +72,59 @@ export async function initializeMinio(): Promise<void> {
         if (env.NODE_ENV === 'production') throw error;
         logger.warn('⚠️  Continuing without verified R2 storage (development). File uploads/downloads will fail until valid R2 creds are set.');
     }
+}
+
+// ─── Public vs private objects ───────────────────────────────────────────────
+//
+// SECURITY — files about a student (photos, signatures, generated ID cards,
+// certificates, marksheets, TCs, hall tickets, WhatsApp media, bulk-import
+// uploads) belong in a PRIVATE bucket, reachable only through short-lived signed
+// URLs. Logos, template-studio assets, published portfolios and magazine
+// articles stay in the public bucket.
+//
+// The split is by object key, so stored references never change shape: the DB
+// keeps `${R2_PUBLIC_URL}/<key>` for every object. For a private key that string
+// is a reference, not a fetchable URL — utils/storage-access.ts turns it into a
+// signed URL on the way out of the API, and lib/asset-inline.ts inlines it for
+// server-side rendering.
+//
+// Every private key embeds its owning institution at a fixed position, which is
+// what lets storage-access refuse to sign another tenant's object.
+//
+// When R2_PRIVATE_BUCKET_NAME is unset every key maps to R2_BUCKET_NAME, i.e.
+// behaviour is exactly as before. scripts/migrate-private-objects.ts moves
+// existing private-class objects across when it is switched on.
+
+/** First path segment of a private key; the owner is the second segment. */
+const PRIVATE_ROOTS = new Set([
+    'photos', 'id-cards', 'prints', 'certificates', 'visiting-cards',
+    'group-photos', 'inbound', 'csv-imports', 'photo-zips',
+]);
+/** Second path segment of a private key; the owner is the first segment. */
+const PRIVATE_TENANT_FOLDERS = new Set(['pdfs', 'signatures']);
+
+/** Institution that owns a private-class key, or null for a public-class key. */
+export function privateObjectOwner(objectKey: string): string | null {
+    const parts = objectKey.replace(/^\/+/, '').split('/');
+    if (parts.length < 3 || parts.some((p) => p === '' || p === '.' || p === '..')) return null;
+    if (PRIVATE_ROOTS.has(parts[0])) return parts[1];
+    if (PRIVATE_TENANT_FOLDERS.has(parts[1])) return parts[0];
+    return null;
+}
+
+export function isPrivateObjectKey(objectKey: string): boolean {
+    return privateObjectOwner(objectKey) !== null;
+}
+
+export function isPrivateBucketEnabled(): boolean {
+    return Boolean(env.R2_PRIVATE_BUCKET_NAME);
+}
+
+/** Bucket an object lives in. The only place that decides it. */
+export function bucketForKey(objectKey: string): string {
+    return env.R2_PRIVATE_BUCKET_NAME && isPrivateObjectKey(objectKey)
+        ? env.R2_PRIVATE_BUCKET_NAME
+        : env.R2_BUCKET_NAME;
 }
 
 // ─── High-level Storage Utilities ───────────────────────────────────────────
@@ -82,7 +138,7 @@ export const storage = {
         return storageBreaker.execute(async () => {
             const client = getS3Client();
             await client.send(new PutObjectCommand({
-                Bucket: env.R2_BUCKET_NAME,
+                Bucket: bucketForKey(objectName),
                 Key: objectName,
                 Body: buffer,
                 ContentType: contentType,
@@ -95,7 +151,7 @@ export const storage = {
         return storageBreaker.execute(async () => {
             const client = getS3Client();
             await client.send(new DeleteObjectCommand({
-                Bucket: env.R2_BUCKET_NAME,
+                Bucket: bucketForKey(objectName),
                 Key: objectName,
             }));
         });
@@ -105,7 +161,7 @@ export const storage = {
         return storageBreaker.execute(async () => {
             const client = getS3Client();
             const command = new GetObjectCommand({
-                Bucket: env.R2_BUCKET_NAME,
+                Bucket: bucketForKey(objectName),
                 Key: objectName,
             });
             return getSignedUrl(client, command, { expiresIn: expirySeconds });
@@ -117,7 +173,7 @@ export const storage = {
             const client = getS3Client();
             try {
                 await client.send(new HeadObjectCommand({
-                    Bucket: env.R2_BUCKET_NAME,
+                    Bucket: bucketForKey(objectName),
                     Key: objectName,
                 }));
                 return true;
@@ -152,7 +208,7 @@ export async function uploadToMinio(
     return storageBreaker.execute(async () => {
         const client = getS3Client();
         await client.send(new PutObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: bucketForKey(objectPath),
             Key: objectPath,
             Body: buffer,
             ContentType: contentType,
@@ -173,7 +229,7 @@ export async function downloadFromMinio(objectPath: string): Promise<Buffer> {
         const key = extractKey(objectPath) ?? objectPath;
 
         const response = await client.send(new GetObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: bucketForKey(key),
             Key: key,
         }));
 
@@ -211,9 +267,10 @@ export function extractKey(url: string): string | null {
         const pathname = parsed.pathname.startsWith('/')
             ? parsed.pathname.slice(1)
             : parsed.pathname;
-        const bucketPrefix = `${env.R2_BUCKET_NAME}/`;
-        if (pathname.startsWith(bucketPrefix)) {
-            return pathname.slice(bucketPrefix.length);
+        for (const bucket of [env.R2_BUCKET_NAME, env.R2_PRIVATE_BUCKET_NAME]) {
+            if (bucket && pathname.startsWith(`${bucket}/`)) {
+                return pathname.slice(bucket.length + 1);
+            }
         }
         // Fallback: return everything after the first slash
         const slashIdx = pathname.indexOf('/');
@@ -251,7 +308,7 @@ export async function deleteObject(objectKey: string): Promise<void> {
     return storageBreaker.execute(async () => {
         const client = getS3Client();
         await client.send(new DeleteObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: bucketForKey(objectKey),
             Key: objectKey,
         }));
     });
@@ -267,7 +324,7 @@ export async function getPresignedUrl(objectKeyOrUrl: string, ttlSeconds: number
         const client = getS3Client();
         const key = extractKey(objectKeyOrUrl) ?? objectKeyOrUrl;
         const command = new GetObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: bucketForKey(key),
             Key: key,
         });
         return getSignedUrl(client, command, { expiresIn: ttlSeconds });
@@ -285,7 +342,7 @@ export async function getPresignedDownloadUrl(objectKeyOrUrl: string, filename: 
         const client = getS3Client();
         const key = extractKey(objectKeyOrUrl) ?? objectKeyOrUrl;
         const command = new GetObjectCommand({
-            Bucket: env.R2_BUCKET_NAME,
+            Bucket: bucketForKey(key),
             Key: key,
             ResponseContentDisposition: `attachment; filename="${filename}"`,
         });

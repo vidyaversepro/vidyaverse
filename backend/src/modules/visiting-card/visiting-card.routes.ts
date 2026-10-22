@@ -3,6 +3,7 @@ import { FastifyPluginAsync } from 'fastify';
 import { createVisitingCardService } from './service.js';
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
 import { visitingCardQuerySchema } from '@vidyaverse/shared-validation';
+import { clientUrlFor, storageAccessFor } from '../../utils/storage-access.js';
 
 function getService(request: any) {
     if (request.institutionId) {
@@ -116,7 +117,9 @@ const visitingCardRoutes: FastifyPluginAsync = async (fastify) => {
                     });
                 }
 
-                return reply.redirect(card.frontPdfUrl);
+                const url = await clientUrlFor(card.frontPdfUrl, await storageAccessFor(request));
+                if (!url) return reply.status(404).send({ success: false, error: 'PDF not available' });
+                return reply.redirect(url);
             },
         });
     });
