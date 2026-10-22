@@ -75,6 +75,10 @@ export const createTestInstitution = async () => {
             code: `TEST${Math.random().toString(36).substring(7)}`,
             contactEmail: `test${Math.random().toString(36).substring(7)}@example.com`,
             address: 'Test Address',
+            // Required Json columns with no DB default.
+            enabledFields: {},
+            customFields: {},
+            enabledServices: [],
         },
     });
 };
@@ -104,6 +108,8 @@ export const createTestUser = async (institutionId: string, role = 'school_admin
             where: { id: res.user.id },
             data: {
                 isActive: true,
+                // Sign-in requires a verified email (lib/auth.ts).
+                emailVerified: true,
                 institutionRoles: {
                     create: {
                         institutionId,
@@ -163,6 +169,7 @@ export const createTestSection = async (classId: string, name = 'A') => {
 export const createTestStudent = async (institutionId: string, sectionId: string) => {
     return prisma.student.create({
         data: {
+            customData: {},
             institutionId,
             sectionId,
             admissionNumber: `ADM${Math.random().toString(36).substring(7)}`,

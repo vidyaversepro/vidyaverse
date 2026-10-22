@@ -30,6 +30,7 @@ describe('Student Service', () => {
         it('should create a new student', async () => {
             const student = await prisma.student.create({
                 data: {
+                    customData: {},
                     institutionId,
                     sectionId,
                     admissionNumber: `STU${Math.random().toString(36).substring(7)}`,
@@ -50,6 +51,7 @@ describe('Student Service', () => {
 
             await prisma.student.create({
                 data: {
+                    customData: {},
                     institutionId,
                     sectionId,
                     admissionNumber,
@@ -63,6 +65,7 @@ describe('Student Service', () => {
             await expect(
                 prisma.student.create({
                     data: {
+                        customData: {},
                         institutionId,
                         sectionId,
                         admissionNumber, // Duplicate
@@ -80,6 +83,7 @@ describe('Student Service', () => {
         it('should update student details', async () => {
             const student = await prisma.student.create({
                 data: {
+                    customData: {},
                     institutionId,
                     sectionId,
                     admissionNumber: `UPD${Math.random().toString(36).substring(7)}`,
@@ -118,6 +122,7 @@ describe('Student Service', () => {
             // Create active and inactive students
             await prisma.student.create({
                 data: {
+                    customData: {},
                     institutionId,
                     sectionId,
                     admissionNumber: `ACT${Math.random().toString(36).substring(7)}`,
@@ -130,6 +135,7 @@ describe('Student Service', () => {
 
             await prisma.student.create({
                 data: {
+                    customData: {},
                     institutionId,
                     sectionId,
                     admissionNumber: `INACT${Math.random().toString(36).substring(7)}`,
