@@ -89,8 +89,10 @@ export const createVisitingCardService = (tx: any = prisma) => ({
         // Generate unique card number
         const cardNumber = await this.generateCardNumber(institutionId);
 
-        // Generate verification URL and QR code
-        const verificationUrl = `${env.FRONTEND_URL || 'https://vidyaverse.app'}/verify/vc/${cardNumber}`;
+        // Generate verification URL and QR code. Card numbers repeat across
+        // institutions (each school's sequence starts at VC<year>000001), so the
+        // URL carries the issuing institution's code — see verify() below.
+        const verificationUrl = `${env.FRONTEND_URL || 'https://vidyaverse.app'}/verify/vc/${encodeURIComponent(institution.code)}/${encodeURIComponent(cardNumber)}`;
         const qrCode = await generateVerificationQRCode(verificationUrl);
 
         // Shared branding context (institution + authorities, inlined assets).
@@ -329,6 +331,51 @@ export const createVisitingCardService = (tx: any = prisma) => ({
     /**
      * Generate unique visiting card number
      */
+    /**
+     * Confirm that a printed visiting card is genuine.
+     *
+     * Exact match on (institution code, card number) — the pair the card's QR
+     * carries. Never a search: card numbers are sequential per institution, so
+     * a number alone matches one card in every school, and a substring/name
+     * search would let anyone list any school's cards.
+     *
+     * Returns only what the printed card already shows. Not email, phone, PDF
+     * links or ids. Draft cards were never handed out, so they read as unknown.
+     */
+    async verify(institutionCode: string, cardNumber: string) {
+        const card = await tx.visitingCard.findFirst({
+            where: { cardNumber, institution: { code: institutionCode } },
+            select: {
+                cardNumber: true,
+                designation: true,
+                status: true,
+                issuedAt: true,
+                createdAt: true,
+                student: { select: { name: true } },
+                user: { select: { name: true } },
+                institution: { select: { name: true } },
+            },
+        });
+
+        if (!card || card.status === 'draft') {
+            return { valid: false, message: 'Card not found' };
+        }
+        if (card.status === 'cancelled') {
+            return { valid: false, message: 'This card has been cancelled' };
+        }
+        return {
+            valid: true,
+            card: {
+                cardNumber: card.cardNumber,
+                name: card.student?.name ?? card.user?.name ?? '',
+                designation: card.designation ?? (card.student ? 'Student' : ''),
+                institution: card.institution.name,
+                status: card.status,
+                issuedAt: card.issuedAt ?? card.createdAt,
+            },
+        };
+    },
+
     async generateCardNumber(institutionId: string): Promise<string> {
         const year = new Date().getFullYear();
         const prefix = `VC${year}`;

@@ -15,15 +15,17 @@ function getService(request: any) {
 
 
 const visitingCardRoutes: FastifyPluginAsync = async (fastify) => {
-    // Public endpoint: Verify visiting card
-    fastify.get('/verify/:cardNumber', {
+    // Verify a printed visiting card by the (institution code, card number) pair
+    // its QR carries. Exact match, minimal fields — see service.verify(). The old
+    // /verify/:cardNumber searched every institution's cards by substring (it only
+    // failed to leak because the query it built was invalid and threw a 500).
+    fastify.get('/verify/:institutionCode/:cardNumber', {
+        config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
         handler: async (request: any) => {
-            const { cardNumber } = request.params;
-            const card = await getService(request).list(null as any, { search: cardNumber } as any);
-            if (card.visitingCards && card.visitingCards.length > 0) {
-                return { valid: true, card: card.visitingCards[0] };
-            }
-            return { valid: false, message: 'Card not found' };
+            const { institutionCode, cardNumber } = request.params;
+            // Deliberately not tenant-scoped: whoever scans a card does not belong
+            // to the issuing institution. The service returns no tenant data.
+            return createVisitingCardService().verify(institutionCode, cardNumber);
         },
     });
 
