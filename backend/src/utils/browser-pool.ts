@@ -30,7 +30,6 @@ const LAUNCH_ARGS = [
     '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
     '--disable-gpu',
-    '--disable-web-security',
     '--font-render-hinting=medium',
 ];
 

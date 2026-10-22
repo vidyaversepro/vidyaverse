@@ -1,5 +1,6 @@
 import { logger } from './logger.js';
 import { acquireBrowser, releaseBrowser, closePool } from './browser-pool.js';
+import { applyRenderSandbox } from './render-sandbox.js';
 
 /**
  * Close all browser instances (for cleanup / graceful shutdown).
@@ -36,6 +37,7 @@ export async function generatePDFFromHTML(
     const page = await browser.newPage();
 
     try {
+        await applyRenderSandbox(page);
         // Set viewport
         await page.setViewport({
             width: Math.round(options.width * 3.78), // mm to pixels (approx 96 DPI)
@@ -86,6 +88,7 @@ export async function generateImageFromHTML(
     const page = await browser.newPage();
 
     try {
+        await applyRenderSandbox(page);
         const scale = options.scale ?? 2; // Default 2x for high DPI
 
         await page.setViewport({
@@ -133,6 +136,7 @@ export async function generatePDFBatch(
                 batch.map(async (item) => {
                     const page = await browser.newPage();
                     try {
+                        await applyRenderSandbox(page);
                         await page.setViewport({
                             width: Math.round(options.width * 3.78),
                             height: Math.round(options.height * 3.78),
@@ -179,6 +183,7 @@ export async function generateMultiPagePDF(
     const page = await browser.newPage();
 
     try {
+        await applyRenderSandbox(page);
         const combinedHtml = `
       <!DOCTYPE html>
       <html>
