@@ -32,7 +32,10 @@ export const personalTabSchema = z.object({
         }, "Age must be between 3 and 25 years").optional().nullable()
     ),
     bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']).optional().nullable(),
-    aadharNumber: z.string().regex(/^\d{12}$/, "Aadhar must be exactly 12 digits").optional().nullable().or(z.literal('')),
+    // 12 digits, or the masked "XXXX XXXX 1234" every read returns — a form that
+    // saves what it loaded must not fail. The server treats the masked form as
+    // "unchanged" (backend/src/config/aadhaar-protection.ts).
+    aadharNumber: z.string().regex(/^(\d{12}|XXXX XXXX \d{4})$/, "Aadhar must be exactly 12 digits").optional().nullable().or(z.literal('')),
 });
 
 // ==========================================

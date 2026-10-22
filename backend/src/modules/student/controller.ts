@@ -8,7 +8,7 @@ function getService(request: FastifyRequest) {
     }
     return createStudentService();
 }
-import { NotFoundError } from '../../utils/errors.js';
+import { ForbiddenError, NotFoundError } from '../../utils/errors.js';
 import { logger } from '../../utils/logger.js';
 
 // DataStatus type will be available after prisma generate
@@ -87,7 +87,8 @@ export const controller = {
         try {
             const { id } = request.params as { id: string };
             const body = request.body as { tab: any, data: any };
-            logger.info(`[save-tab] Incoming request for student ${id}, tab: ${body.tab}`, body.data);
+            // Field names only — the values are student PII (Aadhaar, DOB, phone).
+            logger.info({ fields: Object.keys(body.data ?? {}) }, `[save-tab] Incoming request for student ${id}, tab: ${body.tab}`);
             const data = await getService(request).saveTab(id, body.tab, body.data, request.institutionId || undefined, request.userRole || undefined);
             return reply.send({ success: true, data });
         } catch (error: any) {
@@ -320,6 +321,22 @@ export const controller = {
             limit: query.limit ? Number(query.limit) : undefined,
         });
         return reply.send({ success: true, ...data });
+    },
+
+    async revealAadhaar(request: FastifyRequest, reply: FastifyReply) {
+        const { id } = request.params as { id: string };
+        const institutionId = request.institutionId;
+        if (!institutionId) throw new ForbiddenError('Institution context required');
+        const aadharNumber = await getService(request).revealAadhaar(id, {
+            userId: request.user!.userId,
+            institutionId,
+            ipAddress: request.ip,
+            userAgent: request.headers['user-agent'],
+            requestId: request.id,
+        });
+        // A revealed number must not sit in a browser or proxy cache.
+        reply.header('Cache-Control', 'no-store');
+        return reply.send({ success: true, data: { aadharNumber } });
     },
 
     async bulkRequestPhotos(request: FastifyRequest, reply: FastifyReply) {

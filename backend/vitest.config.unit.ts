@@ -23,6 +23,8 @@ export default defineConfig({
             R2_ACCESS_KEY_ID: 'test-access-key-id',
             R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
             R2_PUBLIC_URL: 'https://storage.test.invalid',
+            // 32 bytes, base64. Fixed so PII ciphertext tests are reproducible.
+            PII_ENCRYPTION_KEY: 'dmlkeWF2ZXJzZS11bml0LXRlc3QtcGlpLWtleS0zMmI=',
         },
         globals: true,
         setupFiles: ['tests/setup.ts'],

@@ -477,7 +477,15 @@ model Student {
   sex                     Sex?
   dob                     DateTime?                @db.Date
   bloodGroup              String?                  @map("blood_group") @db.VarChar(10)
+  /// Legacy plaintext column. Always NULL for rows written since the P0-1 fix;
+  /// existing values are moved out by scripts/backfill-aadhaar-encryption.ts and
+  /// the column is dropped in a later contract migration. See config/aadhaar-protection.ts.
   aadharNumber            String?                  @map("aadhar_number") @db.VarChar(12)
+  /// AES-256-GCM ciphertext of the normalised Aadhaar number (lib/pii-crypto.ts).
+  aadhaarCiphertext       String?                  @map("aadhaar_ciphertext") @db.Text
+  /// Keyed HMAC of the normalised number — duplicate detection without decrypting.
+  aadhaarHash             String?                  @map("aadhaar_hash") @db.VarChar(64)
+  aadhaarLast4            String?                  @map("aadhaar_last4") @db.VarChar(4)
   caste                   String?                  @db.VarChar(100)
   religion                String?                  @db.VarChar(100)
   contact                 String?                  @db.VarChar(20)
@@ -543,6 +551,7 @@ model Student {
   @@index([photoHash])
   @@index([institutionId, status])
   @@index([institutionId, dataStatus])
+  @@index([institutionId, aadhaarHash])
   @@map("students")
 }
 
@@ -2339,17 +2348,17 @@ model TransportRoute {
 }
 
 model TransportStop {
-  id            String         @id @default(uuid()) @db.VarChar(36)
-  institutionId String         @map("institution_id") @db.VarChar(36)
-  routeId       String         @map("route_id") @db.VarChar(36)
-  name          String         @db.VarChar(255)
-  sequence      Int            @default(0)
-  pickupTime    String?        @map("pickup_time") @db.VarChar(5)
-  dropTime      String?        @map("drop_time") @db.VarChar(5)
+  id            String             @id @default(uuid()) @db.VarChar(36)
+  institutionId String             @map("institution_id") @db.VarChar(36)
+  routeId       String             @map("route_id") @db.VarChar(36)
+  name          String             @db.VarChar(255)
+  sequence      Int                @default(0)
+  pickupTime    String?            @map("pickup_time") @db.VarChar(5)
+  dropTime      String?            @map("drop_time") @db.VarChar(5)
   latitude      Float?
   longitude     Float?
-  createdAt     DateTime       @default(now()) @map("created_at")
-  route         TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  createdAt     DateTime           @default(now()) @map("created_at")
+  route         TransportRoute     @relation(fields: [routeId], references: [id], onDelete: Cascade)
   assignments   StudentTransport[]
 
   @@index([institutionId])

@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database.js';
+import { aadhaarBlindIndex } from '../../config/aadhaar-protection.js';
 
 export interface DuplicateMatch {
     studentId: string;
@@ -33,7 +34,12 @@ export async function checkDuplicates(
         const aadharMatches = await prisma.student.findMany({
             where: {
                 institutionId,
-                aadharNumber: data.aadharNumber,
+                // aadhaarHash for encrypted rows; the plaintext arm covers rows the
+                // P0-1 backfill has not reached yet and goes with the contract step.
+                OR: [
+                    { aadhaarHash: aadhaarBlindIndex(data.aadharNumber) },
+                    { aadharNumber: data.aadharNumber },
+                ],
                 ...excludeFilter,
             },
             select: { id: true, name: true, sectionId: true, admissionNumber: true },

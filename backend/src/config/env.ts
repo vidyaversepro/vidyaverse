@@ -107,6 +107,12 @@ const envSchema = z.object({
     AZURE_SPEECH_KEY: z.string().optional(),
     AZURE_SPEECH_REGION: z.string().optional(),
 
+    // Field-level encryption for regulated identifiers (Aadhaar). Base64 of 32
+    // random bytes: `openssl rand -base64 32`. Required in production — see the
+    // check after parsing. _PREVIOUS is only read for decryption during rotation.
+    PII_ENCRYPTION_KEY: z.string().optional(),
+    PII_ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
+
     // Better Auth
     BETTER_AUTH_URL: z.string().default('http://localhost:3002'),
     BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
@@ -135,6 +141,21 @@ const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
     console.error('❌ Invalid environment variables:', parsed.error.flatten().fieldErrors);
+    process.exit(1);
+}
+
+// Aadhaar must never be written in clear, so production refuses to boot without
+// a key rather than failing on the first student save. Development falls back to
+// a fixed, logged dev key inside lib/pii-crypto.ts.
+for (const name of ['PII_ENCRYPTION_KEY', 'PII_ENCRYPTION_KEY_PREVIOUS'] as const) {
+    const value = parsed.data[name];
+    if (value !== undefined && Buffer.from(value, 'base64').length !== 32) {
+        console.error(`❌ ${name} must be base64 of exactly 32 bytes (openssl rand -base64 32)`);
+        process.exit(1);
+    }
+}
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.PII_ENCRYPTION_KEY) {
+    console.error('❌ PII_ENCRYPTION_KEY is required in production (openssl rand -base64 32)');
     process.exit(1);
 }
 

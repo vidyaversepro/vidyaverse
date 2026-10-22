@@ -103,6 +103,13 @@ export async function routes(app: FastifyInstance) {
         preHandler: [app.authenticate, app.rbac({ roles: ['school_admin'] })],
     }, controller.bulkRequestPhotos);
 
+    // Reveal the full Aadhaar number (admins only, audited, never cached).
+    // Everything else only ever sees "XXXX XXXX 1234".
+    app.get('/:id/aadhaar', {
+        config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+        preHandler: [app.authenticate, app.rbac({ roles: ['main_admin', 'school_admin'] })],
+    }, controller.revealAadhaar);
+
     // Get student audit trail
     app.get('/:id/audit', {
         preHandler: [app.authenticate, app.rbac({ roles: ['main_admin', 'school_admin'] })],

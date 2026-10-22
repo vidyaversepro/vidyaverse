@@ -9,6 +9,8 @@ import { schemaByTab } from '@vidyaverse/shared-validation';
 import { processPhoto, generateThumbnail, uploadProcessedPhoto, uploadProcessedThumb } from '../../utils/photo-processor.js';
 import { deleteObject, extractKey } from '../../config/minio.js';
 import { logger } from '../../utils/logger.js';
+import { decryptPii } from '../../lib/pii-crypto.js';
+import { AADHAAR_CONTEXT, normalizeAadhaar } from '../../config/aadhaar-protection.js';
 
 
 
@@ -1269,6 +1271,40 @@ export const createStudentService = (tx: any = prisma) => ({
             data,
             pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
         };
+    },
+
+    /**
+     * The full Aadhaar number, for the one admin who asked. Every other read path
+     * gets "XXXX XXXX 1234" from config/aadhaar-protection.ts; this reads the
+     * ciphertext with raw SQL because that middleware strips it from model results.
+     * The audit row is written before the number is returned — no audit, no reveal.
+     */
+    async revealAadhaar(
+        studentId: string,
+        actor: { userId: string; institutionId: string; ipAddress?: string; userAgent?: string; requestId?: string },
+    ): Promise<string | null> {
+        const rows: Array<{ aadhaar_ciphertext: string | null; aadhar_number: string | null }> = await tx.$queryRaw`
+            SELECT aadhaar_ciphertext, aadhar_number FROM students
+            WHERE id = ${studentId} AND institution_id = ${actor.institutionId}
+            LIMIT 1`;
+        if (rows.length === 0) throw new NotFoundError('Student not found');
+
+        await tx.auditLog.create({
+            data: {
+                action: 'student.aadhaar.reveal',
+                userId: actor.userId,
+                institutionId: actor.institutionId,
+                entityType: 'student',
+                entityId: studentId,
+                ipAddress: actor.ipAddress?.substring(0, 50),
+                userAgent: actor.userAgent?.substring(0, 500),
+                requestId: actor.requestId?.substring(0, 100),
+            },
+        });
+
+        const { aadhaar_ciphertext, aadhar_number } = rows[0];
+        if (aadhaar_ciphertext) return decryptPii(aadhaar_ciphertext, AADHAAR_CONTEXT);
+        return aadhar_number ? normalizeAadhaar(aadhar_number) : null;
     },
 
     async bulkRequestPhotos(studentIds: string[], institutionId?: string) {
