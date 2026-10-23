@@ -6,7 +6,7 @@
  *
  * Used by tests/integration/cross-tenant.test.ts to seed "the other school".
  */
-import { Prisma } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,6 @@ type Field = Prisma.DMMF.Field;
 const models = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m]));
 const enums = new Map(Prisma.dmmf.datamodel.enums.map((e) => [e.name, e.values.map((v) => v.name)]));
 
-const delegate = (model: string) => (prisma as any)[model.charAt(0).toLowerCase() + model.slice(1)];
 
 // The runtime DMMF carries no native column types, so VarChar(n) limits are
 // read from the schema source.
@@ -41,8 +40,13 @@ export class RowFactory {
     private seq = 0;
     readonly failures = new Map<string, string>();
 
-    constructor(readonly institutionId: string, readonly marker: string, seed: Record<string, Record<string, any>> = {}) {
+    /** `db`: another database than the app's (the anonymiser test seeds a scratch one). */
+    constructor(readonly institutionId: string, readonly marker: string, seed: Record<string, Record<string, any>> = {}, private readonly db: PrismaClient = prisma) {
         for (const [model, row] of Object.entries(seed)) this.rows.set(model, row);
+    }
+
+    private delegate(model: string) {
+        return (this.db as any)[model.charAt(0).toLowerCase() + model.slice(1)];
     }
 
     get(model: string): Record<string, any> | undefined {
@@ -116,7 +120,7 @@ export class RowFactory {
                     data[f.name] = this.text(f); // more chances to spot a leak
                 }
             }
-            const row = await delegate(model).create({ data });
+            const row = await this.delegate(model).create({ data });
             this.rows.set(model, row);
             return row;
         } catch (err) {
@@ -131,6 +135,6 @@ export class RowFactory {
         const meta = models.get(model);
         if (!row || !meta) return undefined;
         const pk = meta.fields.find((f) => f.isId)?.name ?? 'id';
-        return (await delegate(model).findUnique({ where: { [pk]: row[pk] } })) ?? undefined;
+        return (await this.delegate(model).findUnique({ where: { [pk]: row[pk] } })) ?? undefined;
     }
 }
