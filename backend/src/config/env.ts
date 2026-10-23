@@ -80,6 +80,10 @@ const envSchema = z.object({
 
     // System
     MAX_UPLOAD_SIZE_MB: z.string().transform(Number).default('10'),
+    // clamd for scanning files stored as received (WhatsApp documents). Unset =
+    // not scanned (logged once). See utils/virus-scan.ts.
+    CLAMAV_HOST: z.string().optional(),
+    CLAMAV_PORT: z.string().transform(Number).default('3310'),
     // Proxies in front of the API whose X-Forwarded-For entries are trusted:
     // 1 = Traefik only (grey-cloud DNS); 2 = Cloudflare proxy + Traefik.
     TRUST_PROXY_HOPS: z.string().transform(Number).default('1'),

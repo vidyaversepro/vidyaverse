@@ -2,6 +2,7 @@
 import '@fastify/multipart';
 import { service } from './service.js';
 import { storage } from '../../config/minio.js';
+import { normaliseImageUpload, withExtension } from '../../utils/upload-guard.js';
 
 export const controller = {
     async list(request: FastifyRequest<{ Querystring: { page?: number; limit?: number; search?: string; status?: string; tier?: string } }>, reply: FastifyReply) {
@@ -70,10 +71,11 @@ export const controller = {
 
         for await (const part of parts) {
             if (part.type === 'file') {
-                const buffer = await part.toBuffer();
+                // Real image check + re-encode: no markup, no EXIF, no trust in part.mimetype.
+                const image = await normaliseImageUpload(await part.toBuffer(), { allowSvg: true });
                 const folder = (part.fieldname === 'signature' || part.fieldname === 'seal') ? 'signatures' : 'photos';
-                const objectName = storage.generateObjectName(institutionId, folder, part.filename);
-                const url = await storage.uploadFile(objectName, buffer, part.mimetype);
+                const objectName = storage.generateObjectName(institutionId, folder, withExtension(part.filename, image.ext));
+                const url = await storage.uploadFile(objectName, image.buffer, image.mimetype);
 
                 if (part.fieldname === 'logo') logoUrl = url;
                 if (part.fieldname === 'darkLogo') darkLogoUrl = url;
@@ -109,9 +111,9 @@ export const controller = {
 
             for await (const part of parts) {
                 if (part.type === 'file' && part.fieldname === 'signature') {
-                    const buffer = await part.toBuffer();
-                    const objectName = storage.generateObjectName(institutionId, 'signatures', part.filename);
-                    signatureUrl = await storage.uploadFile(objectName, buffer, part.mimetype);
+                    const image = await normaliseImageUpload(await part.toBuffer(), { allowSvg: true });
+                    const objectName = storage.generateObjectName(institutionId, 'signatures', withExtension(part.filename, image.ext));
+                    signatureUrl = await storage.uploadFile(objectName, image.buffer, image.mimetype);
                 } else if (part.type === 'field') {
                     bodyData[part.fieldname] = part.value;
                 }
@@ -136,9 +138,9 @@ export const controller = {
 
             for await (const part of parts) {
                 if (part.type === 'file' && part.fieldname === 'signature') {
-                    const buffer = await part.toBuffer();
-                    const objectName = storage.generateObjectName(institutionId, 'signatures', part.filename);
-                    signatureUrl = await storage.uploadFile(objectName, buffer, part.mimetype);
+                    const image = await normaliseImageUpload(await part.toBuffer(), { allowSvg: true });
+                    const objectName = storage.generateObjectName(institutionId, 'signatures', withExtension(part.filename, image.ext));
+                    signatureUrl = await storage.uploadFile(objectName, image.buffer, image.mimetype);
                 } else if (part.type === 'field') {
                     bodyData[part.fieldname] = part.value;
                 }

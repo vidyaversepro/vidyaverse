@@ -9,6 +9,8 @@ function getService(request: FastifyRequest) {
     return createStudentService();
 }
 import { ForbiddenError, NotFoundError } from '../../utils/errors.js';
+import { toCsv } from '../../utils/csv.js';
+import { logAudit } from '../../utils/audit.js';
 import { logger } from '../../utils/logger.js';
 
 // DataStatus type will be available after prisma generate
@@ -304,10 +306,22 @@ export const controller = {
                 columns
             });
 
-            // Convert string[][] to CSV payload
-            const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const csvContent = toCsv(rows);
 
-            reply.header('Content-Type', 'text/csv');
+            // A whole-school PII export is exactly what an audit trail is for.
+            logAudit({
+                action: 'student.export',
+                userId: request.user?.userId,
+                institutionId,
+                entityType: 'institution',
+                entityId: institutionId,
+                changes: { columns, sectionId: query.sectionId ?? null, rows: Math.max(rows.length - 1, 0) },
+                ipAddress: request.ip,
+                userAgent: request.headers['user-agent'],
+                requestId: request.id,
+            });
+
+            reply.header('Content-Type', 'text/csv; charset=utf-8');
             reply.header('Content-Disposition', `attachment; filename="students_export_${Date.now()}.csv"`);
 
             return reply.send(csvContent);

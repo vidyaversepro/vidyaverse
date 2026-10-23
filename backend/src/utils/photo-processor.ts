@@ -88,13 +88,16 @@ export async function processPhoto(
         appliedEnhancements.push('normalise', 'modulate', 'contrast', 'sharpen');
     }
 
-    // Step 4: Encode to WebP with sRGB ICC and 300 DPI
+    // Step 4: Encode to WebP with an sRGB profile and NO other metadata.
+    // This used to call .withMetadata({ density: 300 }), which in sharp keeps
+    // the input's EXIF — a phone photo's make, model and GPS position (usually
+    // the child's home) went into storage and every ID card rendered from it.
+    // Print size comes from the template's millimetre dimensions, not DPI.
     const processed = await pipeline
         .webp({ quality, effort: 4, smartSubsample: true })
         .withIccProfile('srgb')
-        .withMetadata({ density: 300 })
         .toBuffer();
-    appliedEnhancements.push('webp_srgb_300dpi');
+    appliedEnhancements.push('webp_srgb');
 
     // Step 5: SHA-256 hash
     const hash = crypto.createHash('sha256').update(processed).digest('hex');

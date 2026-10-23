@@ -7,6 +7,7 @@ import { logger } from '../../utils/logger.js';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { nanoid } from 'nanoid';
+import { normaliseImageUpload, sniffImageKind, withExtension } from '../../utils/upload-guard.js';
 import path from 'path';
 
 const window = new JSDOM('').window;
@@ -104,13 +105,23 @@ export const createTemplateService = (tx: any = prisma) => ({
      * Upload asset (image or SVG) for a template
      */
     async uploadAsset(templateId: string, institutionId: string | null, fileBuffer: Buffer, mimetype: string, filename: string) {
-        // Only allow specific mimetypes
-        const allowedMimetypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
-        if (!allowedMimetypes.includes(mimetype)) {
+        // Decide by the file's bytes, not the browser's claimed type. Raster
+        // images are re-encoded (drops EXIF, rejects non-images); SVG stays
+        // vector for the Studio but is sanitised below.
+        const kind = sniffImageKind(fileBuffer);
+        if (!kind || kind === 'gif') {
             throw new BadRequestError('Invalid file type. Only JPG, PNG, WEBP, and SVG are allowed.');
         }
 
         let processBuffer = fileBuffer;
+        if (kind === 'svg') {
+            mimetype = 'image/svg+xml';
+        } else {
+            const image = await normaliseImageUpload(fileBuffer);
+            processBuffer = image.buffer;
+            mimetype = image.mimetype;
+            filename = withExtension(filename, image.ext);
+        }
 
         // Sanitize SVG
         if (mimetype === 'image/svg+xml') {
