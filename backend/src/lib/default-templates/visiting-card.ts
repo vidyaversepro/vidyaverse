@@ -3,7 +3,7 @@
  * Staff/teacher business card.
  *
  * CONTRACT: branding flat (institutionName, institutionAddress, institutionLogo) +
- *   name, designation, phone, email, website.
+ *   name, designation, phone, email, website, qrCode (signed verification QR).
  * Fonts/reset injected by document-base.
  */
 export const VISITING_CARD_HTML = `<style>
@@ -19,8 +19,10 @@ export const VISITING_CARD_HTML = `<style>
   .person .desg{font-size:8pt;color:#b7102a;font-weight:600;margin-top:0.5mm;}
   .contact{margin-top:3mm;font-size:6.8pt;color:#374151;line-height:1.7;border-top:0.3mm solid #eee;padding-top:2mm;}
   .contact span{display:inline-block;min-width:3mm;color:#b7102a;font-weight:700;}
+  .vqc{position:absolute;right:3mm;bottom:3mm;width:15mm;height:15mm;}
+  .vc.has-qr .contact{margin-right:16mm;}
 </style>
-<div class="vc">
+<div class="vc{{#if qrCode}} has-qr{{/if}}">
   <div class="bar"></div>
   <div class="main">
     <div class="top">
@@ -36,4 +38,5 @@ export const VISITING_CARD_HTML = `<style>
       {{#if website}}<span>🌐</span> {{website}}{{/if}}
     </div>
   </div>
+  {{#if qrCode}}<img class="vqc" src="{{qrCode}}" alt="Scan to verify"/>{{/if}}
 </div>`;

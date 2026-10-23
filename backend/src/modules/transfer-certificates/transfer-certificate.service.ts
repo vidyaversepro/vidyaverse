@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
-import { generateStudentQRCode } from '../../utils/qrcode.js';
 import { storage } from '../../config/minio.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { logger } from '../../utils/logger.js';
@@ -69,12 +70,10 @@ export const createTransferCertificateService = (tx: any = prisma) => ({
         // Calculate attendance summary
         const attendanceSummary = await this.getAttendanceSummary(studentId);
 
-        const qrCode = await generateStudentQRCode({
-            id: student.id,
-            admissionNo: student.admissionNumber || '',
-            name: student.name,
-            institutionCode: student.institution.code || 'VV'
-        });
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const tcId = randomUUID();
+        const qrCode = await documentQRCode('transfer_certificate', tcId);
 
         // Prepare template data — shared branding context + flat keys the curated
         // template binds to, plus legacy nested objects for backward-compat.
@@ -86,6 +85,7 @@ export const createTransferCertificateService = (tx: any = prisma) => ({
         const templateData = {
             ...branding,
             // Flat keys the curated transfer-certificate template expects:
+            qrCode, // signed verification QR (also under tc.* for older templates)
             studentName: student.name,
             fatherName: student.fatherName,
             motherName: student.motherName,
@@ -174,6 +174,7 @@ export const createTransferCertificateService = (tx: any = prisma) => ({
         // Create database record
         const tc = await tx.transferCertificate.create({
             data: {
+                id: tcId,
                 studentId,
                 institutionId,
                 templateId: template.id,

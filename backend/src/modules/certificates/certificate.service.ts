@@ -1,11 +1,11 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode, documentVerificationUrl } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
-import { generateVerificationQRCode } from '../../utils/qrcode.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML, generateImageFromHTML } from '../../utils/pdf-generator.js';
 import { uploadToMinio, getMinioFileUrl } from '../../config/minio.js';
-import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { toDataUri } from '../../lib/asset-inline.js';
@@ -51,9 +51,11 @@ export const createCertificateService = (tx: any = prisma) => ({
         // Generate unique certificate number
         const certificateNo = await this.generateCertificateNumber(institutionId);
 
-        // Generate verification URL and QR code
-        const verificationUrl = `${env.FRONTEND_URL || 'https://vidyaverse.app'}/verify/${certificateNo}`;
-        const qrCode = await generateVerificationQRCode(verificationUrl);
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const certificateId = randomUUID();
+        const verificationUrl = documentVerificationUrl('certificate', certificateId);
+        const qrCode = await documentQRCode('certificate', certificateId);
 
         // Prepare template data — shared branding context + flat keys the curated
         // template binds to, plus legacy nested objects for backward-compat.
@@ -152,6 +154,7 @@ export const createCertificateService = (tx: any = prisma) => ({
         // Save certificate record
         const certificate = await tx.certificate.create({
             data: {
+                id: certificateId,
                 studentId: student.id,
                 institutionId,
                 templateId: template.id,

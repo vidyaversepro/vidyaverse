@@ -29,6 +29,8 @@ export const TRANSFER_CERTIFICATE_HTML = `<style>
   .sig{text-align:center;font-size:9pt;}
   .sig img{height:13mm;object-fit:contain;display:block;margin:0 auto 1mm;}
   .sig .line{border-top:0.4mm solid #374151;padding-top:1mm;min-width:48mm;font-weight:600;}
+  .vq{text-align:center;font-size:6.5pt;color:#6b7280;line-height:1.25;}
+  .vq img{width:22mm;height:22mm;display:block;margin:0 auto 0.8mm;}
   .note{text-align:center;font-size:7.5pt;color:#9ca3af;margin-top:6mm;}
 </style>
 <div class="tc"><div class="frame">
@@ -54,7 +56,8 @@ export const TRANSFER_CERTIFICATE_HTML = `<style>
   </ol>
   <div class="ftr">
     <div class="meta2">दिनांक / Date: <b>{{issueDate}}</b><br/>स्थान / Place: <b>{{place}}</b></div>
+    {{#if qrCode}}<div class="vq"><img src="{{qrCode}}"/>Scan to verify<br/>सत्यापन हेतु स्कैन करें</div>{{/if}}
     <div class="sig">{{#if principalSignature}}<img src="{{principalSignature}}"/>{{/if}}<div class="line">{{#if principalName}}{{principalName}} &middot; {{/if}}{{default principalTitle "Principal"}} / प्रधानाचार्य</div></div>
   </div>
-  <div class="note">This is a computer-generated transfer certificate. T.C. No: {{tcNumber}}</div>
+  <div class="note">This is a computer-generated transfer certificate. T.C. No: {{tcNumber}}. Scan the QR code to confirm it with the issuing school.</div>
 </div></div>`;

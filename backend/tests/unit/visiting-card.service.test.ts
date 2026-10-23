@@ -29,6 +29,8 @@ vi.mock('../../src/utils/pdf-generator', () => ({
 
 vi.mock('../../src/utils/qrcode', () => ({
     generateVerificationQRCode: vi.fn().mockResolvedValue('http://mock-qrcode-url'),
+    // Signed verification QR (lib/document-signing.ts) renders through this.
+    generateQRCodeDataURL: vi.fn().mockResolvedValue('data:image/png;base64,mock-qr'),
 }));
 
 // Mock prisma and dependencies

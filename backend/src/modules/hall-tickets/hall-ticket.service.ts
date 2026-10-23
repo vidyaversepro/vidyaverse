@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
-import { generateStudentQRCode } from '../../utils/qrcode.js';
 import { storage } from '../../config/minio.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { toDataUri } from '../../lib/asset-inline.js';
@@ -195,12 +196,10 @@ export const createHallTicketService = (tx: any = prisma) => ({
             s: student.admissionNumber,
             e: examSchedule.examName,
         });
-        const qrCode = await generateStudentQRCode({
-            id: student.id,
-            admissionNo: student.admissionNumber || '',
-            name: student.name,
-            institutionCode: student.institution.code || 'VV'
-        });
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const hallTicketId = randomUUID();
+        const qrCode = await documentQRCode('hall_ticket', hallTicketId);
 
         // Prepare template data — shared branding context + flat keys the curated
         // template binds to, plus legacy nested objects for backward-compat.
@@ -295,6 +294,7 @@ export const createHallTicketService = (tx: any = prisma) => ({
         // Create database record
         const hallTicket = await tx.hallTicket.create({
             data: {
+                id: hallTicketId,
                 studentId,
                 institutionId,
                 examScheduleId,

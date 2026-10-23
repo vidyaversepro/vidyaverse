@@ -23,6 +23,19 @@ independent, but deploy them in this order and do the pre-deploy steps first.
    without it.** Store a copy in the password manager — losing it makes every
    stored Aadhaar number unrecoverable.
 
+1b. **Generate the document-signing key** the same way and add it as
+   `DOCUMENT_SIGNING_KEY` (runtime variable). It signs the verification QR on
+   every certificate, TC, marksheet, hall ticket, ID/library/visiting card.
+   **The backend refuses to boot without it.** It must never change while
+   printed documents exist: store it in the password manager. To rotate later,
+   put the old *public* key (from `GET /api/v1/verify/keys`) in
+   `DOCUMENT_SIGNING_PREVIOUS_PUBLIC_KEYS` so old QRs keep verifying.
+
+1c. **Proxy hops.** `TRUST_PROXY_HOPS=1` if DNS for the API is grey-cloud
+   (Traefik only); `2` if the API hostname is proxied by Cloudflare. Wrong
+   values make every client share one rate-limit bucket (too low) or let
+   clients pick their own IP (too high).
+
 2. **Create the private bucket** in Cloudflare R2 (for example `vidyaverse-private`)
    with public access **off**, and give the existing R2 API token read/write on it.
    Do **not** set `R2_PRIVATE_BUCKET_NAME` yet.
@@ -59,6 +72,30 @@ Re-run until it reports `0` remaining. Then a later release can drop
 3. Run `--copy` again to catch uploads made in between.
 4. Spot-check student photos, ID cards and certificates in the app.
 5. `--delete-public`. Until this step the old public URLs still work.
+
+**Photo metadata (P1-11)** — student photos stored before this release still
+carry the phone's EXIF, including GPS. Run once per environment:
+
+```bash
+tsx src/scripts/strip-photo-metadata.ts --dry-run
+tsx src/scripts/strip-photo-metadata.ts
+```
+
+**Verification QRs (P1-12)** — new documents get a signed QR that opens
+`/v/<token>`. Institutions whose default templates were seeded before this
+release keep their stored copy; to add the QR to their TCs, certificates and
+visiting cards, add `{{qrCode}}` in Template Studio (or re-seed the default).
+
+**Optional: ClamAV (P1-11)** — set `CLAMAV_HOST` (and `CLAMAV_PORT`, default
+3310) to scan parents' WhatsApp documents before they are stored. Without it
+they are stored unscanned, as before, and the API logs that once.
+
+**Behaviour changes to tell staff about (P1-5/6)**
+- A request that names two different institutions (e.g. an old bookmarked
+  `?institutionId=` link while the switcher is on another school) now gets a
+  clear 400 instead of silently using one of them.
+- `support` accounts no longer reach school data routes. They keep the
+  platform routes that name them (institution list, user stats).
 
 **MFA (P0-4)** — nothing to run. Each admin is sent to
 `/security/two-factor` on their next sign-in. If something blocks admins from

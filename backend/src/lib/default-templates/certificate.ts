@@ -30,6 +30,8 @@ export const CERTIFICATE_HTML = `<style>
   .body .who{font-size:18pt;font-weight:700;color:#b7102a;border-bottom:0.3mm dashed #c79a3a;padding:0 4mm 1mm;}
   .ftr{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding-top:8mm;}
   .meta{font-size:9.5pt;color:#374151;text-align:left;}
+  .vq{text-align:center;font-size:6.5pt;color:#6b7280;line-height:1.25;}
+  .vq img{width:22mm;height:22mm;display:block;margin:0 auto 0.8mm;}
   .sig{text-align:center;font-size:9.5pt;}
   .sig img{height:14mm;object-fit:contain;display:block;margin:0 auto 1mm;}
   .sig .line{border-top:0.4mm solid #374151;padding-top:1mm;min-width:55mm;font-weight:600;}
@@ -49,6 +51,7 @@ export const CERTIFICATE_HTML = `<style>
   </div>
   <div class="ftr">
     <div class="meta">दिनांक / Date: <b>{{issueDate}}</b><br/>स्थान / Place: <b>{{place}}</b>{{#if certificateNumber}}<br/>Cert. No: {{certificateNumber}}{{/if}}</div>
+    {{#if qrCode}}<div class="vq"><img src="{{qrCode}}"/>Scan to verify<br/>सत्यापन हेतु स्कैन करें</div>{{/if}}
     <div class="sig">{{#if principalSignature}}<img src="{{principalSignature}}"/>{{/if}}<div class="line">{{#if principalName}}{{principalName}} &middot; {{/if}}{{default principalTitle "Principal"}} / प्रधानाचार्य</div></div>
   </div>
 </div></div></div>`;
