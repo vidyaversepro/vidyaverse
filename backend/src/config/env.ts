@@ -127,6 +127,13 @@ const envSchema = z.object({
     PII_ENCRYPTION_KEY: z.string().optional(),
     PII_ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
 
+    // Ed25519 seed (base64, 32 bytes) that signs document verification QRs
+    // (lib/document-signing.ts). Must stay stable while printed documents exist.
+    // Required in production. Previous PUBLIC keys (base64 raw, comma-separated)
+    // keep old QRs verifiable after a rotation.
+    DOCUMENT_SIGNING_KEY: z.string().optional(),
+    DOCUMENT_SIGNING_PREVIOUS_PUBLIC_KEYS: z.string().optional(),
+
     // Two-factor sign-in for administrators (lib/mfa-policy.ts). `enforce` blocks
     // every API call except enrolment until an admin has set up TOTP; `off` is a
     // break-glass switch and what the integration suite runs with.
@@ -166,7 +173,7 @@ if (!parsed.success) {
 // Aadhaar must never be written in clear, so production refuses to boot without
 // a key rather than failing on the first student save. Development falls back to
 // a fixed, logged dev key inside lib/pii-crypto.ts.
-for (const name of ['PII_ENCRYPTION_KEY', 'PII_ENCRYPTION_KEY_PREVIOUS'] as const) {
+for (const name of ['PII_ENCRYPTION_KEY', 'PII_ENCRYPTION_KEY_PREVIOUS', 'DOCUMENT_SIGNING_KEY'] as const) {
     const value = parsed.data[name];
     if (value !== undefined && Buffer.from(value, 'base64').length !== 32) {
         console.error(`❌ ${name} must be base64 of exactly 32 bytes (openssl rand -base64 32)`);
@@ -175,6 +182,10 @@ for (const name of ['PII_ENCRYPTION_KEY', 'PII_ENCRYPTION_KEY_PREVIOUS'] as cons
 }
 if (parsed.data.NODE_ENV === 'production' && !parsed.data.PII_ENCRYPTION_KEY) {
     console.error('❌ PII_ENCRYPTION_KEY is required in production (openssl rand -base64 32)');
+    process.exit(1);
+}
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.DOCUMENT_SIGNING_KEY) {
+    console.error('❌ DOCUMENT_SIGNING_KEY is required in production (openssl rand -base64 32)');
     process.exit(1);
 }
 

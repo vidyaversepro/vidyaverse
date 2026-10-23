@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
-import { generateStudentQRCode, generateQRCodeDataURL } from '../../utils/qrcode.js';
+import { generateQRCodeDataURL } from '../../utils/qrcode.js';
 import { storage } from '../../config/minio.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { toDataUri } from '../../lib/asset-inline.js';
@@ -65,12 +67,10 @@ export const createLibraryCardService = (tx: any = prisma) => ({
             s: student.admissionNumber,
             n: student.name,
         });
-        const qrCode = await generateStudentQRCode({
-            id: student.id,
-            admissionNo: student.admissionNumber || '',
-            name: student.name,
-            institutionCode: student.institution.code || 'VV'
-        });
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const libraryCardId = randomUUID();
+        const qrCode = await documentQRCode('library_card', libraryCardId);
 
         // Set validity dates
         const now = new Date();
@@ -133,6 +133,7 @@ export const createLibraryCardService = (tx: any = prisma) => ({
         // Create database record
         const libraryCard = await tx.libraryCard.create({
             data: {
+                id: libraryCardId,
                 studentId,
                 institutionId,
                 templateId: template.id,

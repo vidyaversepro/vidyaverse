@@ -69,7 +69,7 @@ export default function CertificatesPage() {
                     />
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
-                    {['all', 'merit', 'participation', 'achievement', 'sports', 'cultural'].map((type) => {
+                    {['all', 'academic_excellence', 'topper', 'participation', 'sports', 'cultural'].map((type) => {
                         const active = selectedType === type || (type === 'all' && !selectedType);
                         return (
                             <button
@@ -80,7 +80,7 @@ export default function CertificatesPage() {
                                     ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', borderColor: 'transparent' }
                                     : { background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))' }}
                             >
-                                {type === 'all' ? 'All Types' : type.charAt(0).toUpperCase() + type.slice(1)}
+                                {type === 'all' ? 'All Types' : type.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                             </button>
                         );
                     })}

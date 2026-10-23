@@ -1,11 +1,11 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode, documentVerificationUrl } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { templateService } from '../templates/template.service.js';
-import { generateVerificationQRCode } from '../../utils/qrcode.js';
 import { generatePDFFromHTML, generateImageFromHTML } from '../../utils/pdf-generator.js';
 import { uploadToMinio, getMinioFileUrl } from '../../config/minio.js';
-import { env } from '../../config/env.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { logger } from '../../utils/logger.js';
 import type {
@@ -89,11 +89,11 @@ export const createVisitingCardService = (tx: any = prisma) => ({
         // Generate unique card number
         const cardNumber = await this.generateCardNumber(institutionId);
 
-        // Generate verification URL and QR code. Card numbers repeat across
-        // institutions (each school's sequence starts at VC<year>000001), so the
-        // URL carries the issuing institution's code — see verify() below.
-        const verificationUrl = `${env.FRONTEND_URL || 'https://vidyaverse.app'}/verify/vc/${encodeURIComponent(institution.code)}/${encodeURIComponent(cardNumber)}`;
-        const qrCode = await generateVerificationQRCode(verificationUrl);
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const visitingCardId = randomUUID();
+        const verificationUrl = documentVerificationUrl('visiting_card', visitingCardId);
+        const qrCode = await documentQRCode('visiting_card', visitingCardId);
 
         // Shared branding context (institution + authorities, inlined assets).
         const branding = await buildBrandingContext(institutionId, tx);
@@ -175,6 +175,7 @@ export const createVisitingCardService = (tx: any = prisma) => ({
         // Save record
         const visitingCard = await tx.visitingCard.create({
             data: {
+                id: visitingCardId,
                 studentId: data.studentId || null,
                 userId: data.userId || null,
                 institutionId,

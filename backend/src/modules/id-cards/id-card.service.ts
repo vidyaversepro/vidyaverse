@@ -1,8 +1,8 @@
+import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
-import { generateStudentQRCode } from '../../utils/qrcode.js';
 import { generatePDFFromHTML, generateImageFromHTML, generateMultiPagePDF } from '../../utils/pdf-generator.js';
 import { uploadToMinio, getMinioFileUrl, downloadFromMinio, getPresignedUrl, deleteObject, extractKey } from '../../config/minio.js';
 import { logger } from '../../utils/logger.js';
@@ -88,13 +88,10 @@ export const createIdCardService = (tx: any = prisma) => ({
             throw new BadRequestError('No ID card template found. Please create one first.');
         }
 
-        // Generate QR code
-        const qrCode = await generateStudentQRCode({
-            id: student.id,
-            admissionNo: student.admissionNumber || '',
-            name: student.name,
-            institutionCode: student.institution.code || 'VV',
-        });
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const idCardId = randomUUID();
+        const qrCode = await documentQRCode('id_card', idCardId);
 
         // Principal signature comes from the institution's signing authorities
         // (the canonical store populated during onboarding's Authority step).
@@ -224,6 +221,7 @@ export const createIdCardService = (tx: any = prisma) => ({
         // Save ID card record
         const idCard = await tx.idCard.create({
             data: {
+                id: idCardId,
                 studentId: student.id,
                 institutionId,
                 templateId: template.id,
@@ -725,12 +723,8 @@ export const createIdCardService = (tx: any = prisma) => ({
             const template = idCard.template;
             if (!template) continue;
 
-            const qrCode = await generateStudentQRCode({
-                id: idCard.student.id,
-                admissionNo: idCard.student.admissionNumber || '',
-                name: idCard.student.name,
-                institutionCode: idCard.student.institution.code || 'VV',
-            });
+            // Same signed QR as the card's own PDF (the card row already exists).
+            const qrCode = await documentQRCode('id_card', idCard.id);
 
             const templateData = {
                 student: {

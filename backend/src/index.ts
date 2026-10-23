@@ -67,6 +67,7 @@ import { entitlementsModule } from './modules/entitlements/index.js';
 import { taxonomyModule } from './modules/taxonomy/index.js';
 import { academicModule } from './modules/academic/index.js';
 import { admissionsModule } from './modules/admissions/index.js';
+import verifyRoutes from './modules/verify/verify.routes.js';
 import { transportModule } from './modules/transport/index.js';
 import { hrModule } from './modules/hr/index.js';
 import { financeModule } from './modules/finance/index.js';
@@ -105,6 +106,9 @@ export async function buildApp() {
         // IP was the proxy's. Count only the proxies we actually run, so a client
         // cannot pick its own address with a forged X-Forwarded-For.
         trustProxy: env.TRUST_PROXY_HOPS,
+        // Document verification tokens in /api/v1/verify/:token are ~120 chars;
+        // the default (100) made every one of them a 404.
+        maxParamLength: 256,
     });
 
     // Capture unhandled route errors to Sentry/GlitchTip (no-op without SENTRY_DSN).
@@ -273,6 +277,7 @@ export async function buildApp() {
         // role check inside the route is what actually gates it.
         '/api/v1/academic/institutions/',
         '/api/v1/oauth/',              // public OAuth consent-branding lookup
+        '/api/v1/verify/',             // document QR verification — signed tokens, see modules/verify
         // Taxonomy API. NOT public — it authenticates itself, accepting either a
         // shared service API key (PDLMS/DCP backends) OR a Vidyaverse admin session
         // (see modules/taxonomy/service-auth.ts). The global wall only understands
@@ -425,6 +430,7 @@ export async function buildApp() {
     await fastify.register(taxonomyModule);
     await fastify.register(academicModule);
     await fastify.register(admissionsModule);
+    await fastify.register(verifyRoutes, { prefix: '/api/v1/verify' });
     await fastify.register(transportModule);
     await fastify.register(hrModule);
     await fastify.register(financeModule);

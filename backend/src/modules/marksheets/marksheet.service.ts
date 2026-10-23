@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
+import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
-import { generateStudentQRCode } from '../../utils/qrcode.js';
 import { storage } from '../../config/minio.js';
 import { buildBrandingContext } from '../../lib/branding-context.js';
 import { toDataUri } from '../../lib/asset-inline.js';
@@ -310,12 +311,20 @@ export const createMarksheetService = (tx: any = prisma) => ({
         let totalMaxMarks = 0;
         let allSubjectsPassed = true;
 
+        // ExamSubject has no subjectId column, so this used to compare
+        // `s.subjectId` (always undefined) with the mark's subject and threw for
+        // every mark — no marksheet could be generated. Exam subjects are matched
+        // to class subjects by code, then by name.
+        const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
         for (const mark of marks) {
-            const examSubject = examSchedule.subjects.find((s: any) => s.subjectId === mark.subjectId) as any;
-            if (!examSubject) {
-                throw new Error(`Subject ${mark.subjectId} not found in exam schedule — cannot calculate marks`);
+            const examSubject = (examSchedule.subjects as any[]).find((s) =>
+                (s.subjectCode && mark.subject.subjectCode && norm(s.subjectCode) === norm(mark.subject.subjectCode))
+                || norm(s.subjectName) === norm(mark.subject.subjectName));
+            const maxMarks = examSubject?.maxMarks ?? mark.totalMaxMarks ?? mark.theoryMaxMarks;
+            if (!maxMarks) {
+                // Deliberately a hard error: guessing a maximum would print wrong percentages.
+                throw new Error(`Subject "${mark.subject.subjectName}" is not in this exam schedule and its marks have no maximum — cannot calculate marks`);
             }
-            const maxMarks = examSubject.maxMarks || 100;
             const marksObtained = Number(mark.theoryObtainedMarks || mark.totalObtainedMarks || 0);
             const percentage = (marksObtained / maxMarks) * 100;
             const grade = this.getGrade(percentage, gradeMapping);
@@ -431,12 +440,10 @@ export const createMarksheetService = (tx: any = prisma) => ({
         //     p: results.percentage,
         //     g: results.grade,
         // });
-        const qrCode = await generateStudentQRCode({
-            id: student.id,
-            admissionNo: student.admissionNumber || '',
-            name: student.name,
-            institutionCode: student.institution.code || 'VV'
-        });
+        // Signed verification QR (lib/document-signing.ts): the record id is fixed
+        // now so the QR printed on the PDF can reference the row created below.
+        const marksheetId = randomUUID();
+        const qrCode = await documentQRCode('marksheet', marksheetId);
 
         // Prepare template data — shared branding context + flat keys the curated
         // template expects, plus marksheet-specific data.
@@ -498,6 +505,7 @@ export const createMarksheetService = (tx: any = prisma) => ({
         // Create database record
         const marksheet = await tx.marksheet.create({
             data: {
+                id: marksheetId,
                 studentId,
                 institutionId,
                 examScheduleId,
