@@ -15,6 +15,7 @@ import fastifyWebsocket from '@fastify/websocket';
 import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio } from './config/index.js';
 import { registerPrivateReferenceSigning } from './utils/storage-access.js';
 import { applyRouteRateLimits } from './config/rate-limits.js';
+import { recordRouteInventory } from './utils/route-inventory.js';
 import Redis from 'ioredis';
 
 /** Dedicated connection for the rate limiter: short timeouts, no offline queue. */
@@ -39,7 +40,6 @@ import { classModule } from './modules/class/index.js';
 import { streamModule } from './modules/stream/index.js';
 import { sectionModule } from './modules/section/index.js';
 import { studentModule } from './modules/student/index.js';
-import { photoModule } from './modules/photo/index.js';
 import { templateRoutes } from './modules/templates/index.js';
 import { idCardRoutes } from './modules/id-cards/index.js';
 import { certificateRoutes } from './modules/certificates/index.js';
@@ -163,6 +163,7 @@ export async function buildApp() {
     // Per-route limits come from config/rate-limits.ts; this hook must run
     // before the plugin's own onRoute hook reads them.
     applyRouteRateLimits(fastify);
+    recordRouteInventory(fastify);
     const limiterRedis = rateLimitRedis();
     fastify.addHook('onClose', async () => {
         limiterRedis.disconnect();
@@ -405,7 +406,6 @@ export async function buildApp() {
     await fastify.register(streamModule);
     await fastify.register(sectionModule);
     await fastify.register(studentModule);
-    await fastify.register(photoModule);
     await fastify.register(templateRoutes, { prefix: '/api/v1/templates' });
     await fastify.register(idCardRoutes, { prefix: '/api/v1/id-cards' });
     await fastify.register(certificateRoutes, { prefix: '/api/v1/certificates' });

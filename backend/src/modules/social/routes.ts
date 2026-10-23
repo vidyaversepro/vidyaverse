@@ -32,8 +32,9 @@ export async function routes(app: FastifyInstance) {
 
     // ─── Posts & Feeds ────────────────────────────────────────────────────────────
 
+    // Membership-checked when the post names (or the user has) an institution.
     app.post('/posts', {
-        preHandler: [app.authenticate],
+        preHandler: [app.authenticate, app.rbac({ requireInstitution: false })],
     }, controller.createPost);
 
     app.get('/posts/institution', {
@@ -41,7 +42,7 @@ export async function routes(app: FastifyInstance) {
     }, controller.getInstitutionFeed);
 
     app.get('/posts/class', {
-        preHandler: [app.authenticate],
+        preHandler: [app.authenticate, app.requireInstitution],
     }, controller.getClassFeed);
 
     app.get('/posts/me', {

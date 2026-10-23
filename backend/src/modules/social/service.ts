@@ -1,5 +1,8 @@
 ﻿import { prisma } from '../../config/database';
 import { Prisma, type SaathiLinkStatus } from '@prisma/client';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/errors.js';
+
+export interface Viewer { userId: string; globalRole?: string | null }
 
 
 
@@ -106,15 +109,18 @@ export const service = {
     },
 
     async updateSaathiRequest(id: string, userId: string, status: string) {
-        // Ensure the user is the target (for accept/reject) or requester (for cancel)
-        const link = await prisma.socialSaathiLink.findUnique({ where: { id } });
-        if (!link) throw new Error('Saathi request not found');
+        // Only the two people on a link can see or change it: the target
+        // accepts or rejects, the requester cancels, either one blocks.
+        const link = await prisma.socialSaathiLink.findFirst({
+            where: { id, OR: [{ requesterUserId: userId }, { targetUserId: userId }] },
+        });
+        if (!link) throw new NotFoundError('Saathi request not found');
 
         if (['accepted', 'rejected'].includes(status) && link.targetUserId !== userId) {
-            throw new Error('Only the target user can accept or reject');
+            throw new ForbiddenError('Only the target user can accept or reject');
         }
         if (status === 'cancelled' && link.requesterUserId !== userId) {
-            throw new Error('Only the requester can cancel');
+            throw new ForbiddenError('Only the requester can cancel');
         }
 
         return prisma.socialSaathiLink.update({
@@ -149,6 +155,75 @@ export const service = {
     },
 
     // â”€â”€â”€ Posts & Feeds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    /** The class (and section) of a student account in an institution, if any. */
+    async studentPlacement(userId: string, institutionId: string) {
+        const student = await prisma.student.findFirst({
+            where: { userId, institutionId },
+            select: { sectionId: true, section: { select: { classId: true } } },
+        });
+        return student ? { classId: student.section.classId, sectionId: student.sectionId } : null;
+    },
+
+    /**
+     * A post the viewer may see, or 404. Authors and super admins see their
+     * posts; public posts are for everyone; institution and class posts are for
+     * members of that institution (a student only for their own class); Saathi
+     * posts for the author's accepted Saathis.
+     */
+    async visiblePost(postId: string, viewer: Viewer) {
+        const post = await prisma.socialPost.findUnique({
+            where: { id: postId },
+            select: { id: true, institutionId: true, scope: true, authorUserId: true, classId: true },
+        });
+        if (!post) throw new NotFoundError('Post not found');
+        if (post.authorUserId === viewer.userId || viewer.globalRole === 'super_admin' || post.scope === 'public_vidyaverse') return post;
+
+        if (post.scope === 'my_saathi') {
+            const link = await prisma.socialSaathiLink.findFirst({
+                where: {
+                    status: 'accepted',
+                    OR: [
+                        { requesterUserId: viewer.userId, targetUserId: post.authorUserId },
+                        { requesterUserId: post.authorUserId, targetUserId: viewer.userId },
+                    ],
+                },
+                select: { id: true },
+            });
+            if (link) return post;
+            throw new NotFoundError('Post not found');
+        }
+
+        if (post.institutionId) {
+            const membership = await prisma.userInstitutionRole.findUnique({
+                where: { userId_institutionId: { userId: viewer.userId, institutionId: post.institutionId } },
+                select: { role: true },
+            });
+            if (membership && (post.scope !== 'class_only' || membership.role !== 'student' || !post.classId)) return post;
+            if (membership) {
+                const placement = await this.studentPlacement(viewer.userId, post.institutionId);
+                if (placement?.classId === post.classId) return post;
+            }
+        }
+        throw new NotFoundError('Post not found');
+    },
+
+    /** Class and section of a new post must belong to its institution. */
+    async assertPostTargets(institutionId: string | null, classId?: string, sectionId?: string) {
+        if (!classId && !sectionId) return;
+        if (!institutionId) throw new BadRequestError('A class post needs an institution');
+        if (classId) {
+            const cls = await prisma.class.findFirst({ where: { id: classId, institutionId }, select: { id: true } });
+            if (!cls) throw new NotFoundError('Class not found');
+        }
+        if (sectionId) {
+            const section = await prisma.section.findFirst({
+                where: { id: sectionId, class: { institutionId }, ...(classId ? { classId } : {}) },
+                select: { id: true },
+            });
+            if (!section) throw new NotFoundError('Section not found');
+        }
+    },
 
     async createPost(authorUserId: string, data: any) {
         return prisma.socialPost.create({
@@ -200,7 +275,7 @@ export const service = {
         return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
     },
 
-    async getClassFeed(classId: string, sectionId: string | undefined, opts: { page?: number; limit?: number }) {
+    async getClassFeed(classId: string, sectionId: string | undefined, institutionId: string | null, opts: { page?: number; limit?: number }) {
         const page = Math.max(1, opts.page || 1);
         const limit = Math.min(50, Math.max(1, opts.limit || 20));
         const skip = (page - 1) * limit;
@@ -208,6 +283,7 @@ export const service = {
         const where: Prisma.SocialPostWhereInput = {
             scope: 'class_only',
             classId,
+            ...(institutionId ? { institutionId } : {}),
         };
         if (sectionId) where.sectionId = sectionId;
 

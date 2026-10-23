@@ -507,9 +507,8 @@ export const createStudentService = (tx: any = prisma) => ({
             include: { formProgress: true }
         });
 
-        if (!student) throw new BadRequestError('Student not found');
-        if (institutionId && student.institutionId !== institutionId) {
-            throw new BadRequestError('Unauthorized to update this student');
+        if (!student || (institutionId && student.institutionId !== institutionId)) {
+            throw new NotFoundError('Student not found');
         }
 
         if (userRole && userRole.role === 'teacher') {
@@ -634,9 +633,8 @@ export const createStudentService = (tx: any = prisma) => ({
             select: { institutionId: true, sectionId: true, photoUrl: true, thumbUrl: true, photoVersion: true }
         });
 
-        if (!student) throw new BadRequestError('Student not found');
-        if (institutionId && student.institutionId !== institutionId) {
-            throw new BadRequestError('Unauthorized to update this student');
+        if (!student || (institutionId && student.institutionId !== institutionId)) {
+            throw new NotFoundError('Student not found');
         }
 
         if (userRole && userRole.role === 'teacher') {
@@ -777,7 +775,7 @@ export const createStudentService = (tx: any = prisma) => ({
         });
 
         if (!student) {
-            throw new BadRequestError('Student not found');
+            throw new NotFoundError('Student not found');
         }
 
         const validTransitions = VALID_DATA_TRANSITIONS[student.dataStatus as DataStatus];
@@ -932,7 +930,7 @@ export const createStudentService = (tx: any = prisma) => ({
             });
 
             if (!section || section.institutionId !== institutionId) {
-                throw new BadRequestError('Section not found or unauthorized');
+                throw new NotFoundError('Section not found');
             }
 
             if (section.expectedStudentCount <= 0) {
@@ -1105,7 +1103,7 @@ export const createStudentService = (tx: any = prisma) => ({
         });
 
         if (!job || (institutionId && job.institutionId !== institutionId)) {
-            throw new BadRequestError('Job not found or unauthorized');
+            throw new NotFoundError('Job not found');
         }
 
         return {

@@ -97,6 +97,19 @@ they are stored unscanned, as before, and the API logs that once.
 - `support` accounts no longer reach school data routes. They keep the
   platform routes that name them (institution list, user stats).
 
+**Behaviour changes from the cross-tenant sweep (H3)** — no migration; see
+`CROSS-TENANT-SUITE.md` for what was found.
+- Visionarium: students see published articles only (the platform's and their
+  school's); drafts are visible to their own school's staff. Only the platform
+  owner creates magazine issues. A school admin's article always belongs to
+  their school — it can no longer be published platform-wide.
+- Saathi: new posts are filed under the poster's school, so they now appear in
+  the school feed (they were saved without one and never showed). The class
+  tab shows a student's own class without asking for it.
+- Template Studio writes (create, edit, delete, set default, upload asset)
+  need a staff role; students can no longer reach them.
+- The unused `/api/v1/photo` stub (no authentication) is gone.
+
 **MFA (P0-4)** — nothing to run. Each admin is sent to
 `/security/two-factor` on their next sign-in. If something blocks admins from
 working, set `MFA_ENFORCEMENT=off` and restart; switch it back as soon as fixed.

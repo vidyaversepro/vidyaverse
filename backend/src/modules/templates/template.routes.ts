@@ -20,13 +20,17 @@ function getService(request) {
     }
     return createTemplateService();
 }
+
+// Template writes are staff work; students and other members only render.
+const TEMPLATE_EDITORS = ['main_admin', 'school_admin', 'teacher'];
+
 const templateRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook('onRequest', fastify.authenticate);
     /**
      * Create template
      */
     fastify.post('/', {
-        preHandler: [fastify.requireInstitution],
+        preHandler: [fastify.requireRole(TEMPLATE_EDITORS)],
         handler: async (request: any, reply) => {
             const body = request.body as Record<string, any>;
             let institutionId =
@@ -270,7 +274,7 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
      * Upload asset (image/svg) to template
      */
     fastify.post('/:id/assets', {
-        preHandler: [fastify.requireInstitution],
+        preHandler: [fastify.requireRole(TEMPLATE_EDITORS)],
         handler: async (request: FastifyRequest<{ Params: { id: string }, Body: unknown }>) => {
             const { id } = request.params;
             const institutionId = request.institutionId;
@@ -298,7 +302,7 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
      * Update template by ID
      */
     fastify.patch('/:id', {
-        preHandler: [fastify.requireInstitution],
+        preHandler: [fastify.requireRole(TEMPLATE_EDITORS)],
         handler: async (request: FastifyRequest<{ Params: { id: string }, Body: unknown }>) => {
             const { id } = request.params;
             const institutionId = (request as FastifyRequest & { institutionId?: string }).institutionId;
@@ -311,7 +315,7 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
      * Set template as default
      */
     fastify.patch('/:id/default', {
-        preHandler: [fastify.requireInstitution],
+        preHandler: [fastify.requireRole(TEMPLATE_EDITORS)],
         handler: async (request) => {
             const { id } = request.params;
             const institutionId = request.institutionId;
@@ -324,7 +328,7 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
      * Delete template by ID
      */
     fastify.delete('/:id', {
-        preHandler: [fastify.requireInstitution],
+        preHandler: [fastify.requireRole(TEMPLATE_EDITORS)],
         handler: async (request: FastifyRequest<{ Params: { id: string } }>) => {
             const { id } = request.params;
             const institutionId = (request as FastifyRequest & { institutionId?: string }).institutionId;

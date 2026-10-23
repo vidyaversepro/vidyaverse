@@ -45,6 +45,6 @@ export async function routes(app: FastifyInstance) {
         '/:id/authorities', { preHandler: [scopeToParam, app.rbac({ roles: ['main_admin'], requireInstitution: true })] }, controller.createAuthority);
     app.patch<{ Params: { id: string; authorityId: string } }>(
         '/:id/authorities/:authorityId', { preHandler: [scopeToParam, app.rbac({ roles: ['main_admin'], requireInstitution: true })] }, controller.updateAuthority);
-    app.delete<{ Params: { authorityId: string } }>(
+    app.delete<{ Params: { id: string; authorityId: string } }>(
         '/:id/authorities/:authorityId', { preHandler: [scopeToParam, app.rbac({ roles: ['main_admin'], requireInstitution: true })] }, controller.deleteAuthority);
 }

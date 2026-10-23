@@ -45,7 +45,8 @@ describe('Student Pipeline Integration Tests', () => {
         // Generate a true better-auth session
         let adminUser, session;
         try {
-            adminUser = await createTestUser(testInstitutionId, 'super_admin');
+            // main_admin: super_admin is reserved for the platform owner (super-admin-guard).
+            adminUser = await createTestUser(testInstitutionId, 'main_admin');
             session = await createTestSession(adminUser.id);
         } catch (e) {
             console.error("FAILED IN PIPELINE SETUP:", e);

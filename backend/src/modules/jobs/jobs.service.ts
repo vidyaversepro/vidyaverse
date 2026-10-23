@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database.js';
 import type { JobQueryInput } from '@vidyaverse/shared-validation';
+import { NotFoundError } from '../../utils/errors.js';
 
 export function createJobService(tx: any = prisma) {
     return {
@@ -47,12 +48,12 @@ export function createJobService(tx: any = prisma) {
          * Get a single job execution by ID
          */
         async getById(id: string, institutionId: string) {
-            const job = await tx.jobExecution.findUnique({
-                where: { id },
+            const job = await tx.jobExecution.findFirst({
+                where: { id, institutionId },
             });
 
-            if (!job || job.institutionId !== institutionId) {
-                throw new Error('Job not found');
+            if (!job) {
+                throw new NotFoundError('Job not found');
             }
 
             return job;
