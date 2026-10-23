@@ -14,8 +14,10 @@ import { auth } from '../../lib/auth.js';
 export async function chatRoutes(fastify: FastifyInstance) {
 
   // ── REST routes ─────────────────────────────────────────────
+  // The school, when the request names one, is membership-checked; without one
+  // the list is every conversation the user is in.
   fastify.get('/conversations', {
-    preHandler: [fastify.authenticate],
+    preHandler: [fastify.authenticate, fastify.rbac({ requireInstitution: false })],
   }, chatController.listConversations);
 
   fastify.post('/conversations', {

@@ -1,0 +1,62 @@
+{
+  "GET /api/v1/gradebook/assessments": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "marks": "number"
+          },
+          "conductedOn": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "maxMarks": "string",
+          "name": "string",
+          "sectionId": "string",
+          "status": "string",
+          "subjectName": "string",
+          "termType": "string",
+          "updatedAt": "datetime",
+          "weightage": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/gradebook/assessments/:id/marks": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "assessmentId": "string",
+          "createdAt": "datetime",
+          "grade": "null",
+          "id": "string",
+          "institutionId": "string",
+          "marksObtained": "string",
+          "remarks": "string",
+          "studentId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/gradebook/report-card": {
+    "status": 200,
+    "as": "main_admin",
+    "query": "sectionId,studentId",
+    "shape": {
+      "data": {
+        "studentId": "string",
+        "subjects": {
+          "[]": "unknown"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

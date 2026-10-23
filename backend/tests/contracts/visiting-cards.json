@@ -1,0 +1,141 @@
+{
+  "GET /api/v1/visiting-cards": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "backPdfUrl": "null",
+          "cardNumber": "string",
+          "createdAt": "datetime",
+          "department": "null",
+          "designation": "null",
+          "email": "null",
+          "frontPdfUrl": "null",
+          "id": "string",
+          "institutionId": "string",
+          "issuedAt": "null",
+          "linkedinUrl": "null",
+          "phone": "null",
+          "qrCodeData": "null",
+          "status": "string",
+          "student": {
+            "id": "string",
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "name": "string"
+              },
+              "name": "string"
+            }
+          },
+          "studentId": "string",
+          "template": "null",
+          "templateId": "null",
+          "thumbnailUrl": "null",
+          "updatedAt": "datetime",
+          "user": "null",
+          "userId": "null",
+          "website": "null"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visiting-cards/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "backPdfUrl": "null",
+        "cardNumber": "string",
+        "createdAt": "datetime",
+        "department": "null",
+        "designation": "null",
+        "email": "null",
+        "frontPdfUrl": "null",
+        "id": "string",
+        "institutionId": "string",
+        "issuedAt": "null",
+        "linkedinUrl": "null",
+        "phone": "null",
+        "qrCodeData": "null",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "template": "null",
+        "templateId": "null",
+        "thumbnailUrl": "null",
+        "updatedAt": "datetime",
+        "user": "null",
+        "userId": "null",
+        "website": "null"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visiting-cards/:id/download": {
+    "status": 404,
+    "as": "main_admin",
+    "shape": {
+      "error": "string",
+      "success": "boolean"
+    }
+  }
+}

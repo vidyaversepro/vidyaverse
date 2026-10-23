@@ -1,0 +1,77 @@
+{
+  "GET /api/v1/online-tests/questions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "classLevel": "null",
+          "correctOption": "null",
+          "createdAt": "datetime",
+          "difficulty": "string",
+          "explanation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "marks": "number",
+          "options": "null",
+          "questionText": "string",
+          "subject": "string",
+          "topic": "null",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/online-tests/tests": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "attempts": "number"
+          },
+          "createdAt": "datetime",
+          "description": "string",
+          "durationMins": "number",
+          "id": "string",
+          "institutionId": "string",
+          "questionIds": {},
+          "scheduledAt": "null",
+          "sectionId": "null",
+          "status": "string",
+          "subject": "string",
+          "title": "string",
+          "totalMarks": "number",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/online-tests/tests/:id/attempts": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "answers": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "maxScore": "number",
+          "score": "null",
+          "startedAt": "datetime",
+          "status": "string",
+          "studentId": "string",
+          "submittedAt": "null",
+          "testId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

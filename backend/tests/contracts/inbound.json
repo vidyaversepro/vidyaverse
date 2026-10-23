@@ -1,0 +1,55 @@
+{
+  "GET /api/v1/inbound/claims": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "claimAmount": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "invoiceId": "string",
+          "mediaType": "string",
+          "objectPath": "string",
+          "paymentMethodClaimed": "null",
+          "rejectionReason": "null",
+          "reviewedAt": "null",
+          "reviewedBy": "null",
+          "status": "string",
+          "submittedByGuardianId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/inbound/conversations": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "context": "null",
+          "createdAt": "datetime",
+          "guardianId": "string",
+          "id": "string",
+          "institutionId": "string",
+          "lastIntent": "null",
+          "lastMessageAt": "null",
+          "messageCount": "number",
+          "open": "boolean",
+          "serviceWindowExpiresAt": "null",
+          "studentId": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/inbound/webhooks/whatsapp": {
+    "status": 403,
+    "as": "main_admin",
+    "contentType": "text/plain"
+  }
+}

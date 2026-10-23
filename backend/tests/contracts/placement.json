@@ -1,0 +1,59 @@
+{
+  "GET /api/v1/placement/drives": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "applications": "number"
+          },
+          "companyName": "string",
+          "createdAt": "datetime",
+          "driveDate": "null",
+          "eligibilityCriteria": "null",
+          "id": "string",
+          "institutionId": "string",
+          "packageLpa": "null",
+          "role": "string",
+          "status": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/placement/drives/:id/applications": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "[]": {
+          "appliedAt": "datetime",
+          "createdAt": "datetime",
+          "driveId": "string",
+          "id": "string",
+          "institutionId": "string",
+          "notes": "string",
+          "status": "string",
+          "studentId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/placement/stats": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "applications": "number",
+        "drives": "number",
+        "highestPackageLpa": "number",
+        "selected": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

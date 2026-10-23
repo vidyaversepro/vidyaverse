@@ -1,0 +1,117 @@
+{
+  "GET /api/v1/user": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "alternateEmails": "null",
+          "createdAt": "datetime",
+          "email": "string",
+          "emailVerificationToken": "null",
+          "emailVerified": "boolean",
+          "externalSubjects": "null",
+          "failedLoginAttempts": "number",
+          "globalRole": "string",
+          "id": "string",
+          "image": "null",
+          "institutionRoles": {
+            "[]": {
+              "assignedClasses": "null",
+              "assignedSections": "null",
+              "createdAt": "datetime",
+              "id": "string",
+              "institution": {
+                "name": "string"
+              },
+              "institutionId": "string",
+              "role": "string",
+              "studentAccessEnabled": "boolean",
+              "studentAccessExpires": "null",
+              "updatedAt": "datetime",
+              "userId": "string"
+            }
+          },
+          "isActive": "boolean",
+          "isVerified": "boolean",
+          "lastLoginAt": "null",
+          "lastLoginIp": "null",
+          "lockedUntil": "null",
+          "name": "string",
+          "passwordHash": "null",
+          "passwordResetExpires": "null",
+          "passwordResetToken": "null",
+          "phone": "null",
+          "twoFactorEnabled": "boolean",
+          "twoFactorSecret": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      }
+    }
+  },
+  "GET /api/v1/user/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "alternateEmails": "null",
+        "createdAt": "datetime",
+        "email": "string",
+        "emailVerificationToken": "null",
+        "emailVerified": "boolean",
+        "externalSubjects": "null",
+        "failedLoginAttempts": "number",
+        "globalRole": "string",
+        "id": "string",
+        "image": "null",
+        "institutionRoles": {
+          "[]": {
+            "assignedClasses": "null",
+            "assignedSections": "null",
+            "createdAt": "datetime",
+            "id": "string",
+            "institution": {
+              "name": "string"
+            },
+            "institutionId": "string",
+            "role": "string",
+            "studentAccessEnabled": "boolean",
+            "studentAccessExpires": "null",
+            "updatedAt": "datetime",
+            "userId": "string"
+          }
+        },
+        "isActive": "boolean",
+        "isVerified": "boolean",
+        "lastLoginAt": "null",
+        "lastLoginIp": "null",
+        "lockedUntil": "null",
+        "name": "string",
+        "passwordHash": "null",
+        "passwordResetExpires": "null",
+        "passwordResetToken": "null",
+        "phone": "null",
+        "twoFactorEnabled": "boolean",
+        "twoFactorSecret": "null",
+        "updatedAt": "datetime"
+      }
+    }
+  },
+  "GET /api/v1/user/stats": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "activeToday": "number",
+        "superAdmins": "number",
+        "totalUsers": "number"
+      }
+    }
+  }
+}

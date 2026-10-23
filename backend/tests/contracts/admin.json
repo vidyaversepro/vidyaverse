@@ -1,0 +1,131 @@
+{
+  "GET /api/v1/admin/institutions/:id/entitlements": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "code": "string",
+        "coreModules": {
+          "[]": "string"
+        },
+        "enabledModules": {
+          "[]": "string"
+        },
+        "institutionId": "string",
+        "institutionType": "string",
+        "limits": {
+          "aiEnhancementsPerMonth": "number",
+          "apiAccess": "boolean",
+          "bulkOperationsPerDay": "number",
+          "customDomain": "boolean",
+          "emailNotifications": "number",
+          "enabledServices": {
+            "[]": "string"
+          },
+          "maxStudents": "number",
+          "maxTemplates": "number",
+          "maxUsersPerInstitution": "number",
+          "pdfPagesPerMonth": "number",
+          "prioritySupport": "boolean",
+          "smsNotifications": "number",
+          "storageGB": "number",
+          "whatsappPerMonth": "number",
+          "whiteLabel": "boolean"
+        },
+        "moduleConfig": {},
+        "name": "string",
+        "overrides": {
+          "grants": {
+            "[]": "string"
+          },
+          "revokes": {
+            "[]": "unknown"
+          }
+        },
+        "subscriptionStatus": "string",
+        "tier": "string",
+        "trialEndsAt": "null",
+        "usage": {
+          "ai": "number",
+          "email": "number",
+          "pdf": "number",
+          "storageMb": "number",
+          "whatsapp": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/admin/modules/catalog": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "addOn": "boolean",
+          "appliesTo": {
+            "[]": "string"
+          },
+          "category": "string",
+          "core": "boolean",
+          "defaultTier": "string",
+          "description": "string",
+          "key": "string",
+          "metered": "string",
+          "name": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/admin/oauth-clients": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "clientId": "string",
+          "createdAt": "datetime",
+          "disabled": "boolean",
+          "icon": "null",
+          "id": "string",
+          "metadata": "null",
+          "name": "string",
+          "redirectUrls": {
+            "[]": "string"
+          },
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/admin/users/export": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "alternateEmails": {
+            "[]": "unknown"
+          },
+          "email": "string",
+          "emailVerified": "boolean",
+          "id": "string",
+          "memberships": {
+            "[]": {
+              "institutionCode": "string",
+              "institutionId": "string",
+              "institutionName": "string",
+              "role": "string"
+            }
+          },
+          "name": "string"
+        }
+      },
+      "nextCursor": "null",
+      "success": "boolean"
+    }
+  }
+}

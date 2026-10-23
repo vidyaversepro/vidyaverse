@@ -1,0 +1,63 @@
+{
+  "GET /api/v1/assignments": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "submissions": "number"
+          },
+          "assignedBy": "null",
+          "attachmentUrl": "null",
+          "createdAt": "datetime",
+          "description": "string",
+          "dueDate": "null",
+          "id": "string",
+          "institutionId": "string",
+          "maxMarks": "null",
+          "sectionId": "string",
+          "status": "string",
+          "subjectName": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/assignments/:id/submissions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "assignmentId": "string",
+          "attachmentUrl": "null",
+          "content": "string",
+          "createdAt": "datetime",
+          "feedback": "null",
+          "gradedAt": "null",
+          "id": "string",
+          "institutionId": "string",
+          "marksObtained": "null",
+          "status": "string",
+          "studentId": "string",
+          "submittedAt": "datetime",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/assignments/student/:studentId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  }
+}

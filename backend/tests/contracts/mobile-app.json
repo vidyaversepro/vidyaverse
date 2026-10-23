@@ -1,0 +1,15 @@
+{
+  "GET /api/v1/mobile-app/config": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "enabledFeatures": {
+          "[]": "string"
+        },
+        "forceUpdate": "boolean"
+      },
+      "success": "boolean"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "GET /api/v1/fees-advanced/concessions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "academicYear": "string",
+          "amount": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "percent": "null",
+          "status": "string",
+          "studentId": "string",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/fees-advanced/defaulters": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "count": "number",
+        "overdueInstallmentAmount": "number",
+        "overdueInstallments": {
+          "[]": "unknown"
+        },
+        "unpaidInvoices": {
+          "[]": "unknown"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/fees-advanced/plans": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "academicYear": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "installments": {
+            "[]": {
+              "amount": "string",
+              "createdAt": "datetime",
+              "dueDate": "datetime",
+              "id": "string",
+              "installmentNo": "number",
+              "institutionId": "string",
+              "paidAt": "null",
+              "planId": "string",
+              "status": "string",
+              "updatedAt": "datetime"
+            }
+          },
+          "institutionId": "string",
+          "numInstallments": "number",
+          "studentId": "string",
+          "totalAmount": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

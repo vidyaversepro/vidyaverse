@@ -1,0 +1,237 @@
+{
+  "GET /api/v1/hall-tickets": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "barcodeData": "null",
+          "createdAt": "datetime",
+          "examCenter": "null",
+          "examSchedule": {
+            "endDate": "datetime",
+            "examName": "string",
+            "examType": "string",
+            "startDate": "datetime"
+          },
+          "examScheduleId": "string",
+          "hallTicketNumber": "null",
+          "id": "string",
+          "institutionId": "string",
+          "pdfUrl": "null",
+          "qrCodeData": "null",
+          "rollNumberForExam": "null",
+          "seatNumber": "null",
+          "sentAt": "null",
+          "sentVia": "null",
+          "status": "string",
+          "student": {
+            "admissionNumber": "null",
+            "id": "string",
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "branchId": "null",
+                "createdAt": "datetime",
+                "displayOrder": "number",
+                "id": "string",
+                "institutionId": "string",
+                "name": "string",
+                "streamsEnabled": "boolean",
+                "updatedAt": "datetime"
+              },
+              "classId": "string",
+              "classTeacherId": "null",
+              "createdAt": "datetime",
+              "expectedStudentCount": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamId": "null",
+              "updatedAt": "datetime"
+            }
+          },
+          "studentId": "string",
+          "templateId": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hall-tickets/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "barcodeData": "null",
+        "createdAt": "datetime",
+        "examCenter": "null",
+        "examSchedule": {
+          "academicYear": "null",
+          "createdAt": "datetime",
+          "endDate": "datetime",
+          "examName": "string",
+          "examType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "instructions": "null",
+          "reportingTime": "null",
+          "startDate": "datetime",
+          "status": "string",
+          "subjects": {
+            "[]": "unknown"
+          },
+          "updatedAt": "datetime"
+        },
+        "examScheduleId": "string",
+        "hallTicketNumber": "null",
+        "id": "string",
+        "institutionId": "string",
+        "pdfUrl": "null",
+        "qrCodeData": "null",
+        "rollNumberForExam": "null",
+        "seatNumber": "null",
+        "sentAt": "null",
+        "sentVia": "null",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "section": {
+            "class": {
+              "branchId": "null",
+              "createdAt": "datetime",
+              "displayOrder": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamsEnabled": "boolean",
+              "updatedAt": "datetime"
+            },
+            "classId": "string",
+            "classTeacherId": "null",
+            "createdAt": "datetime",
+            "expectedStudentCount": "number",
+            "id": "string",
+            "institutionId": "string",
+            "name": "string",
+            "streamId": "null",
+            "updatedAt": "datetime"
+          },
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "templateId": "null",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hall-tickets/exam-schedules": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "hallTickets": "number",
+            "subjects": "number"
+          },
+          "academicYear": "null",
+          "createdAt": "datetime",
+          "endDate": "datetime",
+          "examName": "string",
+          "examType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "instructions": "null",
+          "reportingTime": "null",
+          "startDate": "datetime",
+          "status": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hall-tickets/exam-schedules/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "_count": {
+          "hallTickets": "number"
+        },
+        "academicYear": "null",
+        "createdAt": "datetime",
+        "endDate": "datetime",
+        "examName": "string",
+        "examType": "string",
+        "id": "string",
+        "institutionId": "string",
+        "instructions": "null",
+        "reportingTime": "null",
+        "startDate": "datetime",
+        "status": "string",
+        "subjects": {
+          "[]": "unknown"
+        },
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  }
+}

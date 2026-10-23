@@ -1,0 +1,61 @@
+{
+  "GET /api/v1/branch": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "classes": "number",
+            "students": "number"
+          },
+          "address": "null",
+          "code": "string",
+          "contactEmail": "null",
+          "contactPhone": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "name": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/branch/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "_count": {
+          "classes": "number",
+          "students": "number"
+        },
+        "address": "null",
+        "code": "string",
+        "contactEmail": "null",
+        "contactPhone": "null",
+        "createdAt": "datetime",
+        "id": "string",
+        "institution": {
+          "code": "string",
+          "id": "string",
+          "name": "string"
+        },
+        "institutionId": "string",
+        "isActive": "boolean",
+        "name": "string",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  }
+}

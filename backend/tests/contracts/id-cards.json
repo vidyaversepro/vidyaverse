@@ -1,0 +1,160 @@
+{
+  "GET /api/v1/id-cards": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "barcodeData": "null",
+          "cardBackObjectPath": "null",
+          "cardBackUrl": "null",
+          "cardFrontObjectPath": "null",
+          "cardFrontUrl": "null",
+          "cardNumber": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "issuedAt": "null",
+          "pdfObjectPath": "null",
+          "pdfUrl": "null",
+          "qrCodeData": "null",
+          "status": "string",
+          "student": {
+            "admissionNo": "null",
+            "admissionNumber": "null",
+            "id": "string",
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "name": "string"
+              },
+              "name": "string"
+            }
+          },
+          "studentId": "string",
+          "template": "null",
+          "templateId": "null",
+          "updatedAt": "datetime",
+          "validFrom": "null",
+          "validUntil": "null"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/id-cards/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "barcodeData": "null",
+        "cardBackObjectPath": "null",
+        "cardBackUrl": "null",
+        "cardFrontObjectPath": "null",
+        "cardFrontUrl": "null",
+        "cardNumber": "null",
+        "createdAt": "datetime",
+        "id": "string",
+        "institutionId": "string",
+        "issuedAt": "null",
+        "pdfObjectPath": "null",
+        "pdfUrl": "null",
+        "qrCodeData": "null",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "template": "null",
+        "templateId": "null",
+        "updatedAt": "datetime",
+        "validFrom": "null",
+        "validUntil": "null"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/id-cards/:id/download": {
+    "status": 404,
+    "as": "main_admin",
+    "shape": {
+      "error": "string",
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/id-cards/batches/:batchId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "createdAt": "datetime",
+        "failedStudentIds": "string",
+        "id": "string",
+        "institutionId": "string",
+        "pdfUrl": "null",
+        "processingTimeMs": "null",
+        "status": "string",
+        "templateId": "string",
+        "totalFailed": "number",
+        "totalRequested": "number",
+        "totalSucceeded": "number",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "GET /api/v1/certificates": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "achievementDetails": "null",
+          "awardedForPeriod": "null",
+          "certificateNumber": "null",
+          "certificateType": "string",
+          "createdAt": "datetime",
+          "description": "string",
+          "digitalSignatureUrl": "null",
+          "emailSentAt": "null",
+          "id": "string",
+          "institutionId": "string",
+          "issueDate": "datetime",
+          "packageTier": "string",
+          "pdfUrl": "null",
+          "status": "string",
+          "student": {
+            "admissionNumber": "null",
+            "id": "string",
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "name": "string"
+              },
+              "name": "string"
+            }
+          },
+          "studentId": "string",
+          "template": "null",
+          "templateId": "null",
+          "title": "string",
+          "updatedAt": "datetime",
+          "verificationQrCode": "null",
+          "verificationUrl": "null"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/certificates/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "achievementDetails": "null",
+        "awardedForPeriod": "null",
+        "certificateNumber": "null",
+        "certificateType": "string",
+        "createdAt": "datetime",
+        "description": "string",
+        "digitalSignatureUrl": "null",
+        "emailSentAt": "null",
+        "id": "string",
+        "institutionId": "string",
+        "issueDate": "datetime",
+        "packageTier": "string",
+        "pdfUrl": "null",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "template": "null",
+        "templateId": "null",
+        "title": "string",
+        "updatedAt": "datetime",
+        "verificationQrCode": "null",
+        "verificationUrl": "null"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/certificates/:id/download": {
+    "status": 404,
+    "as": "main_admin",
+    "shape": {
+      "error": "string",
+      "success": "boolean"
+    }
+  }
+}

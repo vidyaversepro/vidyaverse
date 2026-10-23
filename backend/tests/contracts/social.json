@@ -1,0 +1,112 @@
+{
+  "GET /api/v1/social/posts/:id/comments": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/social/posts/class": {
+    "status": 200,
+    "as": "main_admin",
+    "query": "classId",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/social/posts/institution": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "comments": "number",
+            "reactions": "number"
+          },
+          "authorStudent": {
+            "id": "string",
+            "name": "string"
+          },
+          "authorStudentId": "string",
+          "authorUser": {
+            "id": "string",
+            "name": "string"
+          },
+          "authorUserId": "string",
+          "body": "string",
+          "classId": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "linkedArticle": "null",
+          "linkedArticleId": "null",
+          "mediaUrl": "null",
+          "scope": "string",
+          "sectionId": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/social/posts/me": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/social/relationships/me": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/social/saathi-requests": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/social/saathis": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  }
+}

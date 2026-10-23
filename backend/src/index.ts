@@ -195,50 +195,60 @@ export async function buildApp() {
         done(null, body);
     });
 
-    // API Documentation
-    await fastify.register(swagger, {
-        openapi: {
-            info: {
-                title: 'Vidyaverse Pro API',
-                description: 'Comprehensive Educational Management Platform API',
-                version: '1.0.0',
-                contact: { name: 'Vidyaverse Team' },
-            },
-            servers: [
-                { url: `http://localhost:${env.PORT}`, description: 'Local development' },
-            ],
-            tags: [
-                { name: 'Auth', description: 'Authentication & authorization' },
-                { name: 'Institutions', description: 'Institution management' },
-                { name: 'Students', description: 'Student records' },
-                { name: 'ID Cards', description: 'ID card generation' },
-                { name: 'Certificates', description: 'Certificate generation' },
-                { name: 'Templates', description: 'Template management' },
-                { name: 'Group Photos', description: 'Group photo processing' },
-                { name: 'Users', description: 'User management' },
-                { name: 'System', description: 'Health checks & system info' },
-            ],
-            components: {
-                securitySchemes: {
-                    cookieAuth: {
-                        type: 'apiKey',
-                        in: 'cookie',
-                        name: SESSION_COOKIE,
-                        description: 'Session cookie set by Better Auth after sign-in',
+    // API Documentation — off in production unless API_DOCS=on.
+    const apiDocs = env.API_DOCS ? env.API_DOCS === 'on' : env.NODE_ENV !== 'production';
+    if (apiDocs) {
+        await fastify.register(swagger, {
+            openapi: {
+                info: {
+                    title: 'Vidyaverse Pro API',
+                    description: 'Comprehensive Educational Management Platform API',
+                    version: '1.0.0',
+                    contact: { name: 'Vidyaverse Team' },
+                },
+                servers: [
+                    { url: `http://localhost:${env.PORT}`, description: 'Local development' },
+                ],
+                tags: [
+                    { name: 'Auth', description: 'Authentication & authorization' },
+                    { name: 'Institutions', description: 'Institution management' },
+                    { name: 'Students', description: 'Student records' },
+                    { name: 'ID Cards', description: 'ID card generation' },
+                    { name: 'Certificates', description: 'Certificate generation' },
+                    { name: 'Templates', description: 'Template management' },
+                    { name: 'Group Photos', description: 'Group photo processing' },
+                    { name: 'Users', description: 'User management' },
+                    { name: 'System', description: 'Health checks & system info' },
+                ],
+                components: {
+                    securitySchemes: {
+                        cookieAuth: {
+                            type: 'apiKey',
+                            in: 'cookie',
+                            name: SESSION_COOKIE,
+                            description: 'Session cookie set by Better Auth after sign-in',
+                        },
                     },
                 },
             },
-        },
-    });
+            // Route schemas here are Zod objects (see the validator compiler above),
+            // which the OpenAPI generator cannot read and crashed on. Those routes
+            // are documented without them until H6 brings a Zod type provider.
+            transform: (({ schema, url }: { schema: Record<string, unknown> | undefined; url: string }) => ({
+                url,
+                schema: schema && Object.fromEntries(Object.entries(schema).filter(([, v]) => !(v && typeof (v as { safeParse?: unknown }).safeParse === 'function'))),
+            })) as never,
+        });
 
-    await fastify.register(swaggerUi, {
-        routePrefix: '/docs',
-        uiConfig: {
-            docExpansion: 'list',
-            deepLinking: true,
-            persistAuthorization: true,
-        },
-    });
+        await fastify.register(swaggerUi, {
+            routePrefix: '/docs',
+            uiConfig: {
+                docExpansion: 'list',
+                deepLinking: true,
+                persistAuthorization: true,
+            },
+        });
+    }
 
     // Custom plugins
     await fastify.register(errorHandlerPlugin);

@@ -1,0 +1,85 @@
+{
+  "GET /api/v1/admissions/enquiries": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "assignedToUserId": "null",
+          "classId": "null",
+          "classInterested": "null",
+          "convertedStudentId": "null",
+          "createdAt": "datetime",
+          "email": "null",
+          "enquiryNumber": "string",
+          "followUpAt": "null",
+          "guardianName": "string",
+          "id": "string",
+          "institutionId": "string",
+          "notes": "string",
+          "phone": "string",
+          "source": "string",
+          "status": "string",
+          "studentName": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/admissions/enquiries/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "activities": {
+          "[]": {
+            "createdAt": "datetime",
+            "createdByUserId": "null",
+            "description": "string",
+            "enquiryId": "string",
+            "id": "string",
+            "institutionId": "string",
+            "type": "string"
+          }
+        },
+        "assignedToUserId": "null",
+        "classId": "null",
+        "classInterested": "null",
+        "convertedStudentId": "null",
+        "createdAt": "datetime",
+        "email": "null",
+        "enquiryNumber": "string",
+        "followUpAt": "null",
+        "guardianName": "string",
+        "id": "string",
+        "institutionId": "string",
+        "notes": "string",
+        "phone": "string",
+        "source": "string",
+        "status": "string",
+        "studentName": "string",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/admissions/stats": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "byStatus": {
+          "admitted": "number",
+          "application": "number",
+          "contacted": "number",
+          "lost": "number",
+          "new": "number",
+          "visited": "number"
+        },
+        "total": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

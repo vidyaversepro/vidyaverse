@@ -42,7 +42,8 @@ const portfolioRoutes: FastifyPluginAsync = async (fastify) => {
             preHandler: [fastify.requireInstitution],
             handler: async (request) => {
                 const institutionId = request.institutionId;
-                const query = request.query;
+                // Parsed, so page/limit are numbers (raw strings made skip NaN → 500).
+                const query = portfolioQuerySchema.parse(request.query);
                 const result = await getService(request).list(institutionId, query);
                 return { success: true, data: result.portfolios, pagination: result.pagination };
             },

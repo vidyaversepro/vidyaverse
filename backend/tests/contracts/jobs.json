@@ -1,0 +1,66 @@
+{
+  "GET /api/v1/jobs": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "completedAt": "null",
+          "createdAt": "datetime",
+          "durationSeconds": "null",
+          "errorMessage": "string",
+          "errorStack": "null",
+          "failedItems": "number",
+          "id": "string",
+          "initiatedBy": "null",
+          "institutionId": "string",
+          "jobId": "string",
+          "jobType": "string",
+          "processedItems": "number",
+          "progress": "number",
+          "resultData": "null",
+          "sectionId": "null",
+          "startedAt": "null",
+          "status": "string",
+          "successfulItems": "number",
+          "totalItems": "number"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "pages": "number",
+        "total": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/jobs/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "completedAt": "null",
+        "createdAt": "datetime",
+        "durationSeconds": "null",
+        "errorMessage": "string",
+        "errorStack": "null",
+        "failedItems": "number",
+        "id": "string",
+        "initiatedBy": "null",
+        "institutionId": "string",
+        "jobId": "string",
+        "jobType": "string",
+        "processedItems": "number",
+        "progress": "number",
+        "resultData": "null",
+        "sectionId": "null",
+        "startedAt": "null",
+        "status": "string",
+        "successfulItems": "number",
+        "totalItems": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "GET /api/v1/portfolios": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "bio": "null",
+          "createdAt": "datetime",
+          "customDomain": "null",
+          "id": "string",
+          "institutionId": "string",
+          "isPublic": "boolean",
+          "publishedAt": "null",
+          "slug": "string",
+          "status": "string",
+          "student": {
+            "admissionNumber": "null",
+            "id": "string",
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "branchId": "null",
+                "createdAt": "datetime",
+                "displayOrder": "number",
+                "id": "string",
+                "institutionId": "string",
+                "name": "string",
+                "streamsEnabled": "boolean",
+                "updatedAt": "datetime"
+              },
+              "classId": "string",
+              "classTeacherId": "null",
+              "createdAt": "datetime",
+              "expectedStudentCount": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamId": "null",
+              "updatedAt": "datetime"
+            }
+          },
+          "studentId": "string",
+          "templateId": "null",
+          "theme": "string",
+          "themeConfig": "null",
+          "title": "string",
+          "updatedAt": "datetime",
+          "viewCount": "number"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/portfolios/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "bio": "null",
+        "createdAt": "datetime",
+        "customDomain": "null",
+        "id": "string",
+        "institutionId": "string",
+        "isPublic": "boolean",
+        "publishedAt": "null",
+        "sections": {
+          "[]": {
+            "content": {},
+            "createdAt": "datetime",
+            "id": "string",
+            "isVisible": "boolean",
+            "order": "number",
+            "portfolioId": "string",
+            "title": "string",
+            "type": "string",
+            "updatedAt": "datetime"
+          }
+        },
+        "slug": "string",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institution": {
+            "academicYear": "string",
+            "address": "string",
+            "code": "string",
+            "contactEmail": "string",
+            "contactPhone": "null",
+            "createdAt": "datetime",
+            "customFields": {},
+            "darkLogoUrl": "null",
+            "enabledFields": {},
+            "enabledServices": {
+              "[]": "unknown"
+            },
+            "featureOverrides": {
+              "grants": {
+                "[]": "string"
+              },
+              "revokes": {
+                "[]": "unknown"
+              }
+            },
+            "id": "string",
+            "institutionType": "string",
+            "isActive": "boolean",
+            "logoUrl": "null",
+            "moduleConfig": "null",
+            "monthlyAiUsage": "number",
+            "monthlyEmailSent": "number",
+            "monthlyPdfPages": "number",
+            "monthlyWhatsappSent": "number",
+            "name": "string",
+            "onboardingCompleted": "boolean",
+            "razorpayAccountId": "null",
+            "sealUrl": "null",
+            "signatureTitle": "string",
+            "signatureUrl": "null",
+            "storageUsedMb": "string",
+            "subscriptionEnd": "null",
+            "subscriptionStart": "null",
+            "subscriptionStatus": "string",
+            "subscriptionTier": "string",
+            "trialEndsAt": "null",
+            "updatedAt": "datetime",
+            "whatsappPhoneNumberId": "null",
+            "whatsappWabaId": "null"
+          },
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "section": {
+            "class": {
+              "branchId": "null",
+              "createdAt": "datetime",
+              "displayOrder": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamsEnabled": "boolean",
+              "updatedAt": "datetime"
+            },
+            "classId": "string",
+            "classTeacherId": "null",
+            "createdAt": "datetime",
+            "expectedStudentCount": "number",
+            "id": "string",
+            "institutionId": "string",
+            "name": "string",
+            "streamId": "null",
+            "updatedAt": "datetime"
+          },
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "templateId": "null",
+        "theme": "string",
+        "themeConfig": "null",
+        "title": "string",
+        "updatedAt": "datetime",
+        "viewCount": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "GET /api/v1/live-classes": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "durationMins": "number",
+          "hostId": "null",
+          "id": "string",
+          "institutionId": "string",
+          "joinUrl": "null",
+          "platform": "string",
+          "recordingUrl": "null",
+          "scheduledAt": "datetime",
+          "sectionId": "string",
+          "status": "string",
+          "subjectName": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

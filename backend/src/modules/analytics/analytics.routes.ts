@@ -2,6 +2,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { prisma } from '../../config/database.js';
 import { analyticsService } from './analytics.service.js';
+import { ForbiddenError } from '../../utils/errors.js';
 const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook('onRequest', fastify.authenticate);
     /**
@@ -11,7 +12,7 @@ const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
         handler: async (request) => {
             // Only super_admin can access platform-wide stats
             if (request.user?.globalRole !== 'super_admin') {
-                throw new Error('Access denied');
+                throw new ForbiddenError('Access denied');
             }
             const [totalStudents, totalInstitutions, pendingApprovals, recentIdCards, recentCertificates, recentApprovals,] = await Promise.all([
                 prisma.student.count(),
