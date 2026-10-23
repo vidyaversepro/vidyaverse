@@ -128,10 +128,40 @@ export function redactAadhaar<T>(value: T, depth = 0): T {
     return value;
 }
 
+/**
+ * Wherever a select asks for `aadharNumber`, also select `aadhaarLast4`: the
+ * plaintext column is NULL after encryption, so without the last four digits
+ * a narrow select (the CSV export's) would mask to nothing instead of
+ * "XXXX XXXX 1234". Walks select/include trees only, never `where`.
+ */
+export function selectLast4WithAadhaar<T>(node: T, depth = 0): T {
+    if (depth > MAX_DEPTH || !node || typeof node !== 'object' || Array.isArray(node)) return node;
+    const obj = node as Record<string, unknown>;
+    let out: Record<string, unknown> | null = null;
+    for (const [key, value] of Object.entries(obj)) {
+        if (key === 'where') continue;
+        if (key === 'aadharNumber' && value === true && obj.aadhaarLast4 === undefined) {
+            out = { ...(out ?? obj), aadhaarLast4: true };
+        } else if (value && typeof value === 'object') {
+            const next = selectLast4WithAadhaar(value, depth + 1);
+            if (next !== value) out = { ...(out ?? obj), [key]: next };
+        }
+    }
+    return (out ?? node) as T;
+}
+
 export function aadhaarProtection(): Prisma.Middleware {
     return async (params, next) => {
         if (params.model === 'Student' && WRITE_ACTIONS.has(params.action) && params.args) {
             params = { ...params, args: protectArgs(params.action, params.args as Record<string, unknown>) };
+        }
+        const args = params.args as { select?: unknown; include?: unknown } | undefined;
+        if (args && (args.select || args.include)) {
+            const select = selectLast4WithAadhaar(args.select);
+            const include = selectLast4WithAadhaar(args.include);
+            if (select !== args.select || include !== args.include) {
+                params = { ...params, args: { ...args, select, include } };
+            }
         }
         return redactAadhaar(await next(params));
     };

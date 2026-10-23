@@ -6,6 +6,7 @@ import {
     aadhaarProtection,
     protectAadhaarWrite,
     redactAadhaar,
+    selectLast4WithAadhaar,
 } from '../aadhaar-protection.js';
 import { decryptPii } from '../../lib/pii-crypto.js';
 
@@ -133,5 +134,21 @@ describe('aadhaarProtection middleware', () => {
             [{ student: { aadharNumber: '123456789012', aadhaarCiphertext: null, aadhaarHash: null, aadhaarLast4: null } }],
         );
         expect(out).toEqual([{ student: { aadharNumber: 'XXXX XXXX 9012', aadhaarLast4: null } }]);
+    });
+});
+
+describe('selectLast4WithAadhaar', () => {
+    it('adds aadhaarLast4 next to a selected aadharNumber, at any depth', () => {
+        expect(selectLast4WithAadhaar({ id: true, aadharNumber: true })).toEqual({ id: true, aadharNumber: true, aadhaarLast4: true });
+        expect(selectLast4WithAadhaar({ student: { select: { name: true, aadharNumber: true } } }))
+            .toEqual({ student: { select: { name: true, aadharNumber: true, aadhaarLast4: true } } });
+    });
+
+    it('leaves selects without the field, and where clauses, untouched', () => {
+        const select = { id: true, name: true };
+        expect(selectLast4WithAadhaar(select)).toBe(select);
+        const include = { students: { where: { aadharNumber: '123' } } };
+        expect(selectLast4WithAadhaar(include)).toBe(include);
+        expect(selectLast4WithAadhaar(undefined)).toBeUndefined();
     });
 });

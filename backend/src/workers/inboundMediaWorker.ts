@@ -7,6 +7,7 @@ import { getTenantPrisma } from '../lib/prisma-tenant.js';
 import { uploadToMinio } from '../config/minio.js';
 import { inboundService } from '../modules/inbound/inbound.service.js';
 import { transcribeAudio } from '../lib/ai/voice.js';
+import { isVirusScanConfigured, scanBuffer } from '../utils/virus-scan.js';
 import type { MediaType } from '@prisma/client';
 
 interface InboundMediaJob {
@@ -49,6 +50,23 @@ export const inboundMediaWorker = new Worker<InboundMediaJob>(
     try {
       const dl = await downloadWhatsAppMedia(waMediaId);
       if (dl) {
+        // Parents' files are stored as received and opened by staff, so they are
+        // scanned first when clamd is configured. Infected = never stored. A scan
+        // that cannot run is treated the same way: if scanning is configured,
+        // nothing unscanned gets in.
+        if (isVirusScanConfigured()) {
+          const scan = await scanBuffer(dl.buffer);
+          if (scan.status !== 'clean') {
+            const reason = scan.status === 'infected' ? `quarantined:${scan.signature}` : `scan_failed:${scan.status === 'error' ? scan.reason : 'unknown'}`;
+            logger.warn({ inboundMediaId, institutionId, reason }, '[inbound-media] file refused by virus scan');
+            await db.inboundMedia.update({
+              where: { id: inboundMediaId },
+              data: { status: 'failed', actionTaken: reason.slice(0, 190), processedAt: new Date() },
+            });
+            await inboundService.sendReply(institutionId, guardianPhone, 'यह फ़ाइल स्वीकार नहीं की जा सकी। कृपया दोबारा भेजें या स्कूल से संपर्क करें।');
+            return { ok: false, refused: true };
+          }
+        }
         await uploadToMinio(objectPath, dl.buffer, dl.mime ?? 'application/octet-stream');
         stored = true;
         fileSize = dl.buffer.length;

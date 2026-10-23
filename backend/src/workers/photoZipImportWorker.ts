@@ -7,6 +7,7 @@ import { getRedisClient } from '../config/redis.js';
 import AdmZip from 'adm-zip';
 import { processPhoto, generateThumbnail } from '../utils/photo-processor.js';
 import path from 'path';
+import { assertArchiveWithinLimits, readEntryWithinLimits } from '../utils/zip-guard.js';
 
 export function startPhotoZipImportWorker() {
     logger.info('Initializing Photo ZIP Import Worker');
@@ -54,6 +55,7 @@ export function startPhotoZipImportWorker() {
                     return ['.jpg', '.jpeg', '.png', '.webp'].includes(ext);
                 });
                 const totalImages = imageEntries.length;
+                assertArchiveWithinLimits(imageEntries); // ZIP-bomb guard, before inflating anything
                 
                 for (const entry of imageEntries) {
                     const fileName = entry.entryName;
@@ -91,20 +93,13 @@ export function startPhotoZipImportWorker() {
                         }
 
                         logger.info(`Processing photo for student: ${student.admissionNumber} (${student.id})`);
-                        
-                        const imgBuffer = entry.getData();
 
-                        // Delete old MinIO objects to prevent storage leaks
-                        if (student.photoUrl) {
-                            const oldKey = extractKey(student.photoUrl);
-                            if (oldKey) await deleteObject(oldKey).catch(() => {});
-                        }
-                        if (student.thumbUrl) {
-                            const oldThumbKey = extractKey(student.thumbUrl);
-                            if (oldThumbKey) await deleteObject(oldThumbKey).catch(() => {});
-                        }
+                        const imgBuffer = readEntryWithinLimits(entry);
 
-                        // Process through canonical pipeline (Tier 1 = basic resize/format)
+                        // Process through canonical pipeline (Tier 1 = basic resize/format).
+                        // The old photo is deleted only after the new one is stored and
+                        // linked — a corrupt file in the ZIP must not leave the student
+                        // with no photo at all.
                         const result = await processPhoto(imgBuffer, { tier: 1 });
                         const thumbBuffer = await generateThumbnail(result.buffer);
 
@@ -136,6 +131,13 @@ export function startPhotoZipImportWorker() {
                                 },
                             }
                         });
+
+                        for (const oldUrl of [student.photoUrl, student.thumbUrl]) {
+                            const oldKey = oldUrl ? extractKey(oldUrl) : null;
+                            if (oldKey && oldKey !== photoKey && oldKey !== thumbKey) {
+                                await deleteObject(oldKey).catch(() => {});
+                            }
+                        }
 
                         processedCount++;
 
