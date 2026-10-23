@@ -7,6 +7,9 @@ import { sendTextMessage } from '../../lib/whatsapp/client.js';
 import { attendanceService } from '../attendance/attendance.service.js';
 import { paymentsService } from '../payments/payments.service.js';
 import type { MediaType } from '@prisma/client';
+import { getRedisClient } from '../../config/redis.js';
+
+const ESCALATIONS_PER_HOUR = 3;
 
 type GuardianRef = { id: string; firstName: string };
 
@@ -57,7 +60,7 @@ export const inboundService = {
     const conv = await this.getOrCreateConversation(institutionId, guardian.id);
     await this.logConversationMessage(institutionId, conv.id, 'inbound', text);
 
-    const cls = await classifyIntent(text);
+    const cls = await classifyIntent(text, { budgetKey: `${institutionId}:${guardian.id}` });
     const reply = await this.routeIntent(institutionId, guardian, cls.intent, text);
 
     await this.logConversationMessage(institutionId, conv.id, 'outbound', reply, cls.intent);
@@ -149,6 +152,12 @@ export const inboundService = {
   },
 
   async escalateToAdmins(institutionId: string, guardian: GuardianRef, text: string) {
+    // Escalations notify every admin. One sender cannot flood them — whether by
+    // accident or by a message crafted to be labelled urgent.
+    if (!(await this.escalationAllowed(institutionId, guardian.id))) {
+      logger.warn('[inbound] escalation suppressed: sender over hourly limit', { institutionId, guardianId: guardian.id });
+      return;
+    }
     const admins = await prisma.userInstitutionRole.findMany({
       where: { institutionId, role: { in: ['main_admin', 'school_admin'] } },
       select: { userId: true },
@@ -165,6 +174,19 @@ export const inboundService = {
       });
     }
     logger.warn('[inbound] escalated to admins', { institutionId, admins: admins.length });
+  },
+
+  /** At most ESCALATIONS_PER_HOUR per guardian. Fails open: a real emergency must get through. */
+  async escalationAllowed(institutionId: string, guardianId: string): Promise<boolean> {
+    try {
+      const key = `inbound:escalations:${institutionId}:${guardianId}`;
+      const redis = getRedisClient();
+      const count = await redis.incr(key);
+      if (count === 1) await redis.expire(key, 3600);
+      return count <= ESCALATIONS_PER_HOUR;
+    } catch {
+      return true;
+    }
   },
 
   // ── Fee payment claims (parent-uploaded proof) ──
