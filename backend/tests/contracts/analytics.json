@@ -1,0 +1,179 @@
+{
+  "GET /api/v1/analytics/attendance": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "byDayOfWeek": {
+          "[]": {
+            "day": "string",
+            "rate": "number",
+            "sessions": "number"
+          }
+        },
+        "bySection": {
+          "[]": {
+            "class": "string",
+            "rate": "number",
+            "section": "string",
+            "studentCount": "number"
+          }
+        },
+        "dateRange": {
+          "end": "datetime",
+          "start": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/analytics/dashboard": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "dateRange": {
+          "end": "datetime",
+          "start": "datetime"
+        },
+        "documents": {
+          "certificates": "number",
+          "hallTickets": "number",
+          "idCards": "number",
+          "libraryCards": "number",
+          "marksheets": "number",
+          "total": "number",
+          "transferCerts": "number"
+        },
+        "overview": {
+          "activeStudents": "number",
+          "pendingApprovals": "number",
+          "todayAttendanceRate": "number",
+          "totalClasses": "number",
+          "totalSections": "number",
+          "totalStudents": "number"
+        },
+        "recentActivity": {
+          "[]": {
+            "description": "string",
+            "timestamp": "datetime",
+            "type": "string"
+          }
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/analytics/documents": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "dateRange": {
+          "end": "datetime",
+          "start": "datetime"
+        },
+        "topTemplates": {
+          "[]": {
+            "id": "string",
+            "name": "string",
+            "serviceType": "string"
+          }
+        },
+        "trends": {
+          "[]": {
+            "count": "number",
+            "date": "string"
+          }
+        },
+        "typeBreakdown": {
+          "certificates": "number",
+          "hallTickets": "number",
+          "idCards": "number",
+          "libraryCards": "number",
+          "marksheets": "number",
+          "total": "number",
+          "transferCerts": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/analytics/platform": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "monthlyEnrollments": {
+          "[]": {
+            "count": "number",
+            "month": "string"
+          }
+        },
+        "overview": {
+          "pendingApprovals": "number",
+          "totalInstitutions": "number",
+          "totalStudents": "number"
+        },
+        "recentActivity": {
+          "[]": {
+            "description": "string",
+            "timestamp": "datetime",
+            "type": "string"
+          }
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/analytics/students": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "bySection": {
+          "[]": {
+            "class": "string",
+            "count": "number",
+            "section": "string"
+          }
+        },
+        "genderDistribution": {
+          "[]": {
+            "count": "number",
+            "gender": "null"
+          }
+        },
+        "monthlyEnrollments": {
+          "[]": {
+            "count": "number",
+            "month": "string"
+          }
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/analytics/usage": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "apiCalls": {
+          "thisMonth": "number"
+        },
+        "email": {
+          "limit": "number",
+          "percentage": "number",
+          "sent": "number"
+        },
+        "storage": {
+          "limit": "number",
+          "percentage": "number",
+          "used": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

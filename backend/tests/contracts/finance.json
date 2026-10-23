@@ -1,0 +1,96 @@
+{
+  "GET /api/v1/finance/accounts": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "code": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "isSystem": "boolean",
+          "name": "string",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/finance/entries": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "createdByUserId": "null",
+          "entryDate": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "lines": {
+            "[]": {
+              "accountId": "string",
+              "createdAt": "datetime",
+              "credit": "string",
+              "debit": "string",
+              "entryId": "string",
+              "id": "string",
+              "institutionId": "string"
+            }
+          },
+          "narration": "null",
+          "referenceId": "null",
+          "referenceType": "null",
+          "status": "string",
+          "totalAmount": "string",
+          "type": "string",
+          "voucherNumber": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/finance/pnl": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "expense": {
+          "[]": "unknown"
+        },
+        "income": {
+          "[]": "unknown"
+        },
+        "netProfit": "number",
+        "totalExpense": "number",
+        "totalIncome": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/finance/trial-balance": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "balanced": "boolean",
+        "rows": {
+          "[]": {
+            "accountId": "string",
+            "code": "string",
+            "credit": "number",
+            "debit": "number",
+            "name": "string",
+            "type": "string"
+          }
+        },
+        "totalCredit": "number",
+        "totalDebit": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

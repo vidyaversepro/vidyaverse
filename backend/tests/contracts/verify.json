@@ -1,0 +1,17 @@
+{
+  "GET /api/v1/verify/keys": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "keys": {
+        "[]": {
+          "crv": "string",
+          "current": "boolean",
+          "kid": "string",
+          "kty": "string",
+          "x": "string"
+        }
+      }
+    }
+  }
+}

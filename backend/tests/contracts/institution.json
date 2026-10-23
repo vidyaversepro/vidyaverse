@@ -1,0 +1,149 @@
+{
+  "GET /api/v1/institution": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "students": "number"
+          },
+          "academicYear": "string",
+          "address": "string",
+          "code": "string",
+          "contactEmail": "string",
+          "contactPhone": "null",
+          "createdAt": "datetime",
+          "customFields": {},
+          "darkLogoUrl": "null",
+          "enabledFields": {},
+          "enabledServices": {
+            "[]": "unknown"
+          },
+          "featureOverrides": {
+            "grants": {
+              "[]": "string"
+            },
+            "revokes": {
+              "[]": "unknown"
+            }
+          },
+          "id": "string",
+          "institutionType": "string",
+          "isActive": "boolean",
+          "logoUrl": "null",
+          "moduleConfig": "null",
+          "monthlyAiUsage": "number",
+          "monthlyEmailSent": "number",
+          "monthlyPdfPages": "number",
+          "monthlyWhatsappSent": "number",
+          "name": "string",
+          "onboardingCompleted": "boolean",
+          "razorpayAccountId": "null",
+          "sealUrl": "null",
+          "signatureTitle": "string",
+          "signatureUrl": "null",
+          "storageUsedMb": "string",
+          "subscriptionEnd": "null",
+          "subscriptionStart": "null",
+          "subscriptionStatus": "string",
+          "subscriptionTier": "string",
+          "trialEndsAt": "null",
+          "updatedAt": "datetime",
+          "whatsappPhoneNumberId": "null",
+          "whatsappWabaId": "null"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      }
+    }
+  },
+  "GET /api/v1/institution/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "_count": {
+          "students": "number"
+        },
+        "academicYear": "string",
+        "address": "string",
+        "code": "string",
+        "contactEmail": "string",
+        "contactPhone": "null",
+        "createdAt": "datetime",
+        "customFields": {},
+        "darkLogoUrl": "null",
+        "enabledFields": {},
+        "enabledServices": {
+          "[]": "unknown"
+        },
+        "featureOverrides": {
+          "grants": {
+            "[]": "string"
+          },
+          "revokes": {
+            "[]": "unknown"
+          }
+        },
+        "id": "string",
+        "institutionType": "string",
+        "isActive": "boolean",
+        "logoUrl": "null",
+        "moduleConfig": "null",
+        "monthlyAiUsage": "number",
+        "monthlyEmailSent": "number",
+        "monthlyPdfPages": "number",
+        "monthlyWhatsappSent": "number",
+        "name": "string",
+        "onboardingCompleted": "boolean",
+        "razorpayAccountId": "null",
+        "sealUrl": "null",
+        "signatureTitle": "string",
+        "signatureUrl": "null",
+        "storageUsedMb": "string",
+        "subscriptionEnd": "null",
+        "subscriptionStart": "null",
+        "subscriptionStatus": "string",
+        "subscriptionTier": "string",
+        "trialEndsAt": "null",
+        "updatedAt": "datetime",
+        "whatsappPhoneNumberId": "null",
+        "whatsappWabaId": "null"
+      }
+    }
+  },
+  "GET /api/v1/institution/:id/authorities": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "designation": "string",
+          "displayOrder": "number",
+          "email": "null",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "phone": "null",
+          "roleType": "string",
+          "signatureUrl": "null",
+          "updatedAt": "datetime"
+        }
+      }
+    }
+  },
+  "GET /api/v1/institution/check-uniqueness": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "errors": {},
+      "isValid": "boolean"
+    }
+  }
+}

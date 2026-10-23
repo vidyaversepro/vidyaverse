@@ -1,0 +1,113 @@
+{
+  "GET /api/v1/hostel/allotments": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "allottedAt": "datetime",
+          "bedNumber": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "room": {
+            "blockId": "string",
+            "roomNumber": "string"
+          },
+          "roomId": "string",
+          "status": "string",
+          "studentId": "string",
+          "updatedAt": "datetime",
+          "vacatedAt": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hostel/blocks": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "rooms": "number"
+          },
+          "code": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "name": "string",
+          "totalRooms": "number",
+          "type": "string",
+          "updatedAt": "datetime",
+          "wardenName": "string",
+          "wardenPhone": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hostel/mess-bills": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "amount": "string",
+          "billMonth": "string",
+          "createdAt": "datetime",
+          "dueDate": "null",
+          "id": "string",
+          "institutionId": "string",
+          "paidAt": "null",
+          "status": "string",
+          "studentId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hostel/occupancy": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "occupiedBeds": "number",
+        "totalBeds": "number",
+        "totalRooms": "number",
+        "vacantBeds": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hostel/rooms": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "block": {
+            "code": "string",
+            "name": "string"
+          },
+          "blockId": "string",
+          "capacity": "number",
+          "createdAt": "datetime",
+          "floor": "number",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "monthlyRent": "null",
+          "occupied": "number",
+          "roomNumber": "string",
+          "roomType": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

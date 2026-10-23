@@ -1,0 +1,96 @@
+{
+  "GET /api/v1/reports/admissions-funnel": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "byStatus": {
+          "new": "number"
+        },
+        "conversionRate": "number",
+        "total": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/reports/fee-collection": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "billed": "number",
+        "byStatus": {
+          "[]": {
+            "billed": "number",
+            "count": "number",
+            "status": "string"
+          }
+        },
+        "collected": "number",
+        "collectionRate": "number",
+        "invoiceCount": "number",
+        "outstanding": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/reports/overview": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "activeStudents": "number",
+        "feeCollected": "number",
+        "feeOutstanding": "number",
+        "staffCount": "number",
+        "totalEnquiries": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/reports/saved": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "config": "null",
+          "createdAt": "datetime",
+          "createdBy": "null",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "reportType": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/reports/staff-by-department": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "count": "number",
+          "department": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/reports/students-by-status": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "count": "number",
+          "status": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

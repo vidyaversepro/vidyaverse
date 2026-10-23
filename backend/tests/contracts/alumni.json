@@ -1,0 +1,43 @@
+{
+  "GET /api/v1/alumni": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "currentOrganization": "null",
+          "designation": "null",
+          "email": "null",
+          "graduationYear": "null",
+          "id": "string",
+          "institutionId": "string",
+          "linkedinUrl": "null",
+          "location": "null",
+          "name": "string",
+          "phone": "null",
+          "updatedAt": "datetime",
+          "willingToMentor": "boolean"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/alumni/stats": {
+    "status": 200,
+    "as": "main_admin@COLLEGE",
+    "shape": {
+      "data": {
+        "byYear": {
+          "[]": {
+            "count": "number",
+            "year": "null"
+          }
+        },
+        "mentors": "number",
+        "total": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

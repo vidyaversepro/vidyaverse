@@ -1,0 +1,5785 @@
+{
+  "GET /docs": {
+    "status": 302,
+    "as": "main_admin",
+    "contentType": ""
+  },
+  "GET /docs/json": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "components": {
+        "schemas": {},
+        "securitySchemes": {
+          "cookieAuth": {
+            "description": "string",
+            "in": "string",
+            "name": "string",
+            "type": "string"
+          }
+        }
+      },
+      "info": {
+        "contact": {
+          "name": "string"
+        },
+        "description": "string",
+        "title": "string",
+        "version": "string"
+      },
+      "openapi": "string",
+      "paths": {
+        "/api/approvals/requests": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/requests/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/requests/{id}/cancel": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/requests/{id}/process": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/stats": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/workflows": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/approvals/workflows/{id}/toggle": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/auth/{*}": {
+          "copy": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "head": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "lock": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "mkcalendar": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "mkcol": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "move": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "options": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "propfind": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "proppatch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "report": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "search": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "trace": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "unlock": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/ops/trigger-usage-reset": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/academic/institutions/{id}/curriculum-scope": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/academic/my-class": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/academic/my-class/refresh": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/academic/my-curriculum-scope": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/institutions/{id}/entitlements": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/modules/catalog": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/oauth-clients/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/oauth-clients/{clientId}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/oauth-clients/{clientId}/disable": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/oauth-clients/{clientId}/enable": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/oauth-clients/{clientId}/rotate": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admin/users/export/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admissions/enquiries": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admissions/enquiries/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admissions/enquiries/{id}/activities": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admissions/enquiries/{id}/convert": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/admissions/stats": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/alumni/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/alumni/events": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/alumni/events/{id}/rsvp": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/alumni/stats": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/alumni/{id}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/attendance": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/dashboard": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/documents": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/platform": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/reports": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/students": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/analytics/usage": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/student/{studentId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/submissions/{submissionId}/grade": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/{id}/close": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/{id}/publish": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/{id}/submissions": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/assignments/{id}/submit": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/check-in": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/mark": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/records/{recordId}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/reports/section": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/sessions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/sessions/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/sessions/{id}/close": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/sessions/{id}/refresh-qr": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/stats/daily": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/attendance/students/{studentId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/attendance": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/documents": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/hostel": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/institution-role": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/notices": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/student": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/timetable/today": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/auth/me/transport": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/biometric/devices": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/biometric/punches": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/biometric/staff-attendance": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/branch/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/branch/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/calls/token": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/certificates/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/certificates/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/certificates/verify/{certificateNo}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/certificates/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/certificates/{id}/download": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/chat/conversations": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/chat/conversations/{id}/messages": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/chat/ws": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/class/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/class/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/email/webhooks/resend": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/entitlements/me": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/fees-advanced/concessions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/fees-advanced/concessions/{id}/expire": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/fees-advanced/defaulters": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/fees-advanced/installments/{id}/pay": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/fees-advanced/plans": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/accounts": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/accounts/ensure-system": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/entries": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/expense": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/income": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/pnl": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/finance/trial-balance": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/gradebook/assessments": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/gradebook/assessments/{id}/marks": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/gradebook/report-card": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/extractions/{extractionId}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/{id}/extract-faces": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/{id}/match-students": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/group-photos/{id}/stats": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/exam-schedules": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/exam-schedules/subjects": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/exam-schedules/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/exam-schedules/{id}/publish": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/generate": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/generate/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hall-tickets/{id}/issue": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/health-module/records": {
+          "put": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/health-module/records/{studentId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/health-module/vaccinations": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/health-module/vaccinations/due": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/health-module/visits": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/allotments": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/allotments/{id}/vacate": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/blocks": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/blocks/{id}/rooms": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/mess-bills": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/mess-bills/{id}/pay": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/occupancy": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hostel/rooms": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/leaves": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/leaves/{id}/review": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/payroll/run": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/payslips": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/payslips/{id}/status": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/staff": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/staff/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/staff/{id}/leaves": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/staff/{id}/payslips": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/hr/staff/{id}/salary-structure": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/batches/{batchId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/generate": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/generate-bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/print": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/id-cards/{id}/download": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inbound/claims": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inbound/claims/{id}/review": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inbound/conversations": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inbound/webhooks/whatsapp": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/check-uniqueness": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/{id}/authorities": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/{id}/authorities/{authorityId}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/{id}/branding": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/institution/{id}/complete-onboarding": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/integrations/{key}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inventory/categories": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inventory/items": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inventory/items/{id}/stock": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inventory/transactions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/inventory/valuation": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/jobs/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/jobs/monthly-reset/trigger": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/jobs/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/jobs/{id}/progress": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/generate": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/generate/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/transactions": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/transactions/{transactionId}/return": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/{id}/reactivate": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/library-cards/{id}/suspend": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/live-classes/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/live-classes/{id}/recording": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/live-classes/{id}/status": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/engines": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/generate": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/generate/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/marks": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/marks/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/ranks/{examScheduleId}": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/marksheets/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/messaging/messages": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/messaging/send": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/messaging/templates": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/messaging/templates/provision": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/mobile-app/config": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/notices/events": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/notices/events/upcoming": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/notices/notices": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/notices/notices/{id}/archive": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/notices/notices/{id}/pin": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/oauth/clients/{clientId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/attempts/{attemptId}/submit": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/questions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/tests": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/tests/{id}/attempts": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/tests/{id}/start": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/online-tests/tests/{id}/status": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/invoices": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/invoices/{id}/payment-link": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/invoices/{id}/remind": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/structures": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/student/{studentId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/summary": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/webhooks/cashfree": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/payments/webhooks/razorpay": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/applications/{applicationId}/status": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/drives": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/drives/{id}/applications": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/drives/{id}/apply": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/drives/{id}/status": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/placement/stats": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/generate-static": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/public/{slug}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/sections": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/sections/{sectionId}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/{id}/publish": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/{id}/reorder-sections": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/portfolios/{id}/unpublish": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/admissions-funnel": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/fee-collection": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/overview": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/saved": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/saved/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/staff-by-department": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/reports/students-by-status": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/section/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/section/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/section/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/class": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/institution": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/me": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/{id}/comments": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/{id}/reactions": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/posts/{id}/reactions/me": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/relationships": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/relationships/me": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/saathi-requests": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/saathi-requests/{id}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/social/saathis": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/stream/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/stream/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/approval-queue": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/bulk-csv": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/bulk-delete": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/bulk-photo-zip": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/bulk-request-photos": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/counts-by-section": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/export": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/import-job/{jobExecutionId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/onboard/{token}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/onboard/{token}/photo": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/onboard/{token}/save-tab": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/sections/{sectionId}/generate-forms": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/sections/{sectionId}/slots": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/aadhaar": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/audit": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/data-status": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/link-user": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/photo": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/student/{id}/save-tab": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/system/health": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/default/{type}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/lint": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/preview": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/preview-default/{serviceType}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/variables": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/{id}/assets": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/{id}/default": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/templates/{id}/render": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/periods": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/sections/{sectionId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/slots": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/slots/clear": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/substitutions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/timetable/teachers/{teacherId}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/generate": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/generate/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/verify/{tcNumber}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/{id}/cancel": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transfer-certificates/{id}/issue": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/assignments": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/routes": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/routes/{id}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/routes/{id}/start-trip": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/routes/{id}/stops": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/trips/active": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/trips/{id}/complete": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/transport/trips/{id}/gps": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/user/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/user/assign-role": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/user/stats": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/user/{id}": {
+          "delete": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/verify/keys": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/verify/{token}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/articles": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/articles/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/issues": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/issues/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/submissions": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/submissions/{id}": {
+          "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/test-series": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/test-series/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/test-series/{id}/attempts": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visionarium/test-series/{id}/attempts/me": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visiting-cards/": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visiting-cards/bulk": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visiting-cards/verify/{institutionCode}/{cardNumber}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visiting-cards/{id}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visiting-cards/{id}/download": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visitor/check-in": {
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visitor/gate-passes": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "post": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visitor/inside": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visitor/logs": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/visitor/logs/{id}/check-out": {
+          "post": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/health": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/test-ping": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/uploads/{*}": {
+          "get": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        }
+      },
+      "servers": {
+        "[]": {
+          "description": "string",
+          "url": "string"
+        }
+      },
+      "tags": {
+        "[]": {
+          "description": "string",
+          "name": "string"
+        }
+      }
+    }
+  },
+  "GET /docs/static/index.html": {
+    "status": 200,
+    "as": "main_admin",
+    "contentType": "text/html"
+  },
+  "GET /docs/static/swagger-initializer.js": {
+    "status": 200,
+    "as": "main_admin",
+    "contentType": "application/javascript"
+  },
+  "GET /docs/yaml": {
+    "status": 200,
+    "as": "main_admin",
+    "contentType": "application/x-yaml"
+  },
+  "GET /health": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "status": "string",
+      "timestamp": "datetime"
+    }
+  },
+  "GET /test-ping": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "pong": "boolean"
+    }
+  }
+}

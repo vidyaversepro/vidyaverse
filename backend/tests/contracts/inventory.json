@@ -1,0 +1,86 @@
+{
+  "GET /api/v1/inventory/categories": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "items": "number"
+          },
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/inventory/items": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "category": {
+            "name": "string",
+            "type": "string"
+          },
+          "categoryId": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "location": "null",
+          "name": "string",
+          "quantity": "number",
+          "reorderLevel": "number",
+          "sku": "null",
+          "unit": "string",
+          "unitCost": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/inventory/transactions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "balanceAfter": "number",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "item": {
+            "name": "string",
+            "unit": "string"
+          },
+          "itemId": "string",
+          "performedBy": "null",
+          "quantity": "number",
+          "reason": "null",
+          "type": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/inventory/valuation": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "itemCount": "number",
+        "lowStockCount": "number",
+        "totalValue": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

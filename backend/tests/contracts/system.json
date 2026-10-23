@@ -1,0 +1,15 @@
+{
+  "GET /api/v1/system/health": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "environment": "string",
+        "status": "string",
+        "timestamp": "datetime",
+        "uptime": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "GET /api/v1/transport/assignments": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "routeId": "string",
+          "stopId": "null",
+          "studentId": "string",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/transport/routes": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "assignments": "number"
+          },
+          "capacity": "null",
+          "code": "string",
+          "createdAt": "datetime",
+          "description": "string",
+          "driverName": "string",
+          "driverPhone": "null",
+          "feeAmount": "null",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "name": "string",
+          "stops": {
+            "[]": {
+              "createdAt": "datetime",
+              "dropTime": "null",
+              "id": "string",
+              "institutionId": "string",
+              "latitude": "null",
+              "longitude": "null",
+              "name": "string",
+              "pickupTime": "null",
+              "routeId": "string",
+              "sequence": "number"
+            }
+          },
+          "updatedAt": "datetime",
+          "vehicleNumber": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/transport/trips/active": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  }
+}

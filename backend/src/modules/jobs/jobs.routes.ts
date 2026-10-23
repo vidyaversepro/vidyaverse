@@ -1,6 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { createJobService } from './jobs.service.js';
 import { jobEvents } from '../../events/sse-emitter.js';
+import { jobQuerySchema } from '@vidyaverse/shared-validation';
 
 function getService() {
     return createJobService();
@@ -28,7 +29,8 @@ const jobsRoutes: FastifyPluginAsync = async (fastify) => {
         preHandler: [fastify.requireInstitution, fastify.requireRole(['main_admin', 'school_admin'])],
         handler: async (request) => {
             const institutionId = request.institutionId!;
-            const query = request.query as any;
+            // Parsed, so page/limit are numbers (raw strings made skip NaN → 500).
+            const query = jobQuerySchema.parse(request.query);
             const result = await getService().list(institutionId, query);
             return {
                 success: true,

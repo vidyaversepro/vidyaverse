@@ -1,0 +1,29 @@
+{
+  "GET /api/v1/stream/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "_count": {
+          "sections": "number"
+        },
+        "class": {
+          "id": "string",
+          "name": "string"
+        },
+        "classId": "string",
+        "createdAt": "datetime",
+        "description": "string",
+        "displayOrder": "number",
+        "id": "string",
+        "institutionId": "string",
+        "name": "string",
+        "sections": {
+          "[]": "unknown"
+        },
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  }
+}

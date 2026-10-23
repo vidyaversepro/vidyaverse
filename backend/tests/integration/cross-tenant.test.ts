@@ -17,96 +17,10 @@ import { buildApp } from '../../src/index';
 import { env } from '../../src/config/env';
 import { prisma } from '../../src/config/database';
 import { RowFactory } from '../support/row-factory';
+import { ROUTE_PARAMS, NOT_ID_ROUTES, OWN_INSTITUTION } from '../support/route-params';
 import { createTestInstitution, createTestUser, createTestSession, cleanupTestData } from '../setup';
 
 const MARKER = `XTB${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-const A_INSTITUTION = Symbol('A institution');
-type ParamSource = string | { model: string; field: string } | typeof A_INSTITUTION;
-
-/** Ordered: first match wins. Paths are without the /api/v1 (or /api) prefix. */
-const ROUTE_PARAMS: Array<[RegExp, Record<string, ParamSource>]> = [
-    [/^\/approvals\/requests\//, { id: 'ApprovalRequest' }],
-    [/^\/approvals\/workflows\//, { id: 'ApprovalWorkflow' }],
-    [/^\/academic\/institutions\//, { id: 'Institution' }],
-    [/^\/admin\/institutions\//, { id: 'Institution' }],
-    [/^\/admin\/oauth-clients\//, { clientId: { model: 'OauthApplication', field: 'clientId' } }],
-    [/^\/admissions\/enquiries\//, { id: 'Enquiry' }],
-    [/^\/alumni\/events\//, { id: 'AlumniEvent' }],
-    [/^\/alumni\//, { id: 'Alumni' }],
-    [/^\/assignments\/student\//, { studentId: 'Student' }],
-    [/^\/assignments\/submissions\//, { submissionId: 'AssignmentSubmission' }],
-    [/^\/assignments\//, { id: 'Assignment' }],
-    [/^\/attendance\/records\//, { recordId: 'AttendanceRecord' }],
-    [/^\/attendance\/sessions\//, { id: 'AttendanceSession' }],
-    [/^\/attendance\/students\//, { studentId: 'Student' }],
-    [/^\/branch\//, { id: 'Branch' }],
-    [/^\/class\//, { id: 'Class' }],
-    [/^\/section\//, { id: 'Section' }],
-    [/^\/stream\//, { id: 'Stream' }],
-    [/^\/certificates\/:id/, { id: 'Certificate' }],
-    [/^\/chat\/conversations\//, { id: 'ChatConversation' }],
-    [/^\/fees-advanced\/concessions\//, { id: 'FeeConcession' }],
-    [/^\/fees-advanced\/installments\//, { id: 'FeeInstallment' }],
-    [/^\/gradebook\/assessments\//, { id: 'CceAssessment' }],
-    [/^\/group-photos\/extractions\//, { extractionId: 'GroupPhotoExtraction' }],
-    [/^\/group-photos\//, { id: 'GroupPhoto' }],
-    [/^\/hall-tickets\/exam-schedules\//, { id: 'ExamSchedule' }],
-    [/^\/hall-tickets\//, { id: 'HallTicket' }],
-    [/^\/health-module\/records\//, { studentId: 'Student' }],
-    [/^\/hostel\/allotments\//, { id: 'HostelAllotment' }],
-    [/^\/hostel\/blocks\//, { id: 'HostelBlock' }],
-    [/^\/hostel\/mess-bills\//, { id: 'MessBill' }],
-    [/^\/hr\/leaves\//, { id: 'LeaveRequest' }],
-    [/^\/hr\/payslips\//, { id: 'Payslip' }],
-    [/^\/hr\/staff\//, { id: 'StaffMember' }],
-    [/^\/id-cards\/batches\//, { batchId: 'IdCardBatch' }],
-    [/^\/id-cards\//, { id: 'IdCard' }],
-    [/^\/inbound\/claims\//, { id: 'FeePaymentClaim' }],
-    [/^\/institution\/:id\/authorities\/:authorityId/, { id: A_INSTITUTION, authorityId: 'InstitutionAuthority' }],
-    [/^\/institution\//, { id: 'Institution' }],
-    [/^\/inventory\/items\//, { id: 'InventoryItem' }],
-    [/^\/jobs\//, { id: 'JobExecution' }],
-    [/^\/library-cards\/:id/, { id: 'LibraryCard' }],
-    [/^\/live-classes\//, { id: 'LiveClass' }],
-    [/^\/marksheets\/ranks\//, { examScheduleId: 'ExamSchedule' }],
-    [/^\/marksheets\//, { id: 'Marksheet' }],
-    [/^\/notices\/notices\//, { id: 'Notice' }],
-    [/^\/online-tests\/attempts\//, { attemptId: 'OnlineTestAttempt' }],
-    [/^\/online-tests\/tests\//, { id: 'OnlineTest' }],
-    [/^\/payments\/invoices\//, { id: 'FeeInvoice' }],
-    [/^\/payments\/student\//, { studentId: 'Student' }],
-    [/^\/placement\/applications\//, { applicationId: 'PlacementApplication' }],
-    [/^\/placement\/drives\//, { id: 'PlacementDrive' }],
-    [/^\/portfolios\/sections\//, { sectionId: 'PortfolioSection' }],
-    [/^\/portfolios\/:id/, { id: 'Portfolio' }],
-    [/^\/reports\/saved\//, { id: 'SavedReport' }],
-    [/^\/social\/posts\//, { id: 'SocialPost' }],
-    [/^\/social\/saathi-requests\//, { id: 'SocialSaathiLink' }],
-    [/^\/student\/import-job\//, { jobExecutionId: 'JobExecution' }],
-    [/^\/student\/sections\//, { sectionId: 'Section' }],
-    [/^\/student\/:id/, { id: 'Student' }],
-    [/^\/templates\/:id/, { id: 'Template' }],
-    [/^\/timetable\/sections\//, { sectionId: 'Section' }],
-    [/^\/timetable\/teachers\//, { teacherId: 'User' }],
-    [/^\/transfer-certificates\/:id/, { id: 'TransferCertificate' }],
-    [/^\/transport\/routes\//, { id: 'TransportRoute' }],
-    [/^\/transport\/trips\//, { id: 'TransportTrip' }],
-    [/^\/user\//, { id: 'User' }],
-    [/^\/visionarium\/articles\//, { id: 'VisionariumArticle' }],
-    [/^\/visionarium\/issues\//, { id: 'VisionariumIssue' }],
-    [/^\/visionarium\/submissions\//, { id: 'VisionariumSubmission' }],
-    [/^\/visionarium\/test-series\//, { id: 'VisionariumTestSeries' }],
-    [/^\/visiting-cards\/:id/, { id: 'VisitingCard' }],
-    [/^\/visitor\/logs\//, { id: 'VisitorLog' }],
-];
-
-/** Parameterised routes that are public look-ups by design, not ids. */
-const NOT_ID_ROUTES = [
-    /\/verify\//, /\/onboard\/:token/, /\/portfolios\/public\//, /\/oauth\/clients\//,
-    /\/integrations\/:key/, /\/templates\/default\/:type/, /\/templates\/preview-default\//,
-    /\/library-cards\/transactions\//,
-];
-
 /**
  * Valid request bodies, so a write reaches the tenant check instead of stopping
  * at validation (a 400/422 proves nothing). `$<Model>` is replaced with school
@@ -226,7 +140,7 @@ describe('cross-tenant probe (H3)', () => {
             let resolvable = true;
             for (const [, param] of route.url.matchAll(/:([A-Za-z]+)/g)) {
                 const src = rule[1][param];
-                if (src === A_INSTITUTION) { url = url.replace(`:${param}`, instA); continue; }
+                if (src === OWN_INSTITUTION) { url = url.replace(`:${param}`, instA); continue; }
                 const model = typeof src === 'string' ? src : src?.model;
                 const row = model ? factory.get(model) : undefined;
                 if (!src || !row) { resolvable = false; break; }

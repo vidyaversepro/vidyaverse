@@ -19,7 +19,7 @@ export const chatController = {
     const user = request.user as any;
     const data = await getService(request).listConversations(
       user.userId,
-      request.institutionId!
+      request.institutionId ?? null
     );
     return reply.send({ success: true, data });
   },

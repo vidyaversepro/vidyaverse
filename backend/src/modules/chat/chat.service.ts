@@ -2,10 +2,10 @@ import { prisma as defaultPrisma } from '../../config/database.js';
 
 export const createChatService = (tx: any = defaultPrisma) => ({
 
-  async listConversations(userId: string, institutionId: string) {
+  async listConversations(userId: string, institutionId: string | null) {
     return tx.chatConversation.findMany({
       where: {
-        institutionId,
+        ...(institutionId ? { institutionId } : {}),
         participants: { some: { userId } },
       },
       include: {

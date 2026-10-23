@@ -3,6 +3,10 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
+// `KEY=` in a .env file, or an empty variable in Coolify, means "not set" —
+// not an empty key that then fails validation and stops the server.
+const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
 const envSchema = z.object({
     // Application
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -33,7 +37,7 @@ const envSchema = z.object({
     // Private bucket for student files (photos, signatures, generated documents,
     // WhatsApp media). Unset = everything stays in R2_BUCKET_NAME, as before.
     // Must NOT have public access. See config/minio.ts "Public vs private objects".
-    R2_PRIVATE_BUCKET_NAME: z.string().optional(),
+    R2_PRIVATE_BUCKET_NAME: optional(z.string()),
 
     // Extra hosts (comma-separated, host[:port]) the PDF/image renderer may fetch
     // from. The R2_PUBLIC_URL host is always allowed; everything else is blocked so
@@ -86,7 +90,7 @@ const envSchema = z.object({
     MAX_UPLOAD_SIZE_MB: z.string().transform(Number).default('10'),
     // clamd for scanning files stored as received (WhatsApp documents). Unset =
     // not scanned (logged once). See utils/virus-scan.ts.
-    CLAMAV_HOST: z.string().optional(),
+    CLAMAV_HOST: optional(z.string()),
     CLAMAV_PORT: z.string().transform(Number).default('3310'),
     // Proxies in front of the API whose X-Forwarded-For entries are trusted:
     // 1 = Traefik only (grey-cloud DNS); 2 = Cloudflare proxy + Traefik.
@@ -128,20 +132,24 @@ const envSchema = z.object({
     // Field-level encryption for regulated identifiers (Aadhaar). Base64 of 32
     // random bytes: `openssl rand -base64 32`. Required in production — see the
     // check after parsing. _PREVIOUS is only read for decryption during rotation.
-    PII_ENCRYPTION_KEY: z.string().optional(),
-    PII_ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
+    PII_ENCRYPTION_KEY: optional(z.string()),
+    PII_ENCRYPTION_KEY_PREVIOUS: optional(z.string()),
 
     // Ed25519 seed (base64, 32 bytes) that signs document verification QRs
     // (lib/document-signing.ts). Must stay stable while printed documents exist.
     // Required in production. Previous PUBLIC keys (base64 raw, comma-separated)
     // keep old QRs verifiable after a rotation.
-    DOCUMENT_SIGNING_KEY: z.string().optional(),
+    DOCUMENT_SIGNING_KEY: optional(z.string()),
     DOCUMENT_SIGNING_PREVIOUS_PUBLIC_KEYS: z.string().optional(),
 
     // Two-factor sign-in for administrators (lib/mfa-policy.ts). `enforce` blocks
     // every API call except enrolment until an admin has set up TOTP; `off` is a
     // break-glass switch and what the integration suite runs with.
     MFA_ENFORCEMENT: z.enum(['enforce', 'off']).default('enforce'),
+
+    // API docs at /docs. They map every endpoint, so production serves them only
+    // when asked to.
+    API_DOCS: optional(z.enum(['on', 'off'])),
 
     // Better Auth
     BETTER_AUTH_URL: z.string().default('http://localhost:3002'),

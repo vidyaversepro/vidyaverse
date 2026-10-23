@@ -1,0 +1,69 @@
+{
+  "GET /api/v1/visitor/gate-passes": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "approvedBy": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "issuedAt": "datetime",
+          "reason": "null",
+          "studentId": "string",
+          "type": "string",
+          "updatedAt": "datetime",
+          "validUntil": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visitor/inside": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "badgeNumber": "null",
+          "checkInAt": "datetime",
+          "checkOutAt": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "phone": "null",
+          "purpose": "null",
+          "status": "string",
+          "updatedAt": "datetime",
+          "visitorName": "string",
+          "whomToMeet": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visitor/logs": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "badgeNumber": "null",
+          "checkInAt": "datetime",
+          "checkOutAt": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "phone": "null",
+          "purpose": "null",
+          "status": "string",
+          "updatedAt": "datetime",
+          "visitorName": "string",
+          "whomToMeet": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

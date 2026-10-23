@@ -1,0 +1,46 @@
+{
+  "GET /api/v1/notices/events/upcoming": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "allDay": "boolean",
+          "createdAt": "datetime",
+          "description": "string",
+          "endDate": "null",
+          "eventDate": "datetime",
+          "eventType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/notices/notices": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "audience": "string",
+          "body": "string",
+          "category": "string",
+          "createdAt": "datetime",
+          "expiresAt": "null",
+          "id": "string",
+          "institutionId": "string",
+          "isPinned": "boolean",
+          "publishedAt": "datetime",
+          "status": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

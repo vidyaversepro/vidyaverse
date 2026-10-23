@@ -1,0 +1,156 @@
+{
+  "GET /api/v1/hr/leaves": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "days": "number",
+          "fromDate": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "reason": "null",
+          "reviewedAt": "null",
+          "reviewedByUserId": "null",
+          "staffId": "string",
+          "status": "string",
+          "toDate": "datetime",
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hr/payslips": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "breakdown": {},
+          "createdAt": "datetime",
+          "grossEarnings": "string",
+          "id": "string",
+          "institutionId": "string",
+          "month": "number",
+          "netPay": "string",
+          "paidAt": "null",
+          "pdfUrl": "null",
+          "staffId": "string",
+          "status": "string",
+          "totalDeductions": "string",
+          "updatedAt": "datetime",
+          "year": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hr/staff": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "dateOfJoining": "null",
+          "department": "null",
+          "designation": "null",
+          "email": "null",
+          "employeeCode": "string",
+          "employmentType": "string",
+          "firstName": "string",
+          "id": "string",
+          "institutionId": "string",
+          "lastName": "string",
+          "phone": "null",
+          "status": "string",
+          "updatedAt": "datetime",
+          "userId": "null"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/hr/staff/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "createdAt": "datetime",
+        "dateOfJoining": "null",
+        "department": "null",
+        "designation": "null",
+        "email": "null",
+        "employeeCode": "string",
+        "employmentType": "string",
+        "firstName": "string",
+        "id": "string",
+        "institutionId": "string",
+        "lastName": "string",
+        "leaveRequests": {
+          "[]": {
+            "createdAt": "datetime",
+            "days": "number",
+            "fromDate": "datetime",
+            "id": "string",
+            "institutionId": "string",
+            "reason": "null",
+            "reviewedAt": "null",
+            "reviewedByUserId": "null",
+            "staffId": "string",
+            "status": "string",
+            "toDate": "datetime",
+            "type": "string",
+            "updatedAt": "datetime"
+          }
+        },
+        "payslips": {
+          "[]": {
+            "breakdown": {},
+            "createdAt": "datetime",
+            "grossEarnings": "string",
+            "id": "string",
+            "institutionId": "string",
+            "month": "number",
+            "netPay": "string",
+            "paidAt": "null",
+            "pdfUrl": "null",
+            "staffId": "string",
+            "status": "string",
+            "totalDeductions": "string",
+            "updatedAt": "datetime",
+            "year": "number"
+          }
+        },
+        "phone": "null",
+        "salaryStructures": {
+          "[]": {
+            "basic": "string",
+            "conveyance": "string",
+            "createdAt": "datetime",
+            "effectiveFrom": "datetime",
+            "esiEnabled": "boolean",
+            "hra": "string",
+            "id": "string",
+            "institutionId": "string",
+            "isActive": "boolean",
+            "otherAllowances": "null",
+            "otherDeductions": "null",
+            "pfEnabled": "boolean",
+            "professionalTax": "string",
+            "special": "string",
+            "staffId": "string",
+            "tds": "string"
+          }
+        },
+        "status": "string",
+        "updatedAt": "datetime",
+        "userId": "null"
+      },
+      "success": "boolean"
+    }
+  }
+}

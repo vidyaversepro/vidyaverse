@@ -1,0 +1,56 @@
+{
+  "GET /api/v1/messaging/messages": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "category": "null",
+          "channel": "string",
+          "createdAt": "datetime",
+          "deliveredAt": "null",
+          "direction": "string",
+          "failedAt": "null",
+          "failureReason": "null",
+          "guardianId": "null",
+          "id": "string",
+          "institutionId": "string",
+          "outboxId": "null",
+          "readAt": "null",
+          "staffId": "null",
+          "status": "string",
+          "templateCode": "null",
+          "updatedAt": "datetime",
+          "waMessageId": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/messaging/templates": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "bodyText": "string",
+          "buttonConfig": "null",
+          "category": "string",
+          "channel": "string",
+          "code": "string",
+          "createdAt": "datetime",
+          "dialect": "null",
+          "id": "string",
+          "institutionId": "string",
+          "language": "string",
+          "metaTemplateId": "null",
+          "metaTemplateName": "string",
+          "placeholders": "null",
+          "status": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

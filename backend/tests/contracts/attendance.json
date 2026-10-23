@@ -1,0 +1,189 @@
+{
+  "GET /api/v1/attendance/sessions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "records": "number"
+          },
+          "classId": "string",
+          "closedAt": "null",
+          "createdAt": "datetime",
+          "createdById": "string",
+          "date": "datetime",
+          "endTime": "null",
+          "id": "string",
+          "institutionId": "string",
+          "location": "null",
+          "notes": "string",
+          "section": {
+            "class": {
+              "branchId": "null",
+              "createdAt": "datetime",
+              "displayOrder": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamsEnabled": "boolean",
+              "updatedAt": "datetime"
+            },
+            "classId": "string",
+            "classTeacherId": "null",
+            "createdAt": "datetime",
+            "expectedStudentCount": "number",
+            "id": "string",
+            "institutionId": "string",
+            "name": "string",
+            "streamId": "null",
+            "updatedAt": "datetime"
+          },
+          "sectionId": "string",
+          "startTime": "string",
+          "status": "string",
+          "subject": "null",
+          "subjectId": "null",
+          "type": "string"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/attendance/sessions/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "classId": "string",
+        "closedAt": "null",
+        "createdAt": "datetime",
+        "createdById": "string",
+        "date": "datetime",
+        "endTime": "null",
+        "id": "string",
+        "institutionId": "string",
+        "location": "null",
+        "notes": "string",
+        "records": {
+          "[]": {
+            "arrivalTime": "null",
+            "checkInMethod": "null",
+            "createdAt": "datetime",
+            "id": "string",
+            "markedAt": "null",
+            "markedById": "null",
+            "remarks": "string",
+            "sessionId": "string",
+            "status": "string",
+            "student": {
+              "admissionNumber": "null",
+              "id": "string",
+              "name": "string",
+              "photoUrl": "null"
+            },
+            "studentId": "string"
+          }
+        },
+        "section": {
+          "class": {
+            "branchId": "null",
+            "createdAt": "datetime",
+            "displayOrder": "number",
+            "id": "string",
+            "institutionId": "string",
+            "name": "string",
+            "streamsEnabled": "boolean",
+            "updatedAt": "datetime"
+          },
+          "classId": "string",
+          "classTeacherId": "null",
+          "createdAt": "datetime",
+          "expectedStudentCount": "number",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "streamId": "null",
+          "updatedAt": "datetime"
+        },
+        "sectionId": "string",
+        "startTime": "string",
+        "status": "string",
+        "subject": "null",
+        "subjectId": "null",
+        "type": "string"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/attendance/stats/daily": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "date": "string",
+        "sessions": {
+          "[]": {
+            "absent": "number",
+            "class": "string",
+            "late": "number",
+            "present": "number",
+            "section": "string",
+            "sessionId": "string",
+            "total": "number",
+            "type": "string"
+          }
+        },
+        "totals": {
+          "absent": "number",
+          "late": "number",
+          "present": "number",
+          "total": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/attendance/students/:studentId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "records": {
+          "[]": {
+            "arrivalTime": "null",
+            "checkInMethod": "null",
+            "createdAt": "datetime",
+            "id": "string",
+            "markedAt": "null",
+            "markedById": "null",
+            "remarks": "string",
+            "session": {
+              "date": "datetime",
+              "subject": "null",
+              "type": "string"
+            },
+            "sessionId": "string",
+            "status": "string",
+            "studentId": "string"
+          }
+        },
+        "stats": {
+          "absent": "number",
+          "attendanceRate": "string",
+          "excused": "number",
+          "late": "number",
+          "present": "number",
+          "total": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

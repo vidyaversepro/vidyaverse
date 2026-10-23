@@ -110,6 +110,10 @@ they are stored unscanned, as before, and the API logs that once.
   need a staff role; students can no longer reach them.
 - The unused `/api/v1/photo` stub (no authentication) is gone.
 
+**API docs (H4)** — `/docs` is no longer served in production. Set
+`API_DOCS=on` in Coolify to bring it back (it lists every endpoint, so leave it
+off unless someone needs it). Outside production it stays on.
+
 **MFA (P0-4)** — nothing to run. Each admin is sent to
 `/security/two-factor` on their next sign-in. If something blocks admins from
 working, set `MFA_ENFORCEMENT=off` and restart; switch it back as soon as fixed.

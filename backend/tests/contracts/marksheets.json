@@ -1,0 +1,214 @@
+{
+  "GET /api/v1/marksheets": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "calculationEngineId": "string",
+          "cgpa": "null",
+          "classRank": "null",
+          "createdAt": "datetime",
+          "digitalSignatureUrl": "null",
+          "examSchedule": {
+            "examName": "string",
+            "examType": "string"
+          },
+          "examScheduleId": "string",
+          "grade": "null",
+          "id": "string",
+          "institutionId": "string",
+          "overallRank": "null",
+          "pdfUrl": "null",
+          "percentile": "null",
+          "publishedAt": "null",
+          "sectionRank": "null",
+          "status": "string",
+          "student": {
+            "admissionNumber": "null",
+            "id": "string",
+            "name": "string",
+            "section": {
+              "class": {
+                "branchId": "null",
+                "createdAt": "datetime",
+                "displayOrder": "number",
+                "id": "string",
+                "institutionId": "string",
+                "name": "string",
+                "streamsEnabled": "boolean",
+                "updatedAt": "datetime"
+              },
+              "classId": "string",
+              "classTeacherId": "null",
+              "createdAt": "datetime",
+              "expectedStudentCount": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamId": "null",
+              "updatedAt": "datetime"
+            }
+          },
+          "studentId": "string",
+          "templateId": "string",
+          "totalPercentage": "null",
+          "totalStudentsInComparison": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/marksheets/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "calculationEngineId": "string",
+        "cgpa": "null",
+        "classRank": "null",
+        "createdAt": "datetime",
+        "digitalSignatureUrl": "null",
+        "examSchedule": {
+          "academicYear": "null",
+          "createdAt": "datetime",
+          "endDate": "datetime",
+          "examName": "string",
+          "examType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "instructions": "null",
+          "reportingTime": "null",
+          "startDate": "datetime",
+          "status": "string",
+          "updatedAt": "datetime"
+        },
+        "examScheduleId": "string",
+        "grade": "null",
+        "id": "string",
+        "institutionId": "string",
+        "overallRank": "null",
+        "pdfUrl": "null",
+        "percentile": "null",
+        "publishedAt": "null",
+        "sectionRank": "null",
+        "status": "string",
+        "student": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "bloodGroup": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "section": {
+            "class": {
+              "branchId": "null",
+              "createdAt": "datetime",
+              "displayOrder": "number",
+              "id": "string",
+              "institutionId": "string",
+              "name": "string",
+              "streamsEnabled": "boolean",
+              "updatedAt": "datetime"
+            },
+            "classId": "string",
+            "classTeacherId": "null",
+            "createdAt": "datetime",
+            "expectedStudentCount": "number",
+            "id": "string",
+            "institutionId": "string",
+            "name": "string",
+            "streamId": "null",
+            "updatedAt": "datetime"
+          },
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        },
+        "studentId": "string",
+        "templateId": "string",
+        "totalPercentage": "null",
+        "totalStudentsInComparison": "null",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/marksheets/engines": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "academicYear": "string",
+          "cgpaFormula": "string",
+          "createdAt": "datetime",
+          "decimalPrecision": "number",
+          "graceMarksEnabled": "boolean",
+          "graceMarksRules": "null",
+          "gradeScale": {},
+          "id": "string",
+          "institutionId": "string",
+          "internalWeightage": "string",
+          "isActive": "boolean",
+          "locked": "boolean",
+          "maxGraceMarks": "number",
+          "percentageFormula": "string",
+          "percentileFormula": "string",
+          "practicalWeightage": "string",
+          "rankCalculationScope": "string",
+          "roundingMethod": "string",
+          "theoryWeightage": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

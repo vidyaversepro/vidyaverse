@@ -1,0 +1,236 @@
+{
+  "GET /api/v1/visionarium/articles": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "articleType": "null",
+          "authorStudent": {
+            "id": "string",
+            "name": "string"
+          },
+          "authorStudentId": "string",
+          "authorUser": "null",
+          "authorUserId": "null",
+          "body": "string",
+          "category": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "issue": "null",
+          "issueId": "null",
+          "language": "string",
+          "perspective": "null",
+          "publishedAt": "null",
+          "slug": "string",
+          "status": "string",
+          "summary": "null",
+          "title": "string",
+          "translationOfId": "null",
+          "translations": {
+            "[]": "unknown"
+          },
+          "updatedAt": "datetime"
+        }
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/visionarium/articles/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "articleType": "null",
+        "authorStudent": {
+          "id": "string",
+          "name": "string"
+        },
+        "authorStudentId": "string",
+        "authorUser": "null",
+        "authorUserId": "null",
+        "body": "string",
+        "category": "string",
+        "createdAt": "datetime",
+        "id": "string",
+        "institutionId": "string",
+        "issue": "null",
+        "issueId": "null",
+        "language": "string",
+        "perspective": "null",
+        "publishedAt": "null",
+        "slug": "string",
+        "status": "string",
+        "summary": "null",
+        "title": "string",
+        "translationOfId": "null",
+        "translations": {
+          "[]": "unknown"
+        },
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visionarium/issues": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "articles": "number"
+          },
+          "coverImageUrl": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "issueCode": "string",
+          "number": "null",
+          "publishDate": "datetime",
+          "titleEnglish": "string",
+          "titleHindi": "string",
+          "updatedAt": "datetime",
+          "volume": "null"
+        }
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/visionarium/issues/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "articles": {
+          "[]": "unknown"
+        },
+        "coverImageUrl": "null",
+        "createdAt": "datetime",
+        "id": "string",
+        "issueCode": "string",
+        "number": "null",
+        "publishDate": "datetime",
+        "titleEnglish": "string",
+        "titleHindi": "string",
+        "updatedAt": "datetime",
+        "volume": "null"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visionarium/submissions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "body": "string",
+          "contentUrl": "string",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "linkedArticle": "null",
+          "linkedArticleId": "null",
+          "status": "string",
+          "student": {
+            "id": "string",
+            "name": "string"
+          },
+          "studentId": "string",
+          "submissionType": "string",
+          "submittedBy": {
+            "id": "string",
+            "name": "string"
+          },
+          "submittedByUserId": "string",
+          "title": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/visionarium/test-series": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "attempts": "number"
+          },
+          "class": {
+            "id": "string",
+            "name": "string"
+          },
+          "classId": "string",
+          "createdAt": "datetime",
+          "description": "string",
+          "id": "string",
+          "institutionId": "string",
+          "language": "string",
+          "metadata": "null",
+          "subject": "null",
+          "subjectId": "null",
+          "title": "string",
+          "totalMarks": "number",
+          "updatedAt": "datetime"
+        }
+      },
+      "limit": "number",
+      "page": "number",
+      "success": "boolean",
+      "total": "number",
+      "totalPages": "number"
+    }
+  },
+  "GET /api/v1/visionarium/test-series/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "class": {
+          "id": "string",
+          "name": "string"
+        },
+        "classId": "string",
+        "createdAt": "datetime",
+        "description": "string",
+        "id": "string",
+        "institutionId": "string",
+        "language": "string",
+        "metadata": "null",
+        "subject": "null",
+        "subjectId": "null",
+        "title": "string",
+        "totalMarks": "number",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/visionarium/test-series/:id/attempts/me": {
+    "status": 200,
+    "as": "main_admin",
+    "query": "studentId",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  }
+}

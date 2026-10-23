@@ -1,0 +1,65 @@
+{
+  "GET /api/v1/biometric/devices": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "punches": "number"
+          },
+          "createdAt": "datetime",
+          "deviceCode": "string",
+          "deviceType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "lastSeenAt": "null",
+          "location": "null",
+          "name": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/biometric/punches": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "deviceId": "string",
+          "direction": "string",
+          "id": "string",
+          "institutionId": "string",
+          "personId": "string",
+          "personType": "string",
+          "punchTime": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/biometric/staff-attendance": {
+    "status": 200,
+    "as": "main_admin",
+    "query": "date",
+    "shape": {
+      "data": {
+        "date": "string",
+        "records": {
+          "[]": "unknown"
+        },
+        "summary": {
+          "absent": "number",
+          "half_day": "number",
+          "leave": "number",
+          "present": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

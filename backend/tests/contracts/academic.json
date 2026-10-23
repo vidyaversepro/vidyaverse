@@ -1,0 +1,35 @@
+{
+  "GET /api/v1/academic/institutions/:id/curriculum-scope": {
+    "status": 200,
+    "as": "super_admin",
+    "shape": {
+      "data": {
+        "institutionId": "string",
+        "scopeNodeIds": {
+          "[]": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/academic/my-class": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": "null",
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/academic/my-curriculum-scope": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "scopeNodeIds": {
+          "[]": "unknown"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

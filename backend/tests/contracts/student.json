@@ -1,0 +1,308 @@
+{
+  "GET /api/v1/student": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "aadhaarLast4": "null",
+          "aadharNumber": "null",
+          "academicYear": "string",
+          "address": "null",
+          "admissionNumber": "null",
+          "admissionSlot": "null",
+          "bloodGroup": "null",
+          "branch": "null",
+          "branchId": "null",
+          "caste": "null",
+          "city": "null",
+          "consentGiven": "boolean",
+          "consentGivenBy": "null",
+          "consentTimestamp": "null",
+          "contact": "null",
+          "createdAt": "datetime",
+          "customData": {},
+          "dataStatus": "string",
+          "dateOfAdmission": "null",
+          "dob": "null",
+          "fatherName": "string",
+          "guardianName": "string",
+          "guardianPhone": "null",
+          "guardianRelation": "null",
+          "id": "string",
+          "institution": {
+            "id": "string",
+            "name": "string"
+          },
+          "institutionId": "string",
+          "medicalNotes": "string",
+          "motherName": "string",
+          "name": "string",
+          "parentEmail": "null",
+          "parentSignatureUrl": "null",
+          "photoHash": "null",
+          "photoMetadata": "null",
+          "photoUpdatedAt": "null",
+          "photoUrl": "null",
+          "photoVersion": "number",
+          "pincode": "null",
+          "previousSchool": "null",
+          "religion": "null",
+          "rollNumber": "null",
+          "section": {
+            "class": {
+              "id": "string",
+              "name": "string"
+            },
+            "id": "string",
+            "name": "string",
+            "stream": "null"
+          },
+          "sectionId": "string",
+          "sex": "null",
+          "slotId": "null",
+          "state": "null",
+          "status": "string",
+          "studentSignatureUrl": "null",
+          "thumbUrl": "null",
+          "transportMode": "null",
+          "updatedAt": "datetime",
+          "userId": "string"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "aadhaarLast4": "null",
+        "aadharNumber": "null",
+        "academicYear": "string",
+        "address": "null",
+        "admissionNumber": "null",
+        "admissionSlot": "null",
+        "bloodGroup": "null",
+        "branch": "null",
+        "branchId": "null",
+        "caste": "null",
+        "city": "null",
+        "consentGiven": "boolean",
+        "consentGivenBy": "null",
+        "consentTimestamp": "null",
+        "contact": "null",
+        "createdAt": "datetime",
+        "customData": {},
+        "dataStatus": "string",
+        "dateOfAdmission": "null",
+        "dob": "null",
+        "fatherName": "string",
+        "formProgress": {
+          "activeTab": "string",
+          "completedAt": "null",
+          "createdAt": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "studentId": "string",
+          "tabAcademic": "boolean",
+          "tabContact": "boolean",
+          "tabFamily": "boolean",
+          "tabOther": "boolean",
+          "tabPersonal": "boolean",
+          "tabPhoto": "boolean",
+          "updatedAt": "datetime"
+        },
+        "guardianName": "string",
+        "guardianPhone": "null",
+        "guardianRelation": "null",
+        "id": "string",
+        "institution": {
+          "academicYear": "string",
+          "code": "string",
+          "id": "string",
+          "name": "string"
+        },
+        "institutionId": "string",
+        "medicalNotes": "string",
+        "motherName": "string",
+        "name": "string",
+        "onboardingToken": {
+          "expiresAt": "datetime",
+          "mode": "string",
+          "token": "string"
+        },
+        "parentEmail": "null",
+        "parentSignatureUrl": "null",
+        "photoHash": "null",
+        "photoMetadata": "null",
+        "photoUpdatedAt": "null",
+        "photoUrl": "null",
+        "photoVersion": "number",
+        "pincode": "null",
+        "previousSchool": "null",
+        "religion": "null",
+        "rollNumber": "null",
+        "section": {
+          "class": {
+            "id": "string",
+            "name": "string"
+          },
+          "id": "string",
+          "name": "string",
+          "stream": "null"
+        },
+        "sectionId": "string",
+        "sex": "null",
+        "slotId": "null",
+        "state": "null",
+        "status": "string",
+        "studentSignatureUrl": "null",
+        "thumbUrl": "null",
+        "transportMode": "null",
+        "updatedAt": "datetime",
+        "userId": "string"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/:id/aadhaar": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "aadharNumber": "null"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/:id/audit": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "action": "string",
+          "changes": "null",
+          "entityId": "string",
+          "entityType": "string",
+          "id": "string",
+          "institutionId": "string",
+          "ipAddress": "string",
+          "requestId": "string",
+          "timestamp": "datetime",
+          "user": {
+            "email": "string",
+            "id": "string",
+            "name": "string"
+          },
+          "userAgent": "null",
+          "userId": "string"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/approval-queue": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "productId": "string",
+        "readyCount": "number",
+        "students": {
+          "[]": {
+            "admissionNumber": "null",
+            "bloodGroup": "null",
+            "contact": "null",
+            "dataStatus": "string",
+            "dob": "null",
+            "fatherName": "string",
+            "id": "string",
+            "isReady": "boolean",
+            "missingFields": {
+              "[]": "string"
+            },
+            "name": "string",
+            "photoUrl": "null",
+            "section": {
+              "class": {
+                "name": "string"
+              },
+              "id": "string",
+              "name": "string"
+            },
+            "status": "string"
+          }
+        },
+        "totalStudents": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/counts-by-section": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "count": "number",
+          "sectionId": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/export": {
+    "status": 200,
+    "as": "main_admin",
+    "contentType": "text/csv"
+  },
+  "GET /api/v1/student/import-job/:jobExecutionId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "completedAt": "null",
+        "createdAt": "datetime",
+        "failedItems": "number",
+        "id": "string",
+        "processedItems": "number",
+        "progress": "number",
+        "status": "string",
+        "successfulItems": "number",
+        "totalItems": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/student/sections/:sectionId/slots": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

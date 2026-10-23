@@ -1,0 +1,74 @@
+{
+  "GET /api/v1/templates": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "content": "string",
+          "createdAt": "datetime",
+          "cssStyles": "null",
+          "description": "string",
+          "heightMm": "string",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "isDefault": "boolean",
+          "name": "string",
+          "orientation": "string",
+          "serviceType": "string",
+          "targetAudience": "string",
+          "templateType": "string",
+          "thumbnailUrl": "null",
+          "updatedAt": "datetime",
+          "widthMm": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/templates/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "content": "string",
+        "createdAt": "datetime",
+        "cssStyles": "null",
+        "description": "string",
+        "heightMm": "string",
+        "id": "string",
+        "institutionId": "string",
+        "isActive": "boolean",
+        "isDefault": "boolean",
+        "name": "string",
+        "orientation": "string",
+        "serviceType": "string",
+        "targetAudience": "string",
+        "templateType": "string",
+        "thumbnailUrl": "null",
+        "updatedAt": "datetime",
+        "widthMm": "string"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/templates/variables": {
+    "status": 200,
+    "as": "main_admin",
+    "query": "serviceType",
+    "shape": {
+      "data": {
+        "[]": {
+          "category": "string",
+          "handlebarsExpression": "string",
+          "isMasked": "boolean",
+          "key": "string",
+          "label": "string",
+          "sampleValue": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

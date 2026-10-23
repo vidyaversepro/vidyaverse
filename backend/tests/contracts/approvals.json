@@ -1,0 +1,125 @@
+{
+  "GET /api/approvals/requests": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "completedAt": "null",
+          "createdAt": "datetime",
+          "currentStep": "number",
+          "description": "string",
+          "dueDate": "null",
+          "entityId": "null",
+          "entityType": "null",
+          "id": "string",
+          "institutionId": "string",
+          "metadata": "null",
+          "priority": "string",
+          "requester": {
+            "id": "string",
+            "name": "string"
+          },
+          "requesterId": "string",
+          "status": "string",
+          "steps": {
+            "[]": "unknown"
+          },
+          "title": "string",
+          "totalSteps": "number",
+          "type": "string",
+          "updatedAt": "datetime",
+          "workflowId": "string"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/approvals/requests/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "completedAt": "null",
+        "createdAt": "datetime",
+        "currentStep": "number",
+        "description": "string",
+        "dueDate": "null",
+        "entityId": "null",
+        "entityType": "null",
+        "id": "string",
+        "institutionId": "string",
+        "metadata": "null",
+        "priority": "string",
+        "requester": {
+          "email": "string",
+          "id": "string",
+          "name": "string"
+        },
+        "requesterId": "string",
+        "status": "string",
+        "steps": {
+          "[]": "unknown"
+        },
+        "title": "string",
+        "totalSteps": "number",
+        "type": "string",
+        "updatedAt": "datetime",
+        "workflow": {
+          "createdAt": "datetime",
+          "description": "string",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "name": "string",
+          "steps": {},
+          "type": "string",
+          "updatedAt": "datetime"
+        },
+        "workflowId": "string"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/approvals/stats": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "approved": "number",
+        "assignedToUser": "number",
+        "changesRequested": "number",
+        "pending": "number",
+        "rejected": "number",
+        "total": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/approvals/workflows": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "createdAt": "datetime",
+          "description": "string",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "name": "string",
+          "steps": {},
+          "type": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

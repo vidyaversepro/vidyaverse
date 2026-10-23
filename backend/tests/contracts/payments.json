@@ -1,0 +1,99 @@
+{
+  "GET /api/v1/payments/invoices": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "amount": "string",
+          "createdAt": "datetime",
+          "discount": "string",
+          "dueDate": "datetime",
+          "feeStructureId": "null",
+          "gatewayOrderId": "null",
+          "id": "string",
+          "institutionId": "string",
+          "invoiceNumber": "string",
+          "lateFee": "string",
+          "netAmount": "string",
+          "notes": "string",
+          "paidAmount": "string",
+          "paidAt": "null",
+          "paymentLinkUrl": "null",
+          "status": "string",
+          "studentId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/payments/structures": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "academicYear": "string",
+          "amount": "string",
+          "category": "string",
+          "classId": "null",
+          "createdAt": "datetime",
+          "dueDayOfMonth": "null",
+          "frequency": "string",
+          "id": "string",
+          "institutionId": "string",
+          "isActive": "boolean",
+          "lateFeeAfterDays": "null",
+          "lateFeeAmount": "null",
+          "name": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/payments/student/:studentId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "amount": "string",
+          "createdAt": "datetime",
+          "discount": "string",
+          "dueDate": "datetime",
+          "feeStructureId": "null",
+          "gatewayOrderId": "null",
+          "id": "string",
+          "institutionId": "string",
+          "invoiceNumber": "string",
+          "lateFee": "string",
+          "netAmount": "string",
+          "notes": "string",
+          "paidAmount": "string",
+          "paidAt": "null",
+          "paymentLinkUrl": "null",
+          "status": "string",
+          "studentId": "string",
+          "updatedAt": "datetime"
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/payments/summary": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "collectionRate": "number",
+        "pendingInvoices": "number",
+        "totalBilled": "number",
+        "totalCollected": "number",
+        "totalOutstanding": "number"
+      },
+      "success": "boolean"
+    }
+  }
+}

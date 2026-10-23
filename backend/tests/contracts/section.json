@@ -1,0 +1,66 @@
+{
+  "GET /api/v1/section": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "students": "number"
+          },
+          "class": {
+            "id": "string",
+            "name": "string"
+          },
+          "classId": "string",
+          "classTeacher": "null",
+          "classTeacherId": "null",
+          "createdAt": "datetime",
+          "expectedStudentCount": "number",
+          "id": "string",
+          "institutionId": "string",
+          "name": "string",
+          "stream": "null",
+          "streamId": "null",
+          "updatedAt": "datetime"
+        }
+      },
+      "pagination": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPages": "number"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/section/:id": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "_count": {
+          "students": "number"
+        },
+        "class": {
+          "id": "string",
+          "name": "string"
+        },
+        "classId": "string",
+        "classTeacherId": "null",
+        "createdAt": "datetime",
+        "expectedStudentCount": "number",
+        "id": "string",
+        "institution": {
+          "id": "string",
+          "name": "string"
+        },
+        "institutionId": "string",
+        "name": "string",
+        "streamId": "null",
+        "updatedAt": "datetime"
+      },
+      "success": "boolean"
+    }
+  }
+}
