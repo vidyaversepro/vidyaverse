@@ -84,6 +84,12 @@ const envSchema = z.object({
 
     // System
     MAX_UPLOAD_SIZE_MB: z.string().transform(Number).default('10'),
+    // Proxies in front of the API whose X-Forwarded-For entries are trusted:
+    // 1 = Traefik only (grey-cloud DNS); 2 = Cloudflare proxy + Traefik.
+    TRUST_PROXY_HOPS: z.string().transform(Number).default('1'),
+    // Default requests per minute per client IP (routes in config/rate-limits.ts
+    // have their own, lower, limits).
+    RATE_LIMIT_PER_MINUTE: z.string().transform(Number).default('600'),
     DEFAULT_TRIAL_DAYS: z.string().transform(Number).default('7'),
     MAINTENANCE_MODE: z.string().transform((v) => v === 'true').default('false'),
     ENABLE_REGISTRATION: z.string().transform((v) => v === 'true').default('true'),
