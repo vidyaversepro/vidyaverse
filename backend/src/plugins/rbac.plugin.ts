@@ -1,7 +1,7 @@
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
 import fp from 'fastify-plugin';
 import { prisma } from '../config/database.js';
-import { ForbiddenError, UnauthorizedError } from '../utils/errors.js';
+import { BadRequestError, ForbiddenError, UnauthorizedError } from '../utils/errors.js';
 
 type GlobalRole = 'super_admin' | 'support';
 type InstitutionRole = 'main_admin' | 'school_admin' | 'teacher' | 'student';
@@ -11,6 +11,28 @@ interface RBACOptions {
     roles?: Role[];
     requireInstitution?: boolean;
     checkAssignment?: boolean; // For teachers: check if assigned to the resource
+}
+
+/**
+ * Every place a request can name an institution, in RBAC's precedence order.
+ * Arrays (a repeated header or query key) are flattened so a duplicate cannot
+ * hide a second value.
+ */
+function institutionCandidates(request: FastifyRequest): string[] {
+    const query = request.query as Record<string, unknown>;
+    const body = request.body as Record<string, unknown> | undefined;
+    const params = request.params as Record<string, unknown> | undefined;
+    const headers = request.headers;
+    const raw = [
+        params?.institutionId,
+        query?.institutionId,
+        body?.institutionId,
+        headers['x-institution-id'],
+        headers['institutionid'], // legacy spelling, still accepted
+    ];
+    return raw
+        .flatMap((v) => (Array.isArray(v) ? v : [v]))
+        .filter((v): v is string => typeof v === 'string' && v.length > 0);
 }
 
 const rbacPlugin: FastifyPluginAsync = async (fastify) => {
@@ -37,21 +59,30 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                 return;
             }
 
-            // Support role has limited global access
+            // Support staff carry no institution membership, so RBAC cannot scope
+            // them to a tenant. They get only routes that name 'support' in their
+            // roles; everything else is closed. (It used to be the reverse: any
+            // route without a role list let support through, unscoped, to every
+            // institution's data.)
             if (request.user.globalRole === 'support') {
-                if (roles && !roles.includes('support')) {
+                if (!roles || !roles.includes('support')) {
                     throw new ForbiddenError('Access denied for this role');
                 }
                 return;
             }
 
-            // Get user's institution role
-            const query = request.query as Record<string, unknown>;
-            const body = request.body as Record<string, unknown> | undefined;
-            const params = request.params as Record<string, unknown> | undefined;
-            const headers = request.headers;
-
-            let institutionId = (params?.institutionId || query.institutionId || body?.institutionId || headers['x-institution-id'] || headers['institutionid']) as string | undefined;
+            // A request may name its institution in the path, query, body or a
+            // header. RBAC checks one of them; a service might read another. If
+            // they disagree, a member of A could pass the check with A and have a
+            // service act on B — so disagreement is refused, not resolved.
+            const candidates = institutionCandidates(request);
+            if (new Set(candidates).size > 1) {
+                throw new BadRequestError(
+                    'The request names more than one institution',
+                    'INSTITUTION_CONTEXT_CONFLICT',
+                );
+            }
+            let institutionId: string | undefined = candidates[0];
 
             // Fallback: if no institution was supplied explicitly but the user
             // belongs to exactly one institution, use it. This keeps single-tenant
@@ -90,7 +121,9 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                 });
 
                 if (!userRole) {
-                    throw new ForbiddenError(`No access to this institution. User: ${request.user.userId}, Inst: ${institutionId}`);
+                    // Identifiers stay in the server log, not the response.
+                    request.log?.warn({ userId: request.user.userId, institutionId }, 'Denied: not a member of the requested institution');
+                    throw new ForbiddenError('No access to this institution');
                 }
 
                 // Check student access expiry
