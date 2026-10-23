@@ -3,6 +3,10 @@ import '@fastify/multipart';
 import { service } from './service.js';
 import { storage } from '../../config/minio.js';
 import { normaliseImageUpload, withExtension } from '../../utils/upload-guard.js';
+import { pickFields } from '../../utils/tenant-scope.js';
+
+/** What may be edited on an authority — never its id or institution. */
+const AUTHORITY_FIELDS = ['name', 'designation', 'roleType', 'email', 'phone', 'signatureUrl', 'displayOrder'] as const;
 
 export const controller = {
     async list(request: FastifyRequest<{ Querystring: { page?: number; limit?: number; search?: string; status?: string; tier?: string } }>, reply: FastifyReply) {
@@ -145,16 +149,16 @@ export const controller = {
                     bodyData[part.fieldname] = part.value;
                 }
             }
-            const data = await service.updateAuthority(authorityId, { ...bodyData, ...(signatureUrl && { signatureUrl }) });
+            const data = await service.updateAuthority(institutionId, authorityId, pickFields({ ...bodyData, ...(signatureUrl && { signatureUrl }) }, AUTHORITY_FIELDS) as never);
             return reply.send({ data });
         } else {
-            const data = await service.updateAuthority(authorityId, request.body as never);
+            const data = await service.updateAuthority(institutionId, authorityId, pickFields(request.body as Record<string, unknown>, AUTHORITY_FIELDS) as never);
             return reply.send({ data });
         }
     },
 
-    async deleteAuthority(request: FastifyRequest<{ Params: { authorityId: string } }>, reply: FastifyReply) {
-        await service.deleteAuthority(request.params.authorityId);
+    async deleteAuthority(request: FastifyRequest<{ Params: { id: string; authorityId: string } }>, reply: FastifyReply) {
+        await service.deleteAuthority(request.params.id, request.params.authorityId);
         return reply.status(204).send();
     }
 };

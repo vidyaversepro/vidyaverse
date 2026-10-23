@@ -2,6 +2,7 @@ import { prisma } from '../../config/database';
 import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
 import { sendInstitutionInvitationEmail } from '../../utils/mailer.js';
+import { NotFoundError } from '../../utils/errors.js';
 
 
 
@@ -249,17 +250,19 @@ export const service = {
         });
     },
 
-    async updateAuthority(id: string, data: Prisma.InstitutionAuthorityUpdateInput) {
-        return prisma.institutionAuthority.update({
-            where: { id },
-            data,
-        });
+    // Authorities are looked up by { id, institutionId }: the institution comes
+    // from the RBAC-checked :id in the URL, so another school's authority id is
+    // "not found" (H3 — these were editable and deletable across schools).
+    async updateAuthority(institutionId: string, id: string, data: Prisma.InstitutionAuthorityUpdateInput) {
+        const existing = await prisma.institutionAuthority.findFirst({ where: { id, institutionId }, select: { id: true } });
+        if (!existing) throw new NotFoundError('Authority not found');
+        return prisma.institutionAuthority.update({ where: { id }, data });
     },
 
-    async deleteAuthority(id: string) {
-        return prisma.institutionAuthority.delete({
-            where: { id },
-        });
+    async deleteAuthority(institutionId: string, id: string) {
+        const existing = await prisma.institutionAuthority.findFirst({ where: { id, institutionId }, select: { id: true } });
+        if (!existing) throw new NotFoundError('Authority not found');
+        return prisma.institutionAuthority.delete({ where: { id } });
     },
 };
 

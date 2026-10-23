@@ -55,7 +55,9 @@ const jobsRoutes: FastifyPluginAsync = async (fastify) => {
         preHandler: [fastify.requireInstitution, fastify.requireRole(['main_admin', 'school_admin'])],
         handler: async (request, reply) => {
             const { id } = request.params as any;
-            
+            // Only this institution's jobs can be followed (throws 404 otherwise).
+            await getService().getById(id, request.institutionId!);
+
             reply.raw.setHeader('Content-Type', 'text/event-stream');
             reply.raw.setHeader('Cache-Control', 'no-cache');
             reply.raw.setHeader('Connection', 'keep-alive');

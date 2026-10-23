@@ -9,9 +9,12 @@ export default defineConfig({
         globals: true,
         setupFiles: ['tests/setup.ts'],
         testTimeout: 30000,
-        // Integration tests run sequentially to avoid DB conflicts
+        // Integration tests run sequentially to avoid DB conflicts — files too:
+        // cleanupTestData() clears every session, which logs out any suite
+        // running alongside.
         sequence: {
             concurrent: false,
         },
+        fileParallelism: false,
     },
 });

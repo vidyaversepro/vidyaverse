@@ -1,5 +1,7 @@
 import { prisma } from '../../config/database';
 import { Prisma } from '@prisma/client';
+import { NotFoundError } from '../../utils/errors.js';
+import { tenantWhere } from '../../utils/tenant-scope.js';
 
 
 
@@ -50,9 +52,11 @@ export const service = {
         };
     },
 
-    async findById(id: string) {
-        return prisma.branch.findUnique({
-            where: { id },
+    // Every lookup is { id, institutionId }: a branch id from another school is
+    // "not found", never another school's branch (H3).
+    async findById(id: string, institutionId: string | null) {
+        return prisma.branch.findFirst({
+            where: { id, ...tenantWhere(institutionId) },
             include: {
                 institution: { select: { id: true, name: true, code: true } },
                 _count: { select: { classes: true, students: true } },
@@ -71,17 +75,16 @@ export const service = {
         return prisma.branch.create({ data });
     },
 
-    async update(id: string, data: Prisma.BranchUpdateInput) {
-        return prisma.branch.update({
-            where: { id },
-            data,
-        });
+    async update(id: string, institutionId: string | null, data: Prisma.BranchUpdateInput) {
+        const existing = await prisma.branch.findFirst({ where: { id, ...tenantWhere(institutionId) }, select: { id: true } });
+        if (!existing) throw new NotFoundError('Branch not found');
+        return prisma.branch.update({ where: { id }, data });
     },
 
-    async delete(id: string) {
-        return prisma.branch.delete({
-            where: { id },
-        });
+    async delete(id: string, institutionId: string | null) {
+        const existing = await prisma.branch.findFirst({ where: { id, ...tenantWhere(institutionId) }, select: { id: true } });
+        if (!existing) throw new NotFoundError('Branch not found');
+        return prisma.branch.delete({ where: { id } });
     },
 };
 

@@ -8,10 +8,25 @@ function getService(request: FastifyRequest) {
     }
     return createStudentService();
 }
-import { ForbiddenError, NotFoundError } from '../../utils/errors.js';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/errors.js';
 import { toCsv } from '../../utils/csv.js';
 import { logAudit } from '../../utils/audit.js';
 import { logger } from '../../utils/logger.js';
+
+/**
+ * The institution a multipart upload acts on. RBAC runs before the form is
+ * parsed, so it never saw the form's institutionId field: the field may only
+ * repeat the verified institution. (A super admin, who has none, names it.)
+ */
+function multipartInstitution(request: FastifyRequest, fields: Record<string, any>): string | undefined {
+    const field = fields?.institutionId;
+    const named = typeof field === 'object' && field && 'value' in field ? String(field.value) : undefined;
+    const verified = request.institutionId ?? undefined;
+    if (verified && named && named !== verified) {
+        throw new BadRequestError('The request names more than one institution', 'INSTITUTION_CONTEXT_CONFLICT');
+    }
+    return verified ?? (request.user?.globalRole === 'super_admin' ? named : undefined);
+}
 
 // DataStatus type will be available after prisma generate
 type DataStatus = 'pending' | 'filled' | 'enhanced' | 'submitted' | 'approved' | 'rejected';
@@ -124,6 +139,10 @@ export const controller = {
             if (error.message && (error.message.includes('format') || error.message.includes('Invalid'))) {
                 return reply.status(400).send({ success: false, code: 'INVALID_FORMAT', message: error.message });
             }
+            // Not found / forbidden keep their status rather than becoming 500s.
+            if (error.statusCode >= 400 && error.statusCode < 500) {
+                return reply.status(error.statusCode).send({ success: false, code: error.code, message: error.message });
+            }
             return reply.status(500).send({ success: false, code: 'UPLOAD_FAILED', message: error.message || 'Internal server error' });
         }
     },
@@ -163,6 +182,10 @@ export const controller = {
             }
             if (error.message && (error.message.includes('format') || error.message.includes('Invalid'))) {
                 return reply.status(400).send({ success: false, code: 'INVALID_FORMAT', message: error.message });
+            }
+            // Not found / forbidden keep their status rather than becoming 500s.
+            if (error.statusCode >= 400 && error.statusCode < 500) {
+                return reply.status(error.statusCode).send({ success: false, code: error.code, message: error.message });
             }
             return reply.status(500).send({ success: false, code: 'UPLOAD_FAILED', message: error.message || 'Internal server error' });
         }
@@ -228,7 +251,7 @@ export const controller = {
             return reply.status(400).send({ success: false, message: 'No file uploaded' });
         }
 
-        const institutionId = typeof data.fields.institutionId === 'object' && 'value' in data.fields.institutionId ? String(data.fields.institutionId.value) : (request.user as any)?.institutionId || (request as any).institutionId;
+        const institutionId = multipartInstitution(request, data.fields);
         const sectionId = typeof data.fields.sectionId === 'object' && 'value' in data.fields.sectionId ? String(data.fields.sectionId.value) : undefined;
 
         if (!institutionId) {
@@ -260,7 +283,7 @@ export const controller = {
             return reply.status(400).send({ success: false, message: 'No file uploaded' });
         }
 
-        const institutionId = typeof data.fields.institutionId === 'object' && 'value' in data.fields.institutionId ? String(data.fields.institutionId.value) : (request.user as any)?.institutionId || (request as any).institutionId;
+        const institutionId = multipartInstitution(request, data.fields);
 
         if (!institutionId) {
             return reply.status(400).send({ success: false, message: 'institutionId is required' });

@@ -130,7 +130,10 @@ export function BulkPhotoUploadModal({
                 // Polling logic
                 const pollInterval = window.setInterval(async () => {
                     try {
-                        const progressRes = await api.get(`/student/import-job/${jobExecutionId}`);
+                        const progressRes = await api.get(`/student/import-job/${jobExecutionId}`, {
+                            // Same tenant as the upload (see above).
+                            headers: { 'x-institution-id': institutionId },
+                        });
                         const jobData = progressRes.data?.data;
                         
                         if (jobData) {
