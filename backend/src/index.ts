@@ -14,6 +14,18 @@ import fastifyWebsocket from '@fastify/websocket';
 
 import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio } from './config/index.js';
 import { registerPrivateReferenceSigning } from './utils/storage-access.js';
+import { applyRouteRateLimits } from './config/rate-limits.js';
+import Redis from 'ioredis';
+
+/** Dedicated connection for the rate limiter: short timeouts, no offline queue. */
+function rateLimitRedis(): Redis {
+    return new Redis(env.REDIS_URL, {
+        password: env.REDIS_PASSWORD || undefined,
+        connectTimeout: 500,
+        maxRetriesPerRequest: 1,
+        enableOfflineQueue: false,
+    });
+}
 import { authPlugin, rbacPlugin, errorHandlerPlugin } from './plugins/index.js';
 import { logger } from './utils/logger.js';
 
@@ -87,6 +99,12 @@ export async function buildApp() {
             level: env.NODE_ENV === 'production' ? 'info' : 'debug',
         },
         bodyLimit: env.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
+        // Behind Traefik (and optionally Cloudflare) the socket peer is the proxy.
+        // Without this, request.ip was Traefik's address for every request: the
+        // "100/min" limit was shared by all users together, and every audit-log
+        // IP was the proxy's. Count only the proxies we actually run, so a client
+        // cannot pick its own address with a forged X-Forwarded-For.
+        trustProxy: env.TRUST_PROXY_HOPS,
     });
 
     // Capture unhandled route errors to Sentry/GlitchTip (no-op without SENTRY_DSN).
@@ -137,9 +155,24 @@ export async function buildApp() {
         credentials: true,
     });
 
+    // Per-route limits come from config/rate-limits.ts; this hook must run
+    // before the plugin's own onRoute hook reads them.
+    applyRouteRateLimits(fastify);
+    const limiterRedis = rateLimitRedis();
+    fastify.addHook('onClose', async () => {
+        limiterRedis.disconnect();
+    });
     await fastify.register(rateLimit, {
-        max: 100,
+        // Per client IP now that trustProxy is set. Generous because a school's
+        // staff often share one NAT address; config/rate-limits.ts clamps the
+        // expensive routes.
+        max: env.RATE_LIMIT_PER_MINUTE,
         timeWindow: '1 minute',
+        // Shared across API instances and restarts. A Redis outage must not take
+        // the API down with it, so limiting fails open.
+        redis: limiterRedis,
+        nameSpace: 'vv-rl:',
+        skipOnError: true,
     });
 
     // File uploads
