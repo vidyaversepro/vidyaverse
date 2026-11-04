@@ -53,7 +53,16 @@ RUN pnpm --filter @vidyaverse/shared-validation build \
 
 # ---- Production -------------------------------------------------------------
 FROM node:22-alpine AS production
-RUN apk add --no-cache openssl
+# Chromium for every PDF and image the app renders (ID cards, certificates,
+# TCs, marksheets...). Puppeteer's own Chrome download never runs here
+# (--ignore-scripts above), and Chrome for Testing needs glibc, which Alpine
+# lacks — so the image had no browser at all. Noto covers the scripts Indian
+# documents are printed in; without them Hindi and other names render as boxes.
+RUN apk add --no-cache openssl chromium nss freetype harfbuzz ca-certificates \
+    font-noto font-noto-devanagari font-noto-bengali font-noto-gujarati font-noto-gurmukhi \
+    font-noto-kannada font-noto-malayalam font-noto-oriya font-noto-tamil font-noto-telugu font-noto-emoji
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser \
+    PUPPETEER_SKIP_DOWNLOAD=true
 WORKDIR /app
 RUN corepack enable
 # tsx: production TS runtime that honours tsconfig paths + extensionless imports.

@@ -18,11 +18,12 @@ import puppeteer from 'puppeteer';
 import { env } from '../../src/config/env';
 import { generatePDFFromHTML, generateImageFromHTML, closeBrowser } from '../../src/utils/pdf-generator';
 
-function chromePath(): string | null {
+async function chromePath(): Promise<string | null> {
     const fromEnv = process.env.PUPPETEER_EXECUTABLE_PATH;
     if (fromEnv) return existsSync(fromEnv) ? fromEnv : null;
     try {
-        const bundled = puppeteer.executablePath();
+        // A Promise since Puppeteer 25.
+        const bundled = await puppeteer.executablePath();
         return existsSync(bundled) ? bundled : null;
     } catch {
         return null;
@@ -49,7 +50,7 @@ async function startCountingServer(): Promise<CountingServer> {
     return { server, hits, origin: `http://127.0.0.1:${port}` };
 }
 
-const chrome = chromePath();
+const chrome = await chromePath();
 
 describe.skipIf(!chrome)('document renderer network sandbox (real Chrome)', () => {
     let internal: CountingServer;
