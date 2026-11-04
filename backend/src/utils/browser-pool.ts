@@ -55,7 +55,7 @@ async function createEntry(): Promise<PoolEntry> {
  * Race against a 2s timeout to catch hung/zombie processes.
  */
 async function isHealthy(entry: PoolEntry): Promise<boolean> {
-    if (!entry.browser.isConnected()) return false;
+    if (!entry.browser.connected) return false;
     try {
         const p = entry.browser.version();
         const t = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000));

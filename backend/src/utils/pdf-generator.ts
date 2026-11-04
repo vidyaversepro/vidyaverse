@@ -1,6 +1,18 @@
 import { logger } from './logger.js';
 import { acquireBrowser, releaseBrowser, closePool } from './browser-pool.js';
+import type { Page } from 'puppeteer';
 import { applyRenderSandbox } from './render-sandbox.js';
+
+/**
+ * Load a document and wait until the network has been quiet for 500ms, so
+ * late images, CSS backgrounds and web fonts are in before printing.
+ * (Puppeteer 25's setContent no longer accepts 'networkidle0', which used to
+ * do this.)
+ */
+async function setContentSettled(page: Page, html: string, timeout: number): Promise<void> {
+    await page.setContent(html, { waitUntil: 'load', timeout });
+    await page.waitForNetworkIdle({ idleTime: 500, timeout });
+}
 
 /**
  * Close all browser instances (for cleanup / graceful shutdown).
@@ -45,10 +57,7 @@ export async function generatePDFFromHTML(
         });
 
         // Set HTML content
-        await page.setContent(html, {
-            waitUntil: ['load', 'networkidle0'],
-            timeout: 30000,
-        });
+        await setContentSettled(page, html, 30000);
 
         // Wait for fonts and images to load
         await page.evaluateHandle('document.fonts.ready');
@@ -97,10 +106,7 @@ export async function generateImageFromHTML(
             deviceScaleFactor: scale,
         });
 
-        await page.setContent(html, {
-            waitUntil: ['load', 'networkidle0'],
-            timeout: 30000,
-        });
+        await setContentSettled(page, html, 30000);
 
         await page.evaluateHandle('document.fonts.ready');
 
@@ -142,10 +148,7 @@ export async function generatePDFBatch(
                             height: Math.round(options.height * 3.78),
                         });
 
-                        await page.setContent(item.html, {
-                            waitUntil: ['load', 'networkidle0'],
-                            timeout: 30000,
-                        });
+                        await setContentSettled(page, item.html, 30000);
 
                         await page.evaluateHandle('document.fonts.ready');
 
@@ -200,10 +203,7 @@ export async function generateMultiPagePDF(
       </html>
     `;
 
-        await page.setContent(combinedHtml, {
-            waitUntil: ['load', 'networkidle0'],
-            timeout: 60000,
-        });
+        await setContentSettled(page, combinedHtml, 60000);
 
         await page.evaluateHandle('document.fonts.ready');
 
