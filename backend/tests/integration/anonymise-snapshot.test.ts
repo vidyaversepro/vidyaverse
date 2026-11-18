@@ -8,12 +8,14 @@ import { execSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { verifyPassword } from 'better-auth/crypto';
 import { prisma } from '../../src/config/database';
 import { anonymiseDatabase } from '../../src/scripts/anonymise-snapshot';
 import { TRUNCATE, textColumns, strategyFor } from '../../src/scripts/anonymise/policy';
 import { RowFactory } from '../support/row-factory';
+import { createPgAdapter } from '../../src/config/pg-adapter';
+import { fullDatamodel } from '../../src/lib/schema-meta';
 
 const MARKER = `PII${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 const DB = `vv_anon_test_${Math.random().toString(36).slice(2, 8)}`;
@@ -38,16 +40,16 @@ const limits = new Map<string, number>();
 
 describe('staging anonymiser (H5)', () => {
     let client: PrismaClient;
-    const tables = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m.dbName ?? m.name]));
+    const tables = new Map(fullDatamodel().models.map((m) => [m.name, m.dbName ?? m.name]));
 
     beforeAll(async () => {
         await prisma.$executeRawUnsafe(`CREATE DATABASE ${q(DB)}`);
         execSync('npx prisma migrate deploy', { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: scratchUrl() }, stdio: 'pipe' });
-        client = new PrismaClient({ datasourceUrl: scratchUrl() });
+        client = new PrismaClient({ adapter: createPgAdapter(scratchUrl(), 4) });
 
         const institution = await new RowFactory('-', MARKER, {}, client).ensure('Institution');
         const factory = new RowFactory(institution!.id, MARKER, { Institution: institution! }, client);
-        for (const m of Prisma.dmmf.datamodel.models) await factory.ensure(m.name);
+        for (const m of fullDatamodel().models) await factory.ensure(m.name);
         const user = factory.get('User');
         if (user) await client.account.create({ data: { id: randomUUID(), userId: user.id, providerId: 'google', accountId: `${MARKER}-google` } });
 

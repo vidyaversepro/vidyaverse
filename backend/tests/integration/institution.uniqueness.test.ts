@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import { service } from '../../src/modules/institution/service';
+import { createPgAdapter } from '../../src/config/pg-adapter';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: createPgAdapter(process.env.DATABASE_URL!, 4) });
 
 describe('Institution Service - Uniqueness Validation', () => {
     const testCode = `TEST_CODE_${Date.now()}`;

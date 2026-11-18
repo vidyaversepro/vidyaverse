@@ -1,5 +1,7 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { scryptSync, randomBytes } from 'node:crypto';
+import { createPgAdapter } from '../src/config/pg-adapter.js';
 
 /**
  * Hash password matching Better Auth's internal format exactly.
@@ -17,7 +19,7 @@ function hashPassword(password: string): string {
     }).toString('hex');
     return `${salt}:${hash}`;
 }
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: createPgAdapter(process.env.DATABASE_URL!, 4) });
 
 async function main() {
     console.log('🌱 Seeding database...');

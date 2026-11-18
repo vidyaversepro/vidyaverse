@@ -22,6 +22,7 @@ import { ensureCurriculumLoaded, releaseDir } from '../loader';
 import curriculumRoutes from '../routes';
 import { CurriculumService } from '../service';
 import { BOOK_BUDDY_IDS, BOOK_BUDDY_RESPONSES } from './book-buddy-fixtures';
+import { createPgAdapter } from '../../../config/pg-adapter.js';
 
 const URL = process.env.CURRICULUM_TEST_DATABASE_URL;
 const requireHere = createRequire(import.meta.url);
@@ -31,7 +32,13 @@ const KEY = 'curriculum-test-service-key';
 
 function dbExecute(file: string) {
     const cli = requireHere.resolve('prisma/build/index.js');
-    const r = spawnSync(process.execPath, [cli, 'db', 'execute', '--url', URL as string, '--file', file], { encoding: 'utf8' });
+    // Prisma 7 dropped `db execute --url`; the CLI takes the URL from prisma.config.ts,
+    // which reads DATABASE_URL.
+    const r = spawnSync(process.execPath, [cli, 'db', 'execute', '--file', file], {
+        encoding: 'utf8',
+        cwd: BACKEND,
+        env: { ...process.env, DATABASE_URL: URL as string },
+    });
     if (r.status !== 0) throw new Error(`prisma db execute ${file} failed: ${r.stderr || r.stdout}`);
 }
 
@@ -65,7 +72,7 @@ describe.skipIf(!URL)('curriculum v2 against Postgres', () => {
         const mod = requireHere('../../../../node_modules/.prisma/taxonomy-client/index.js') as {
             PrismaClient: new (opts: unknown) => PrismaClient;
         };
-        db = new mod.PrismaClient({ datasources: { db: { url: URL } } });
+        db = new mod.PrismaClient({ adapter: createPgAdapter(URL as string, 4) });
 
         (env as { TAXONOMY_SERVICE_API_KEY?: string }).TAXONOMY_SERVICE_API_KEY = KEY;
         app = Fastify();

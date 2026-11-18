@@ -15,12 +15,11 @@
 generator client {
   provider        = "prisma-client-js"
   output          = "../../node_modules/.prisma/entitlements-client"
-  previewFeatures = ["postgresqlExtensions", "multiSchema"]
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
   provider   = "postgresql"
-  url        = env("ENTITLEMENTS_DATABASE_URL")
   schemas    = ["entitlements"]
   extensions = [citext]
 }

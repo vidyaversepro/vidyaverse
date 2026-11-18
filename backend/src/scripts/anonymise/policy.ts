@@ -17,7 +17,7 @@
  *   random                         new random token (unique, unusable)
  *   password                       the staging password (credential logins)
  */
-import { Prisma } from '@prisma/client';
+import { fullDatamodel } from '../../lib/schema-meta.js';
 
 export type Strategy = 'person' | 'firstName' | 'lastName' | 'email' | 'phone' | 'address' | 'redact' | 'clear' | 'random' | 'password';
 
@@ -220,7 +220,7 @@ export interface Column {
 /** Every text/JSON column the policy must account for: not a primary or foreign key. */
 export function textColumns(): Column[] {
     const out: Column[] = [];
-    for (const m of Prisma.dmmf.datamodel.models) {
+    for (const m of fullDatamodel().models) {
         const foreignKeys = new Set(m.fields.flatMap((f) => f.relationFromFields ?? []));
         for (const f of m.fields) {
             if (f.kind !== 'scalar' || f.isId || foreignKeys.has(f.name)) continue;
@@ -258,7 +258,7 @@ export function staleEntries(): string[] {
             if (!columns.has(`${model}.${field}`)) out.push(`${model}.${field}`);
         }
     }
-    const models = new Set(Prisma.dmmf.datamodel.models.map((m) => m.name));
+    const models = new Set(fullDatamodel().models.map((m) => m.name));
     for (const model of TRUNCATE) if (!models.has(model)) out.push(`${model} (truncate)`);
     return out;
 }

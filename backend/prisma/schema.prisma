@@ -4,9 +4,15 @@ generator client {
   binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
 }
 
+// Full datamodel for the anonymiser and test factory (Prisma 7 trims the
+// runtime Prisma.dmmf). See prisma/generators/full-dmmf.cjs.
+generator fullDmmf {
+  provider = "node prisma/generators/full-dmmf.cjs"
+  output   = "../node_modules/.prisma/full-dmmf"
+}
+
 datasource db {
   provider   = "postgresql"
-  url        = env("DATABASE_URL")
   extensions = [citext]
 }
 

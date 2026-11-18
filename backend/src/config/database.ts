@@ -3,15 +3,12 @@ import { env } from './env.js';
 import { logger } from '../utils/logger.js';
 import { superAdminGuard } from './super-admin-guard.js';
 import { aadhaarProtection } from './aadhaar-protection.js';
+import { createPgAdapter } from './pg-adapter.js';
 
 const prismaClientSingleton = () => {
     const base = new PrismaClient({
+        adapter: createPgAdapter(env.DATABASE_URL),
         log: env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
-        datasources: {
-            db: {
-                url: env.DATABASE_URL,
-            },
-        },
     });
     return base
         // Guards the platform-owner role across every User write, whatever the

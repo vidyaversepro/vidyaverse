@@ -11,10 +11,11 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { prisma } from '../../src/config/database';
+import { fullDatamodel } from '../../src/lib/schema-meta';
 
 type Field = Prisma.DMMF.Field;
-const models = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m]));
-const enums = new Map(Prisma.dmmf.datamodel.enums.map((e) => [e.name, e.values.map((v) => v.name)]));
+const models = new Map(fullDatamodel().models.map((m) => [m.name, m]));
+const enums = new Map(fullDatamodel().enums.map((e) => [e.name, e.values.map((v) => v.name)]));
 
 
 // The runtime DMMF carries no native column types, so VarChar(n) limits are

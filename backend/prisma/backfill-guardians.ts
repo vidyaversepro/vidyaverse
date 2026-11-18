@@ -14,9 +14,11 @@
  *   Preview:  tsx prisma/backfill-guardians.ts
  *   Apply:    tsx prisma/backfill-guardians.ts --commit
  */
+import 'dotenv/config';
 import { PrismaClient, GuardianRole } from '@prisma/client';
+import { createPgAdapter } from '../src/config/pg-adapter.js';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: createPgAdapter(process.env.DATABASE_URL!, 4) });
 const COMMIT = process.argv.includes('--commit');
 const PAGE = 500;
 

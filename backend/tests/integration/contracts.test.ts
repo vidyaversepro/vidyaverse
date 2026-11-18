@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import supertest from 'supertest';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { Prisma, type InstitutionType } from '@prisma/client';
+import type { InstitutionType } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../src/index';
 import { env } from '../../src/config/env';
@@ -31,6 +31,7 @@ import { ROUTE_PARAMS, NOT_ID_ROUTES, OWN_INSTITUTION } from '../support/route-p
 import { shapeOf, compareShapes, type Shape } from '../support/shape';
 import { auth } from '../../src/lib/auth';
 import { createTestInstitution, createTestUser, createTestSession } from '../setup';
+import { fullDatamodel } from '../../src/lib/schema-meta';
 
 const CONTRACT_DIR = path.join(process.cwd(), 'tests/contracts');
 const UPDATE = process.env.UPDATE_CONTRACTS === '1';
@@ -76,7 +77,7 @@ describe('API contract snapshots (H4)', () => {
         homeType = institution.institutionType;
         factory = new RowFactory(inst, `CT${Math.random().toString(36).slice(2, 7)}`, { Institution: institution });
         // Every model with a row in a school, so lists come back non-empty.
-        for (const model of Prisma.dmmf.datamodel.models) {
+        for (const model of fullDatamodel().models) {
             if (model.fields.some((f) => f.name === 'institutionId')) await factory.ensure(model.name);
         }
         for (const [, params] of ROUTE_PARAMS) {

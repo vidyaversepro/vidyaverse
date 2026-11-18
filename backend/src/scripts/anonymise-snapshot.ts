@@ -17,11 +17,13 @@
  * copy (staging / anon / test / copy in the name), must not be the one in
  * PRODUCTION_DATABASE_URL, and the policy must cover every column.
  */
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { BIRTH_DATES, TRUNCATE, textColumns, strategyFor, unclassifiedColumns, type Column, type Strategy } from './anonymise/policy.js';
+import { createPgAdapter } from '../config/pg-adapter.js';
+import { fullDatamodel } from '../lib/schema-meta.js';
 
 const FIRST = ['Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Ayaan', 'Krishna', 'Ishaan', 'Rohan', 'Kabir', 'Dhruv', 'Arnav', 'Yash',
     'Ananya', 'Diya', 'Aadhya', 'Saanvi', 'Pari', 'Anika', 'Navya', 'Myra', 'Kiara', 'Ira', 'Meera', 'Riya', 'Tara', 'Isha', 'Kavya', 'Neha', 'Pooja', 'Simran', 'Harpreet', 'Fatima', 'Zoya', 'Joseph', 'Mary', 'Lakshmi', 'Murugan'];
@@ -105,7 +107,7 @@ export async function anonymiseDatabase(opts: AnonymiseOptions) {
 
     const keep = (opts.keepEmails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean);
     const limits = varcharLimits();
-    const models = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m]));
+    const models = new Map(fullDatamodel().models.map((m) => [m.name, m]));
     const byModel = new Map<string, Array<{ column: Column; strategy: Strategy }>>();
     for (const column of textColumns()) {
         const strategy = strategyFor(column.model, column.field);
@@ -114,7 +116,7 @@ export async function anonymiseDatabase(opts: AnonymiseOptions) {
         byModel.get(column.model)!.push({ column, strategy });
     }
 
-    const client = new PrismaClient({ datasourceUrl: opts.url });
+    const client = new PrismaClient({ adapter: createPgAdapter(opts.url, 4) });
     const report: Record<string, number> = {};
     try {
         // Dry run: how many rows each step touches.

@@ -15,6 +15,7 @@ import type { PrismaClient } from '../../../node_modules/.prisma/taxonomy-client
 import { createRequire } from 'node:module';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
+import { createPgAdapter } from '../../config/pg-adapter.js';
 
 const requireFromHere = createRequire(import.meta.url);
 
@@ -44,9 +45,8 @@ export function taxonomyDb(): PrismaClient {
             '../../../node_modules/.prisma/taxonomy-client/index.js',
         ) as { PrismaClient: new (opts: unknown) => PrismaClient };
 
-        client = new mod.PrismaClient({
-            datasources: { db: { url: env.TAXONOMY_DATABASE_URL } },
-        });
+        // Small pool: secondary datasource on the shared Postgres (see pg-adapter.ts).
+        client = new mod.PrismaClient({ adapter: createPgAdapter(env.TAXONOMY_DATABASE_URL, 5) });
         logger.info('[taxonomy] Postgres client initialised');
     }
     return client;

@@ -1,5 +1,7 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import { createPgAdapter } from '../src/config/pg-adapter.js';
+const prisma = new PrismaClient({ adapter: createPgAdapter(process.env.DATABASE_URL!, 4) });
 
 // 1. Purge test accounts (keep only thevinstitution@gmail.com)
 const myEmail = 'thevinstitution@gmail.com';
