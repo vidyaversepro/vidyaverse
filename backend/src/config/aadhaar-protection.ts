@@ -1,10 +1,10 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { blindIndex, encryptPii } from '../lib/pii-crypto.js';
 
 /**
  * SECURITY — Aadhaar numbers are never stored or returned in clear.
  *
- * Enforced as Prisma middleware, like superAdminGuard, because Student rows are
+ * Enforced as a Prisma client extension, like superAdminGuard, because Student rows are
  * written from many places (admin forms, parent onboarding links, the CSV import
  * worker, scripts) and read from many more — including as nested `include`s of
  * ID cards, TCs and marksheets. A per-call-site fix only protects the sites
@@ -22,7 +22,9 @@ import { blindIndex, encryptPii } from '../lib/pii-crypto.js';
 export const AADHAAR_CONTEXT = 'student.aadhaar';
 
 const MASKED_PATTERN = /^X{4} ?X{4} ?\d{4}$/i;
-const WRITE_ACTIONS = new Set(['create', 'createMany', 'update', 'updateMany', 'upsert']);
+const WRITE_ACTIONS = new Set([
+    'create', 'createMany', 'createManyAndReturn', 'update', 'updateMany', 'updateManyAndReturn', 'upsert',
+]);
 const MAX_DEPTH = 10;
 
 export function normalizeAadhaar(raw: string): string {
@@ -150,19 +152,42 @@ export function selectLast4WithAadhaar<T>(node: T, depth = 0): T {
     return (out ?? node) as T;
 }
 
-export function aadhaarProtection(): Prisma.Middleware {
-    return async (params, next) => {
-        if (params.model === 'Student' && WRITE_ACTIONS.has(params.action) && params.args) {
-            params = { ...params, args: protectArgs(params.action, params.args as Record<string, unknown>) };
+/**
+ * The whole protection for one operation: rewrites the args, runs `run`, masks
+ * the result. `model` is undefined for raw queries, whose results are masked too.
+ */
+export async function protectAadhaarOperation(
+    model: string | undefined,
+    operation: string,
+    rawArgs: unknown,
+    run: (args: unknown) => Promise<unknown>,
+): Promise<unknown> {
+    let args = rawArgs;
+    if (model === 'Student' && WRITE_ACTIONS.has(operation) && args && typeof args === 'object') {
+        args = protectArgs(operation, args as Record<string, unknown>);
+    }
+    const shaped = args as { select?: unknown; include?: unknown } | undefined;
+    if (shaped && typeof shaped === 'object' && !Array.isArray(shaped) && (shaped.select || shaped.include)) {
+        const select = selectLast4WithAadhaar(shaped.select);
+        const include = selectLast4WithAadhaar(shaped.include);
+        if (select !== shaped.select || include !== shaped.include) {
+            args = { ...shaped, select, include };
         }
-        const args = params.args as { select?: unknown; include?: unknown } | undefined;
-        if (args && (args.select || args.include)) {
-            const select = selectLast4WithAadhaar(args.select);
-            const include = selectLast4WithAadhaar(args.include);
-            if (select !== args.select || include !== args.include) {
-                params = { ...params, args: { ...args, select, include } };
-            }
-        }
-        return redactAadhaar(await next(params));
-    };
+    }
+    return redactAadhaar(await run(args));
+}
+
+/**
+ * Prisma client extension. The top-level $allOperations covers every model
+ * (results of any model can carry a nested Student) and raw queries.
+ */
+export function aadhaarProtection() {
+    return Prisma.defineExtension({
+        name: 'aadhaarProtection',
+        query: {
+            async $allOperations({ model, operation, args, query }) {
+                return protectAadhaarOperation(model, operation, args, (a) => query(a as typeof args));
+            },
+        },
+    });
 }

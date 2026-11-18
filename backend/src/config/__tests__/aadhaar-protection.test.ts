@@ -4,6 +4,7 @@ import {
     AADHAAR_CONTEXT,
     aadhaarBlindIndex,
     aadhaarProtection,
+    protectAadhaarOperation,
     protectAadhaarWrite,
     redactAadhaar,
     selectLast4WithAadhaar,
@@ -95,15 +96,34 @@ describe('redactAadhaar', () => {
     });
 });
 
-describe('aadhaarProtection middleware', () => {
-    const run = async (params: Partial<Prisma.MiddlewareParams>, result: unknown = null) => {
-        const next = vi.fn().mockResolvedValue(result);
-        const out = await aadhaarProtection()(
-            { model: 'Student', action: 'create', args: {}, dataPath: [], runInTransaction: false, ...params } as Prisma.MiddlewareParams,
-            next,
+describe('aadhaarProtection extension', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    type Sent = { args: any };
+    const run = async (
+        params: { model?: string; action?: string; args?: unknown },
+        result: unknown = null,
+    ) => {
+        const query = vi.fn().mockResolvedValue(result);
+        const out = await protectAadhaarOperation(
+            'model' in params ? params.model : 'Student',
+            params.action ?? 'create',
+            params.args ?? {},
+            query,
         );
-        return { out, sent: next.mock.calls[0][0] as Prisma.MiddlewareParams };
+        return { out, sent: { args: query.mock.calls[0][0] } as Sent };
     };
+
+    it('is a named Prisma extension', () => {
+        expect(aadhaarProtection()).toBeTypeOf('function');
+    });
+
+    it('masks raw query results too (no model)', async () => {
+        const { out } = await run(
+            { model: undefined, action: '$queryRaw', args: [] },
+            [{ aadharNumber: '123456789012' }],
+        );
+        expect(out).toEqual([{ aadharNumber: 'XXXX XXXX 9012' }]);
+    });
 
     it('encrypts on create, createMany, update, updateMany and both upsert branches', async () => {
         for (const action of ['create', 'update', 'updateMany'] as const) {
@@ -111,9 +131,14 @@ describe('aadhaarProtection middleware', () => {
             expect(sent.args.data.aadharNumber).toBeNull();
             expect(sent.args.data.aadhaarLast4).toBe('9012');
         }
-        const many = await run({ action: 'createMany', args: { data: [{ aadharNumber: '111122223333' }, { name: 'B' }] } });
-        expect(many.sent.args.data[0].aadhaarLast4).toBe('3333');
-        expect(many.sent.args.data[1]).toEqual({ name: 'B' });
+        for (const action of ['createMany', 'createManyAndReturn'] as const) {
+            const many = await run({ action, args: { data: [{ aadharNumber: '111122223333' }, { name: 'B' }] } });
+            expect(many.sent.args.data[0].aadhaarLast4).toBe('3333');
+            expect(many.sent.args.data[0].aadharNumber).toBeNull();
+            expect(many.sent.args.data[1]).toEqual({ name: 'B' });
+        }
+        const um = await run({ action: 'updateManyAndReturn', args: { where: {}, data: { aadharNumber: '123456789012' } } });
+        expect(um.sent.args.data.aadhaarLast4).toBe('9012');
 
         const upsert = await run({
             action: 'upsert',

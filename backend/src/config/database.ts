@@ -4,13 +4,8 @@ import { logger } from '../utils/logger.js';
 import { superAdminGuard } from './super-admin-guard.js';
 import { aadhaarProtection } from './aadhaar-protection.js';
 
-declare global {
-    // eslint-disable-next-line no-var
-    var prisma: PrismaClient | undefined;
-}
-
 const prismaClientSingleton = () => {
-    const client = new PrismaClient({
+    const base = new PrismaClient({
         log: env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
         datasources: {
             db: {
@@ -18,13 +13,22 @@ const prismaClientSingleton = () => {
             },
         },
     });
-    // Guards the platform-owner role across every User write, whatever the call
-    // site. The database enforces the same rules in a trigger.
-    client.$use(superAdminGuard());
-    // Encrypts Aadhaar on every Student write and masks it in every result.
-    client.$use(aadhaarProtection());
-    return client;
+    return base
+        // Guards the platform-owner role across every User write, whatever the
+        // call site. The database enforces the same rules in a trigger
+        // (trg_protect_super_admin). Its lookups use `base`, unguarded.
+        .$extends(superAdminGuard(base))
+        // Encrypts Aadhaar on every Student write and masks it in every result.
+        .$extends(aadhaarProtection());
 };
+
+/** The app's client: PrismaClient plus the two security extensions. */
+export type AppPrismaClient = ReturnType<typeof prismaClientSingleton>;
+
+declare global {
+    // eslint-disable-next-line no-var
+    var prisma: AppPrismaClient | undefined;
+}
 
 export const prisma = globalThis.prisma ?? prismaClientSingleton();
 
