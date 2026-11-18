@@ -16,5 +16,9 @@ export default defineConfig({
             concurrent: false,
         },
         fileParallelism: false,
+        // Child processes, not worker threads: with three Prisma clients
+        // (main, taxonomy, entitlements) loading native engines, the threads
+        // pool segfaulted node on Windows partway through the suite.
+        pool: 'forks',
     },
 });
