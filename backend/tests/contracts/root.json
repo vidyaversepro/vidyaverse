@@ -543,6 +543,22 @@
             }
           }
         },
+        "/api/v1/academic/my-learning-path": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          },
+          "put": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
         "/api/v1/admin/institutions/{id}/entitlements": {
           "get": {
             "parameters": {
@@ -1592,6 +1608,25 @@
             }
           },
           "patch": {
+            "parameters": {
+              "[]": {
+                "in": "string",
+                "name": "string",
+                "required": "boolean",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
+        "/api/v1/class/{id}/curriculum": {
+          "put": {
             "parameters": {
               "[]": {
                 "in": "string",

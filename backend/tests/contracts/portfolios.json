@@ -23,6 +23,7 @@
               "class": {
                 "branchId": "null",
                 "createdAt": "datetime",
+                "curriculumNodeId": "null",
                 "displayOrder": "number",
                 "id": "string",
                 "institutionId": "string",
@@ -175,6 +176,7 @@
             "class": {
               "branchId": "null",
               "createdAt": "datetime",
+              "curriculumNodeId": "null",
               "displayOrder": "number",
               "id": "string",
               "institutionId": "string",

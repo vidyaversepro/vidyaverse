@@ -12,6 +12,7 @@
           "name": "string"
         },
         "classId": "string",
+        "combinationCode": "null",
         "createdAt": "datetime",
         "description": "string",
         "displayOrder": "number",

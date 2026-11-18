@@ -12,6 +12,7 @@
           "branch": "null",
           "branchId": "null",
           "createdAt": "datetime",
+          "curriculumNodeId": "null",
           "displayOrder": "number",
           "id": "string",
           "institutionId": "string",
@@ -40,6 +41,7 @@
         "branch": "null",
         "branchId": "null",
         "createdAt": "datetime",
+        "curriculumNodeId": "null",
         "displayOrder": "number",
         "id": "string",
         "institution": {

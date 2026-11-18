@@ -31,5 +31,16 @@
       },
       "success": "boolean"
     }
+  },
+  "GET /api/v1/academic/my-learning-path": {
+    "status": 503,
+    "as": "main_admin",
+    "shape": {
+      "error": {
+        "code": "string",
+        "message": "string"
+      },
+      "success": "boolean"
+    }
   }
 }

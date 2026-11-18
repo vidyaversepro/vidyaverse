@@ -53,11 +53,15 @@ export const POLICY: Record<string, ModelPolicy> = {
             emailVerificationToken: 'clear', passwordResetToken: 'clear', twoFactorSecret: 'clear',
             lastLoginIp: 'clear', alternateEmails: 'clear', externalSubjects: 'clear',
         },
+        // Teaching medium ("hi", "en"): a preference code, not personal data.
+        keep: ['preferredMedium'],
     },
+    // Curriculum stream codes ("CBSE_SCI_PCM") shared with the taxonomy.
+    LearnerGoal: { keep: ['combinationCode'] },
     AdminInvitation: { scrub: { email: 'email', token: 'random' } },
     UserInstitutionRole: { keep: ['assignedClasses', 'assignedSections'] },
     Class: { keep: ['name'] },
-    Stream: { keep: ['name', 'description'] },
+    Stream: { keep: ['name', 'description', 'combinationCode'] },
     Section: { keep: ['name'] },
     AdmissionSlot: { scrub: { token: 'random' } },
     Student: {
