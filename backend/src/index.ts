@@ -94,6 +94,8 @@ import { chatRoutes } from './modules/chat/chat.routes.js';
 import { initChatWsSubscriber } from './modules/chat/chat.ws.js';
 import { callsRoutes } from './modules/calls/calls.routes.js';
 import { attendanceModule } from './modules/attendance/index.js';
+import { trustProxyHops } from './config/trust-proxy.js';
+import { corsOptions } from './config/cors.js';
 
 export async function buildApp() {
     const fastify = Fastify({
@@ -106,7 +108,9 @@ export async function buildApp() {
         // "100/min" limit was shared by all users together, and every audit-log
         // IP was the proxy's. Count only the proxies we actually run, so a client
         // cannot pick its own address with a forged X-Forwarded-For.
-        trustProxy: env.TRUST_PROXY_HOPS,
+        // Hop count plus a private-peer check: see config/trust-proxy.ts for why
+        // Fastify 5 no longer takes the bare number.
+        trustProxy: trustProxyHops(env.TRUST_PROXY_HOPS),
         // Document verification tokens in /api/v1/verify/:token are ~120 chars;
         // the default (100) made every one of them a 404.
         maxParamLength: 256,
@@ -155,10 +159,7 @@ export async function buildApp() {
         cookieOpts: { signed: true },
     });
 
-    await fastify.register(cors, {
-        origin: env.NODE_ENV === 'production' ? env.FRONTEND_URL : true,
-        credentials: true,
-    });
+    await fastify.register(cors, corsOptions(env.NODE_ENV === 'production' ? env.FRONTEND_URL : true));
 
     // Per-route limits come from config/rate-limits.ts; this hook must run
     // before the plugin's own onRoute hook reads them.

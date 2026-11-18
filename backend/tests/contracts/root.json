@@ -1,8 +1,8 @@
 {
   "GET /docs": {
-    "status": 302,
+    "status": 200,
     "as": "main_admin",
-    "contentType": ""
+    "contentType": "text/html"
   },
   "GET /docs/json": {
     "status": 200,
@@ -164,23 +164,6 @@
           }
         },
         "/api/auth/{*}": {
-          "copy": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
           "delete": {
             "parameters": {
               "[]": {
@@ -216,74 +199,6 @@
             }
           },
           "head": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "lock": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "mkcalendar": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "mkcol": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "move": {
             "parameters": {
               "[]": {
                 "in": "string",
@@ -351,40 +266,6 @@
               }
             }
           },
-          "propfind": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "proppatch": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
           "put": {
             "parameters": {
               "[]": {
@@ -402,24 +283,7 @@
               }
             }
           },
-          "report": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "search": {
+          "query": {
             "parameters": {
               "[]": {
                 "in": "string",
@@ -437,23 +301,6 @@
             }
           },
           "trace": {
-            "parameters": {
-              "[]": {
-                "in": "string",
-                "name": "string",
-                "required": "boolean",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          },
-          "unlock": {
             "parameters": {
               "[]": {
                 "in": "string",
@@ -1540,15 +1387,6 @@
                 }
               }
             },
-            "responses": {
-              "{}": {
-                "description": "string"
-              }
-            }
-          }
-        },
-        "/api/v1/chat/ws": {
-          "get": {
             "responses": {
               "{}": {
                 "description": "string"
@@ -5788,9 +5626,9 @@
     }
   },
   "GET /docs/static/index.html": {
-    "status": 200,
+    "status": 302,
     "as": "main_admin",
-    "contentType": "text/html"
+    "contentType": ""
   },
   "GET /docs/static/swagger-initializer.js": {
     "status": 200,

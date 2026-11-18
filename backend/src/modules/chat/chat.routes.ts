@@ -33,7 +33,10 @@ export async function chatRoutes(fastify: FastifyInstance) {
   // ── WebSocket route ──────────────────────────────────────────
   // Client URL: ws://host/chat/ws?token=<session>&institutionId=<id>
   fastify.get('/ws', { websocket: true } as any, async (connection: any, request: any) => {
-    const socket = connection.socket;
+    // @fastify/websocket >= 10 passes the WebSocket itself; before that it was a
+    // stream wrapper with `.socket`. Reading only `.socket` left this undefined,
+    // so every connection threw on its first line.
+    const socket = connection?.socket ?? connection;
     const query = request.query as Record<string, string>;
     const token        = query.token;
     const institutionId = query.institutionId;
