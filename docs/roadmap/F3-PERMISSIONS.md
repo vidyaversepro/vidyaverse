@@ -123,7 +123,20 @@ The tables are called `access_roles…`, not `roles`, because `Role` is already 
 
 - Three library routes answer **500** when the request body is incomplete: `POST /library-cards/generate/bulk`, `POST /library-cards/transactions` and `POST /library-cards/transactions/:id/return`. They should answer 400 or 422. This is old input handling and happens for any admin, not just custom roles.
 - Several library-card routes already listed a `librarian` role that the `InstitutionRole` enum never had, so no one could match it. A custom librarian role now reaches them through `library.*`.
-- **Bulk card generation for a whole section times out in the browser.** Cards are made one after another, at about 1.5 to 2.7 s each, and the web client gives up after 30 s. A section of 42 students needs over a minute. The server keeps going, but the person sees an error and no result, and each failed card is only counted, not logged. This affects school admins too. It needs a background job with progress, like the other bulk document jobs.
+- **Bulk card generation for a whole section timed out in the browser** (fixed, see below). The web client gives up after 30 s, and a section of 42 students takes longer than that. The server kept going, but the person saw an error and no result, and failed cards were only counted, not logged. This affected school admins too.
+
+## Bulk library cards run in the background
+
+- `POST /library-cards/generate/bulk` checks the body (an incomplete one now gets 422, not 500) and records a `job_executions` row (`bulk_pdf_generation`). It puts the work on the `library-card-generation` queue and answers **202** with the job id straight away.
+- The worker (`modules/library-cards/bulk-job.ts`, started with the other workers) makes the cards one after another and updates the row after every student.
+  - Cards stay one at a time, because card numbers are counted per school. The queue runs two jobs at once, so two schools don't wait on each other.
+  - A failed card is logged. The job row keeps up to 100 failures. People see our own error messages; renderer and storage errors show as "Could not make the card PDF".
+  - Running a job twice (after a worker restart, say) is harmless: a student's existing active card is returned, not duplicated.
+- `GET /library-cards/generate/bulk/:jobId` reports status, progress and failures, for the job's own school only. Permission `library.view`; built-in main and school admins.
+- The generate dialog polls every 2 s and shows "Generating 12 of 42…" with a bar. While a job runs, the window can be closed: generation continues and the list refreshes as cards arrive. Other printables don't report progress, so their dialogs work as before.
+- Checked locally: two sections of 42 finished in 30 and 36 s, 84 cards, one per student. One was closed part-way through. Test: `tests/integration/library-card-bulk-job.test.ts`.
+- If Redis is down, the route answers 503 `QUEUE_UNAVAILABLE` and the job row is marked failed.
+- Not covered: a worker that dies mid-job leaves its row `processing` until BullMQ re-runs the stalled job.
 - Running locally, PDF cards need `PUPPETEER_EXECUTABLE_PATH` pointing at an installed Chrome, since Puppeteer's own Chrome is not downloaded on this machine. They also need the local MinIO storage settings; without them the storage endpoint comes from `backend/.env`.
 
 ## Deploy steps (with Phase 0 and F1, when the owner says go)

@@ -293,10 +293,15 @@ export default function LibraryCardsPage() {
                 serviceType="library_card"
                 institutionId={institutionId || undefined}
                 submitLabel="Generate"
-                onGenerate={async ({ studentIds, institutionId: inst, templateId }) => {
-                    const res: any = await generateBulkAsync({ institutionId: inst, data: { studentIds: studentIds || [], templateId } });
-                    const body = res?.data ?? res;
-                    return { successful: body?.successful?.length ?? 0, failed: body?.failed?.length ?? 0 };
+                onGenerate={async ({ studentIds, institutionId: inst, templateId, onProgress }) => {
+                    const job = await generateBulkAsync({
+                        institutionId: inst,
+                        data: { studentIds: studentIds || [], templateId },
+                        onProgress: (j) => onProgress?.({ processed: j.processed, total: j.total }),
+                    });
+                    // A job that stopped part-way counts the students it never reached as failed.
+                    const failed = job.status === 'completed' ? job.failed : Math.max(job.failed, job.total - job.successful);
+                    return { successful: job.successful, failed };
                 }}
             />
 

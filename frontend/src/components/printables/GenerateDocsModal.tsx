@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { CheckCircle2, Loader2, AlertCircle, Users, Briefcase } from 'lucide-react';
 import {
     Dialog,
@@ -19,6 +19,12 @@ const selectCls =
 export interface GenerateResult {
     successful: number;
     failed: number;
+}
+
+/** Reported by printables that generate in the background (library cards). */
+export interface GenerateProgress {
+    processed: number;
+    total: number;
 }
 
 /**
@@ -69,6 +75,8 @@ export function GenerateDocsModal({
         classId?: string;
         sectionId?: string;
         templateId?: string;
+        /** Call while a background job runs; the window then shows progress and may be closed. */
+        onProgress?: (progress: GenerateProgress) => void;
     }) => Promise<GenerateResult>;
 }) {
     const { toast } = useToast();
@@ -79,6 +87,10 @@ export function GenerateDocsModal({
     const [selectedTemplate, setSelectedTemplate] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [result, setResult] = useState<GenerateResult | null>(null);
+    const [progress, setProgress] = useState<GenerateProgress | null>(null);
+    // Bumped on close, so a background job that ends later does not reopen
+    // on its result screen (its toast still tells the person it finished).
+    const runRef = useRef(0);
 
     // New State for enhanced features
     const [activeAudience, setActiveAudience] = useState<'students' | 'staff'>(
@@ -170,7 +182,9 @@ export function GenerateDocsModal({
         setSelectedIds([]);
         setIsConfirmed(false);
         setResult(null);
+        setProgress(null);
         setIsSubmitting(false);
+        runRef.current += 1;
         onClose();
     };
 
@@ -210,6 +224,8 @@ export function GenerateDocsModal({
         }
 
         setIsSubmitting(true);
+        setProgress(null);
+        const run = ++runRef.current;
         try {
             const res = await onGenerate({
                 [activeAudience === 'staff' ? 'userIds' : 'studentIds']: payloadIds,
@@ -217,8 +233,9 @@ export function GenerateDocsModal({
                 classId: selectedClassId || undefined,
                 sectionId: selectedSectionId || undefined,
                 templateId: selectedTemplate || undefined,
+                onProgress: (p) => { if (runRef.current === run) setProgress(p); },
             });
-            setResult(res);
+            if (runRef.current === run) setResult(res);
             if (res.failed === 0) {
                 toast({ title: `Generated ${res.successful} document(s).` });
             } else {
@@ -227,12 +244,18 @@ export function GenerateDocsModal({
         } catch (err: any) {
             toast({ title: err?.response?.data?.message || 'Generation failed', variant: 'destructive' });
         } finally {
-            setIsSubmitting(false);
+            if (runRef.current === run) {
+                setIsSubmitting(false);
+                setProgress(null);
+            }
         }
     };
 
+    // A background job keeps going on the server, so its window may close.
+    const canClose = !isSubmitting || progress !== null;
+
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && resetAndClose()}>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && canClose && resetAndClose()}>
             <DialogContent className="sm:max-w-[480px] max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
@@ -472,8 +495,23 @@ export function GenerateDocsModal({
                             }
                         >
                             {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                            {submitLabel}
+                            {isSubmitting && progress
+                                ? `Generating ${progress.processed} of ${progress.total}…`
+                                : submitLabel}
                         </Button>
+                        {isSubmitting && progress && (
+                            <div className="space-y-1.5" role="status" aria-live="polite">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                    <div
+                                        className="h-full bg-primary transition-[width] duration-500"
+                                        style={{ width: `${progress.total ? Math.round((progress.processed / progress.total) * 100) : 0}%` }}
+                                    />
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    You can close this window. Generation continues and the cards appear in the list as they are made.
+                                </p>
+                            </div>
+                        )}
                     </div>
                 )}
             </DialogContent>

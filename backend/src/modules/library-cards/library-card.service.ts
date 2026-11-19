@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
-import { NotFoundError } from '../../utils/errors.js';
+import { AppError, NotFoundError } from '../../utils/errors.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
@@ -155,10 +155,19 @@ export const createLibraryCardService = (tx: any = prisma) => ({
         return libraryCard;
     },
 
-    async generateBulk(institutionId: string, data: BulkGenerateLibraryCardsInput) {
+    /**
+     * One card after another: card numbers are counted per school, so two at
+     * once would take the same number. Runs in the library-card worker
+     * (bulk-job.ts); `onEach` reports progress after every student.
+     */
+    async generateBulk(
+        institutionId: string,
+        data: BulkGenerateLibraryCardsInput,
+        onEach?: (done: { successful: number; failed: { studentId: string; error: string }[] }) => Promise<void>,
+    ) {
         const { studentIds, templateId, validFrom, validUntil, maxBooks } = data;
         const results = {
-            successful: [] as Record<string, unknown>[],
+            successful: [] as string[],
             failed: [] as { studentId: string; error: string }[],
         };
 
@@ -171,13 +180,17 @@ export const createLibraryCardService = (tx: any = prisma) => ({
                     validUntil,
                     maxBooks,
                 });
-                results.successful.push(libraryCard);
+                results.successful.push(libraryCard.id);
             } catch (error: any) {
+                logger.error({ err: error, studentId, institutionId }, 'Failed to generate library card');
+                // Only our own errors are worded for people; anything else
+                // (PDF renderer, storage) is in the log.
                 results.failed.push({
                     studentId,
-                    error: error.message,
+                    error: error instanceof AppError ? error.message : 'Could not make the card PDF',
                 });
             }
+            if (onEach) await onEach({ successful: results.successful.length, failed: results.failed });
         }
 
         return results;

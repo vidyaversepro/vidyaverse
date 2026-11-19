@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { FastifyPluginAsync } from 'fastify';
 import { createLibraryCardService } from './library-card.service.js';
+import { startLibraryCardBulkJob, getLibraryCardBulkJob } from './bulk-job.js';
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
 function getService(request) {
     if (request.institutionId) {
@@ -26,13 +27,20 @@ const libraryCardRoutes = async (fastify) => {
     /**
      * Bulk generate library cards
      */
+    // Runs in the background (bulk-job.ts): answers 202 with a job id at once.
     fastify.post('/generate/bulk', {
         preHandler: [fastify.requireInstitution, fastify.requireRole(['main_admin', 'school_admin'])],
+        handler: async (request, reply) => {
+            const data = bulkGenerateLibraryCardsSchema.parse(request.body);
+            const job = await startLibraryCardBulkJob(request.institutionId, request.user?.id, data);
+            return reply.status(202).send({ success: true, data: job });
+        },
+    });
+    fastify.get('/generate/bulk/:jobId', {
+        preHandler: [fastify.requireInstitution, fastify.requireRole(['main_admin', 'school_admin'])],
         handler: async (request) => {
-            const institutionId = request.institutionId;
-            const data = request.body;
-            const results = await getService(request).generateBulk(institutionId, data);
-            return { success: true, data: results };
+            const { jobId } = request.params;
+            return { success: true, data: await getLibraryCardBulkJob(jobId, request.institutionId) };
         },
     });
     /**

@@ -214,6 +214,7 @@ export function startGroupPhotoWorker() {
 import { startPhotoZipImportWorker } from './photoZipImportWorker.js';
 import { startMonthlyUsageResetWorker, scheduleMonthlyUsageReset } from './monthlyUsageResetWorker.js';
 import { startAcademicSessionLinkWorker, scheduleAcademicSessionLink } from './academicSessionLinkWorker.js';
+import { startLibraryCardWorker } from '../modules/library-cards/bulk-job.js';
 
 /**
  * Start all workers
@@ -228,6 +229,7 @@ export function startAllWorkers() {
         startPhotoZipImportWorker(),
         startMonthlyUsageResetWorker(),
         startAcademicSessionLinkWorker(),
+        startLibraryCardWorker(),
     ];
 
     // Schedule cron jobs

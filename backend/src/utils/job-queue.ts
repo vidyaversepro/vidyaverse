@@ -13,6 +13,7 @@ export const QUEUE_NAMES = {
     PHOTO_ZIP_IMPORT: 'photo-zip-import',
     MONTHLY_USAGE_RESET: 'monthly-usage-reset',
     ACADEMIC_SESSION_LINK: 'academic-session-link',
+    LIBRARY_CARD_GENERATION: 'library-card-generation',
 } as const;
 
 // Job data types
