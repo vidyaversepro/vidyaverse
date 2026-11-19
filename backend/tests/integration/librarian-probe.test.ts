@@ -1,14 +1,17 @@
 /**
- * F3 "done when": a librarian account can see only the library.
+ * F3 "done when": a librarian account can see only the library (plus the
+ * student, class and card-design lists it needs to issue cards: the template's
+ * students.view, classes.view and documents.view).
  *
  * The school gets one row of every model the routes refer to, each carrying a
  * marker. A staff member holding only the Librarian template role (base role
  * school admin, so the old role lists would have let them nearly everywhere)
  * then calls every route:
- * - routes mapped to another module must refuse with PERMISSION_DENIED;
+ * - routes mapped to a permission the template lacks must refuse with
+ *   PERMISSION_DENIED (every write outside the library among them);
  * - platform routes must refuse (their own global-role guard);
  * - routes open to every member may show school data only where listed below;
- * - library routes are theirs.
+ * - routes the template grants are theirs.
  * New routes are probed automatically; an unmapped one fails permission-map.test.ts.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -40,7 +43,9 @@ describe('librarian probe (F3)', () => {
     let institutionId: string;
     let cookie: string;
     let factory: RowFactory;
-    const report = { probed: 0, notDenied: [] as string[], platformAllowed: [] as string[], openReads: [] as string[], libraryOk: [] as string[], serverErrors: [] as string[] };
+    const report = { probed: 0, notDenied: [] as string[], platformAllowed: [] as string[], openReads: [] as string[], grantedOk: [] as string[], serverErrors: [] as string[] };
+    const tpl = TEMPLATES.find((t) => t.key === 'librarian')!;
+    const held = new Set(tpl.permissions);
     const originalLimit = env.RATE_LIMIT_PER_MINUTE;
 
     beforeAll(async () => {
@@ -68,7 +73,6 @@ describe('librarian probe (F3)', () => {
         // The librarian: a staff account holding only the Librarian template.
         const user = await createTestUser(institutionId, 'teacher');
         const membership = await prisma.userInstitutionRole.findFirstOrThrow({ where: { userId: user.id, institutionId } });
-        const tpl = TEMPLATES.find((t) => t.key === 'librarian')!;
         const role = await prisma.accessRole.create({
             data: {
                 institutionId, key: 'librarian', name: 'Librarian', template: 'librarian', baseRole: tpl.baseRole,
@@ -123,8 +127,8 @@ describe('librarian probe (F3)', () => {
             if (res.status >= 500) report.serverErrors.push(label);
             const ok = res.status >= 200 && res.status < 300;
 
-            if (typeof perm === 'string' && perm.startsWith('library.')) {
-                if (ok) report.libraryOk.push(label);
+            if (typeof perm === 'string' && held.has(perm)) {
+                if (ok) report.grantedOk.push(`${label} (${perm})`);
             } else if (perm === PLATFORM) {
                 if (ok) report.platformAllowed.push(label);
             } else if (perm === OPEN) {
@@ -139,7 +143,9 @@ describe('librarian probe (F3)', () => {
         expect(report.probed).toBeGreaterThan(400);
         expect({ notDenied: report.notDenied, platformAllowed: report.platformAllowed, openReads: report.openReads })
             .toEqual({ notDenied: [], platformAllowed: [], openReads: [] });
-        expect(report.libraryOk).toEqual(expect.arrayContaining(['GET /api/v1/library-cards → 200']));
+        expect(report.grantedOk).toEqual(expect.arrayContaining(['GET /api/v1/library-cards → 200 (library.view)']));
+        // Outside the library the template only reads.
+        expect(tpl.permissions.filter((p) => !p.startsWith('library.') && !p.endsWith('.view'))).toEqual([]);
     }, 900_000);
 
     it('library cards are readable, with the school data the librarian is meant to see', async () => {

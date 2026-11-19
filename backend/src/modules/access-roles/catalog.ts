@@ -308,8 +308,11 @@ export const TEMPLATES: RoleTemplate[] = [
     },
     {
         key: 'librarian', name: 'Librarian', baseRole: 'school_admin',
-        description: 'Library cards and loans, nothing else.',
-        permissions: [...all('library')],
+        description: 'Library cards and loans. Sees students, classes and card designs so they can issue cards.',
+        // Issuing cards needs the class and student lists and the card templates
+        // (documents.view). Not hr.view: it would also open payslips; staff cards
+        // need it added by hand.
+        permissions: [...all('library'), ...views('students', 'classes', 'documents')],
     },
     {
         key: 'transport_manager', name: 'Transport manager', baseRole: 'school_admin',

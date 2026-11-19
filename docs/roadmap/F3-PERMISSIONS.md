@@ -93,8 +93,10 @@ The tables are called `access_roles…`, not `roles`, because `Role` is already 
 
 - `tests/integration/librarian-probe.test.ts` is the "done when" test.
   - A staff member holding only the Librarian template (whole-school reach, so the old role lists would have let them nearly everywhere) calls every route: 465 of them.
-  - Every route outside the library is refused with `PERMISSION_DENIED`, platform routes refuse, and member-open routes show school data only where listed.
-  - The library routes work.
+  - The Librarian template is the library plus three read permissions it needs to issue cards: `students.view`, `classes.view` (the class and student lists in the generate dialog) and `documents.view` (the card designs). It has no write permission outside the library, and the test checks that.
+  - Every route mapped to a permission the template lacks is refused with `PERMISSION_DENIED`, platform routes refuse, and member-open routes show school data only where listed.
+  - The library routes and the three read permissions work.
+  - `hr.view` is left out on purpose: it would also open payslips. A school that issues staff library cards adds it by hand.
 - `tests/integration/permission-map.test.ts`:
   - every registered route is mapped;
   - only to catalogue permissions;
@@ -108,10 +110,21 @@ The tables are called `access_roles…`, not `roles`, because `Role` is already 
   - Cross-school 404s, removal back to teacher, `/user/assign-role` ending custom roles, and audit rows.
 - The four built-in roles: the contract snapshots (`tests/contracts/`) and the student and cross-tenant probes still pass unchanged.
 
+## Checked in the browser (local, 19 Nov)
+
+- A main admin with no platform role signs in to `/app`, creates a role from a template on **Staff Roles** and assigns it on the Staff tab. The staff list can be searched.
+- The librarian lands on their own home page. The sidebar shows Dashboard, Students, the document studio and Library only.
+- The generate dialog lists the classes, sections and the library card design. A card made as the librarian appears on the Library Cards page as Active.
+- Two fixes came out of this check:
+  - after sign-in everyone goes to `/home`, which sends staff to `/app` and others to their own area;
+  - pages that need a school (`usePageInstitution`) fall back to the staff member's own school, because only super admins have the school switcher.
+
 ## Found on the way (not changed)
 
 - Three library routes answer **500** when the request body is incomplete: `POST /library-cards/generate/bulk`, `POST /library-cards/transactions` and `POST /library-cards/transactions/:id/return`. They should answer 400 or 422. This is old input handling and happens for any admin, not just custom roles.
 - Several library-card routes already listed a `librarian` role that the `InstitutionRole` enum never had, so no one could match it. A custom librarian role now reaches them through `library.*`.
+- **Bulk card generation for a whole section times out in the browser.** Cards are made one after another, at about 1.5 to 2.7 s each, and the web client gives up after 30 s. A section of 42 students needs over a minute. The server keeps going, but the person sees an error and no result, and each failed card is only counted, not logged. This affects school admins too. It needs a background job with progress, like the other bulk document jobs.
+- Running locally, PDF cards need `PUPPETEER_EXECUTABLE_PATH` pointing at an installed Chrome, since Puppeteer's own Chrome is not downloaded on this machine. They also need the local MinIO storage settings; without them the storage endpoint comes from `backend/.env`.
 
 ## Deploy steps (with Phase 0 and F1, when the owner says go)
 

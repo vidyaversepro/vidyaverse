@@ -37,7 +37,9 @@ describe('permission map', () => {
 
     it('templates use known permissions; school admins cannot manage roles', () => {
         for (const t of TEMPLATES) expect(t.permissions.filter((p) => !isPermission(p)), t.key).toEqual([]);
-        expect(TEMPLATES.find((t) => t.key === 'librarian')!.permissions).toEqual(['library.view', 'library.manage']);
+        expect([...TEMPLATES.find((t) => t.key === 'librarian')!.permissions].sort()).toEqual(
+            ['classes.view', 'documents.view', 'library.manage', 'library.view', 'students.view'],
+        );
         expect(builtInPermissions('school_admin')).not.toContain('roles.manage');
         expect(builtInPermissions('main_admin')).toContain('roles.manage');
         expect(builtInPermissions('student')).toEqual([]);

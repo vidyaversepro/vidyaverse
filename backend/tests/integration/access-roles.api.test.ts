@@ -70,7 +70,10 @@ describe('custom staff roles (F3)', () => {
     it('the main admin clones templates; bad permissions are refused', async () => {
         const lib = await as('main').post(R, { template: 'librarian', name: 'Librarian' });
         expect(lib.status).toBe(201);
-        expect(lib.body.data).toMatchObject({ key: 'librarian', baseRole: 'school_admin', permissions: ['library.manage', 'library.view'], members: 0 });
+        expect(lib.body.data).toMatchObject({
+            key: 'librarian', baseRole: 'school_admin', members: 0,
+            permissions: ['classes.view', 'documents.view', 'library.manage', 'library.view', 'students.view'],
+        });
         const acc = await as('main').post(R, { template: 'accountant', name: 'Accountant' });
         expect(acc.status).toBe(201);
         expect(acc.body.data.permissions).toEqual(expect.arrayContaining(['fees.view', 'fees.collect', 'fees.waive', 'finance.manage']));
@@ -90,16 +93,22 @@ describe('custom staff roles (F3)', () => {
         expect(await membershipRole('librarian')).toBe('school_admin');
 
         const me = await as('librarian').get('/api/v1/auth/me/permissions');
-        expect(me.body.data).toMatchObject({ custom: true, staff: true, role: 'school_admin', permissions: ['library.manage', 'library.view'] });
+        expect(me.body.data).toMatchObject({
+            custom: true, staff: true, role: 'school_admin',
+            permissions: ['classes.view', 'documents.view', 'library.manage', 'library.view', 'students.view'],
+        });
         const legacy = await as('admin').get('/api/v1/auth/me/permissions');
         expect(legacy.body.data.custom).toBe(false);
         expect(legacy.body.data.permissions).toContain('fees.waive');
         expect(legacy.body.data.permissions).not.toContain('roles.manage');
     });
 
-    it('a librarian reaches the library and is refused the rest, though their base role is school admin', async () => {
+    it('a librarian reaches the library and the lists it needs, and is refused the rest, though their base role is school admin', async () => {
         expect((await as('librarian').get('/api/v1/library-cards')).status).toBe(200);
-        for (const url of ['/api/v1/student', '/api/v1/payments/invoices', '/api/v1/hr/staff', '/api/v1/user', '/api/v1/access-roles']) {
+        expect((await as('librarian').get('/api/v1/student')).status).toBe(200);
+        const write = await as('librarian').post('/api/v1/student', {});
+        expect([write.status, write.body.error?.code]).toEqual([403, 'PERMISSION_DENIED']);
+        for (const url of ['/api/v1/student/export', '/api/v1/payments/invoices', '/api/v1/hr/staff', '/api/v1/user', '/api/v1/access-roles']) {
             const res = await as('librarian').get(url);
             expect([url, res.status, res.body.error?.code]).toEqual([url, 403, 'PERMISSION_DENIED']);
         }
