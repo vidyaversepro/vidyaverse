@@ -310,6 +310,11 @@ model User {
   passwordHash              String?                 @map("password_hash") @db.VarChar(255)
   name                      String                  @db.VarChar(255)
   phone                     String?                 @db.VarChar(20)
+  /// F4: the parent-portal login number (+91 and 10 digits), set only by phone
+  /// sign-in. Accounts that have it sign in with a one-time code and get a
+  /// stand-in email; they are never staff (see guardians/parent-login.ts).
+  phoneNumber               String?                 @unique @map("phone_number") @db.VarChar(20)
+  phoneNumberVerified       Boolean?                @default(false) @map("phone_number_verified")
   emailVerified             Boolean                 @default(false) @map("email_verified")
   image                     String?                 @db.Text
   isActive                  Boolean                 @default(true) @map("is_active")

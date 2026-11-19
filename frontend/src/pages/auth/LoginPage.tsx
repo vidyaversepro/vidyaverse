@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, ArrowRight, Mail, KeyRound, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Loader2, ArrowRight, Mail, KeyRound, Eye, EyeOff, ShieldCheck, Smartphone } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { signIn, authClient, AUTH_BASE } from '@/lib/auth.client';
 import { AuthShell } from './components/AuthShell';
+import { ParentPhoneSignIn } from './components/ParentPhoneSignIn';
 
 // Schema for Login
 const loginSchema = z.object({
@@ -52,7 +53,9 @@ export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [showPw, setShowPw] = useState(false);
     // Accounts with two-factor sign-in get a second step after the password.
-    const [stage, setStage] = useState<'password' | 'code'>(() => (isTwoFactorPending() ? 'code' : 'password'));
+    // F4: parents use a phone code instead (`/login?parent=1` opens it directly).
+    const [stage, setStage] = useState<'password' | 'code' | 'phone'>(() =>
+        isTwoFactorPending() ? 'code' : searchParams.get('parent') === '1' ? 'phone' : 'password');
     const [useBackupCode, setUseBackupCode] = useState(false);
     const [code, setCode] = useState('');
     const [trustDevice, setTrustDevice] = useState(false);
@@ -143,6 +146,10 @@ export default function LoginPage() {
             setIsLoading(false);
         }
     };
+
+    if (stage === 'phone') {
+        return <ParentPhoneSignIn onBack={() => setStage('password')} />;
+    }
 
     if (stage === 'code') {
         return (
@@ -290,6 +297,13 @@ export default function LoginPage() {
                     )}
                 </Button>
             </form>
+            {!isFederated && (
+                <Button type="button" variant="outline" onClick={() => setStage('phone')}
+                    className="w-full h-[46px] rounded-[14px] text-[14px] font-semibold mt-3">
+                    <Smartphone className="mr-2 h-4 w-4" />
+                    Parent? Sign in with your phone
+                </Button>
+            )}
         </AuthShell>
     );
 }

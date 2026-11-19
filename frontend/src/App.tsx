@@ -104,6 +104,7 @@ const SubmissionsPage = lazyPage(() => import('@/pages/visionarium/SubmissionsPa
 // Saathi
 const SaathiFeedPage = lazyPage(() => import('@/pages/saathi/SaathiFeedPage'));
 const StudentDashboardPage = lazyPage(() => import('@/pages/student-dashboard/StudentDashboardPage'));
+const ParentHomePage = lazyPage(() => import('@/pages/parent/ParentHomePage'));
 const SaathiConnectionsPage = lazyPage(() => import('@/pages/saathi/SaathiConnectionsPage'));
 const SaathiCallPage = lazyPage(() => import('@/pages/saathi/SaathiCallPage'));
 
@@ -180,8 +181,12 @@ function HomeRedirect() {
     const platform = role === 'super_admin' || role === 'admin';
     const { data: perms, isPending: permsPending } = useMyPermissions({ enabled: !!session && !platform });
 
-    if (isPending || (!!session && !platform && permsPending)) return <PageLoader />;
+    // F4: phone logins are parent accounts (never staff): the parent area.
+    const parent = !!(session?.user as { phoneNumber?: string | null } | undefined)?.phoneNumber;
+
+    if (isPending || (!!session && !platform && !parent && permsPending)) return <PageLoader />;
     if (!session) return <Navigate to="/login" replace />;
+    if (parent) return <Navigate to="/parent" replace />;
     return <Navigate to={platform || perms?.staff ? '/app/dashboard' : '/student/feed'} replace />;
 }
 
@@ -357,6 +362,12 @@ export default function App() {
                         <Route path="new" element={<TemplateNewPage />} />
                         <Route path=":id/edit" element={<TemplateEditorPage />} />
                     </Route>
+
+                    {/* F4: parent portal (Phase 5 fills it in). */}
+                    <Route
+                        path="/parent"
+                        element={<ProtectedRoute><ErrorBoundary><ParentHomePage /></ErrorBoundary></ProtectedRoute>}
+                    />
 
                     {/* Isolated Full-Screen Call Route */}
                     <Route

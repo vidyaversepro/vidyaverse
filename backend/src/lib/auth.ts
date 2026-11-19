@@ -15,6 +15,7 @@ import { normaliseEmail } from './email/normalise.js';
 import { AUTH_COOKIE_PREFIX } from './auth-cookies.js';
 import { syncUserMemberships } from '../modules/entitlements/capabilities/membership-sync.js';
 import { isMfaEnforced, mfaRequiredFor } from './mfa-policy.js';
+import { parentPhoneLoginPlugins } from '../modules/guardians/parent-login.js';
 
 const frontendUrl = env.FRONTEND_URL || 'http://localhost:5173';
 
@@ -123,6 +124,12 @@ const baseConfig = {
             '/two-factor/verify-backup-code': { window: 300, max: 10 },
             '/two-factor/enable': { window: 300, max: 10 },
             '/two-factor/disable': { window: 300, max: 10 },
+            // F4 parent sign-in. Kept looser than email sign-in on purpose: mobile
+            // carriers put many parents behind one IPv4 address (CGNAT). Each number
+            // has its own tighter limits in guardians/parent-login.ts, and a code
+            // allows 3 tries.
+            '/phone-number/send-otp': { window: 60, max: 10 },
+            '/phone-number/verify': { window: 300, max: 20 },
         },
     },
     trustedOrigins,
@@ -161,6 +168,8 @@ const securityPlugins = [
         trustDeviceMaxAge: 30 * 24 * 60 * 60,
     }),
     requireMfaBeforeOidc(),
+    // F4: parents sign in with a code sent to their phone.
+    ...parentPhoneLoginPlugins(),
 ];
 
 // OIDC provider is opt-in via OIDC_ENABLED so existing dev/test environments

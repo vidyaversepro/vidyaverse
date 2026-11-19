@@ -16,6 +16,7 @@
 import type { GuardianRole, GuardianSource } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { logger } from '../../utils/logger.js';
+import { linkExistingParentLogin } from './parent-login.js';
 
 /** 91 + ten digits, or null when the value is not an Indian mobile number. */
 export function normaliseIndianMobile(raw: string | null | undefined): string | null {
@@ -114,7 +115,7 @@ async function syncRow(s: FamilyRow, source: GuardianSource) {
                 institutionId: s.institutionId, whatsappNumber: w.whatsappNumber,
                 firstName: w.firstName, lastName: w.lastName, role: w.role, source,
             },
-            select: { id: true },
+            select: { id: true, userId: true },
         });
         const makePrimary = w.primary && !primaryTaken;
         await prisma.guardianStudentLink.upsert({
@@ -126,6 +127,8 @@ async function syncRow(s: FamilyRow, source: GuardianSource) {
             },
         });
         if (makePrimary) primaryTaken = true;
+        // A parent who already signs in (for another school) joins this one now.
+        if (!guardian.userId) await linkExistingParentLogin(w.whatsappNumber);
     }
     const { count } = await prisma.guardianStudentLink.deleteMany({
         where: {

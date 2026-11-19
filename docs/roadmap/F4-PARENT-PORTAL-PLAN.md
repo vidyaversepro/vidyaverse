@@ -48,7 +48,7 @@ Two things found that matter once parents are let in:
 - **Parents never reach these routes**: they are closed to the new role by default, and parents get their own `/me/children` routes (Phase 3) with the guardian check on every one.
 - Also seen: the student dashboard's fee card calls `GET /payments/student/:id`, which goes through `rbac` and needs a membership, so students linked without one can't load it (read from the code, not tried in the browser). Phase 3 serves fees to families another way.
 
-**Phase 1. Guardian accounts and the parent role.** Done 19 Nov (local, not browser-checked).
+**Phase 1. Guardian accounts and the parent role.** Done 19 Nov (local). Panel browser-checked 19 Nov as the librarian: guardian listed with its badges, no add, make-primary or remove buttons.
 - **Switched on by the Mobile App module** (owner's choice): a parent account is refused everywhere with `PARENT_PORTAL_OFF` unless the school has `mobile_app`. No new setting.
 - **Migrations:**
   - `20261122090000_guardian_accounts`: `parent` added to `InstitutionRole`; `guardians.user_id` (nullable), unique per school `(institution_id, user_id)` so one parent can have children in two schools, foreign key to users with `ON DELETE SET NULL`.
@@ -69,10 +69,33 @@ Two things found that matter once parents are let in:
   - For a link from the record, also check at request time that the number is still on the student (`studentGuardianNumbers`), so a number changed during the day stops working before the nightly sync.
   - Numbers typed on the self-service form become guardians: those links are only as trusted as the form link the school sent. The form should not be sent to anyone but the family.
 
-**Phase 2. OTP login.**
-- better-auth `phone-number` plugin with our send callback and stand-in email; membership as `parent` in each linked child's school on first sign-in.
-- Login page: "Parent? Sign in with your phone" (phone → code).
-- Tests: send/verify, wrong code, expiry, lockout, rate limits, unknown number, no account discovery.
+**Phase 2. OTP login.** Done 19 Nov (local).
+- **How it works:** better-auth's `phone-number` plugin, set up in `modules/guardians/parent-login.ts`.
+  - The parent types their 10-digit mobile; a 6-digit code (5 minutes, 3 tries) goes on WhatsApp; the right code signs them in. No password.
+  - The first sign-in makes the account: stand-in email `<91 + number>@parent.phone.invalid` (never verified, can't receive mail), name taken from the guardian row, and a `parent` membership in each school where the number is a guardian. Every sign-in picks up schools added since, and adding a guardian by hand or through the sync joins an existing login to that school at once.
+- **Who gets a code:** only a number that is a guardian of a student in a school with the Mobile App module. Every number gets the same reply in the same time (the lookup and the WhatsApp call run after the reply), so the endpoint can't be used to find out who is a parent. A guess at a code for any number fails the same way.
+- **Limits:**
+  - Per number: 3 codes in 10 minutes and 10 a day, the same for known and unknown numbers (Redis, with an in-process fallback).
+  - Per IP: 10 code requests a minute, 20 code checks in 5 minutes. Looser than email sign-in on purpose, because mobile carriers put many people behind one IPv4 address.
+- **Never a way into staff accounts:** phone sign-in skips the password and the second factor, so it is refused (`PHONE_LOGIN_NOT_ALLOWED`) for any account with a platform role or any non-parent membership. Phone password sign-in, phone password reset, and adding a phone to an existing account are switched off (404/400), and the code check takes only the number and the code (no extra user fields).
+- **Parents get nothing staff-only:**
+  - Parent memberships are not mirrored to the sister apps, so a parent never uses a seat of the school's subscription there.
+  - Parents can't start chats with school staff (chat checks shared memberships; parent ones don't count, either side). Calls need a chat, so they follow.
+- **Mail:** `sendEmail` skips any `.invalid` address, so nothing ever mails a stand-in address.
+- **WhatsApp:** `sendAuthenticationCode` in `lib/whatsapp/client.ts` sends Meta's `authentication` template (code in the body and the copy-code button) from a platform-level sender. New env keys: `WHATSAPP_OTP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE` (default `parent_login_code`), `WHATSAPP_OTP_LANGUAGE` (default `en`). Production answers 503 `PHONE_LOGIN_UNAVAILABLE` until the sender and token are set; local dev writes the code to the backend log instead.
+- **Migration** `20261123090000_parent_phone_login`: `users.phone_number` (unique) and `users.phone_number_verified`.
+- **UI:**
+  - Login page: "Parent? Sign in with your phone" (hidden in the OIDC flow). `/login?parent=1` opens it directly, for links the school sends.
+  - Screens: number (+91 fixed; pasted +91/0 prefixes are stripped), then code, with resend after 30 s and plain-language errors.
+  - Phone accounts land on `/parent`, a holding page until Phase 5.
+- **Tests:** `tests/integration/parent-phone-login.test.ts` (8): only known numbers in Mobile App schools get a code, same reply for all; number format; sign-in makes a parent-only account; code works once, 3 tries; per-number limit; switched-off endpoints and extra fields; second school joins at once; staff account refused.
+- **Checked locally (19 Nov):** on the load-test copy, codes went only to known numbers, sign-in made the account with the guardian's name and a `parent` membership, and known and unknown numbers both answered in 11–18 ms. The phone screens themselves were not clicked through: the pane was signed in as the librarian and was not signed out.
+- **Known, not changed:**
+  - Codes sit in the `verifications` table in plain text for their 5 minutes (better-auth's default).
+  - The per-IP limits read `X-Forwarded-For`; the proxy must set it (already noted in `lib/auth.ts`).
+  - The chat API wants UUID user ids, but better-auth ids aren't UUIDs, so most real users can't be added to a chat. This is an old quirk, outside F4.
+  - Locally, test sign-ups wait on failing SMTP, so `admin-mfa.test.ts` can time out in setup; it passes with SMTP off.
+  - Parent sessions use better-auth's default length; Phase 5 decides if phones should stay signed in longer.
 
 **Phase 3. `/me/children` API.**
 - `GET /me/children` (the switcher) and per child: profile, attendance, timetable (week), homework, published results and report cards, invoices, notices (all + parents), transport, documents.
@@ -102,7 +125,7 @@ Two things found that matter once parents are let in:
 
 ## Needs the owner before production (not before building)
 
-- Meta approval of a WhatsApp `authentication` template, and the WhatsApp credentials on the server.
+- Meta approval of a WhatsApp `authentication` template (with a copy-code button), and on the server: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_OTP_PHONE_NUMBER_ID` (the sender) and `WHATSAPP_OTP_TEMPLATE` if the template isn't called `parent_login_code`. Until then production refuses phone sign-in.
 - An SMS provider and DLT registration (F7) if SMS OTP is wanted at launch.
 - Razorpay live keys (test keys are enough to build and check).
 

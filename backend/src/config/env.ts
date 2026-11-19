@@ -109,6 +109,11 @@ const envSchema = z.object({
     WHATSAPP_VERIFY_TOKEN: z.string().optional(),
     WHATSAPP_API_VERSION: z.string().default('v18.0'),
     WHATSAPP_DIGEST_WINDOW_MINUTES: z.string().transform(Number).default('30'),
+    // F4 parent sign-in codes: the platform's own sender number and its approved
+    // `authentication` template. Without them production refuses phone sign-in.
+    WHATSAPP_OTP_PHONE_NUMBER_ID: z.string().optional(),
+    WHATSAPP_OTP_TEMPLATE: z.string().default('parent_login_code'),
+    WHATSAPP_OTP_LANGUAGE: z.string().default('en'),
 
     // Payment gateways (Phase 2). Optional so existing deployments keep validating.
     RAZORPAY_KEY_ID: z.string().optional(),

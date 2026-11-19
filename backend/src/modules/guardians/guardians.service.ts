@@ -8,6 +8,7 @@ import { prisma } from '../../config/database.js';
 import { ConflictError, NotFoundError } from '../../utils/errors.js';
 import { logAudit } from '../../utils/audit.js';
 import { normaliseIndianMobile } from './guardian-sync.js';
+import { linkExistingParentLogin } from './parent-login.js';
 
 const LINK_SELECT = {
     id: true, isPrimary: true, fromStudentRecord: true,
@@ -86,7 +87,9 @@ export const guardiansService = {
             });
         });
         logAudit({ action: 'GUARDIAN_LINKED', userId: actorId, institutionId, entityType: 'student', entityId: studentId, changes: { guardianId: guardian.id } });
-        return present(link);
+        // A parent who already signs in (for another school) joins this one now.
+        await linkExistingParentLogin(whatsappNumber);
+        return present(await prisma.guardianStudentLink.findUniqueOrThrow({ where: { id: link.id }, select: LINK_SELECT }));
     },
 
     async updateGuardian(institutionId: string, guardianId: string, input: GuardianUpdateInput, actorId?: string) {

@@ -46,8 +46,10 @@ export async function syncUserMemberships(userId: string): Promise<MembershipSyn
         const db = entitlementsDb();
 
         const [current, mirrored] = await Promise.all([
+            // F4: a parent membership is not a seat; it must not bring the school's
+            // subscription to the sister apps.
             prisma.userInstitutionRole.findMany({
-                where: { userId },
+                where: { userId, role: { not: 'parent' } },
                 select: { institutionId: true },
             }),
             db.institutionMembership.findMany({
@@ -116,7 +118,7 @@ export async function syncInstitutionMemberships(institutionId: string): Promise
     if (!isEntitlementsConfigured()) return 0;
 
     const members = await prisma.userInstitutionRole.findMany({
-        where: { institutionId },
+        where: { institutionId, role: { not: 'parent' } },
         select: { userId: true },
     });
 

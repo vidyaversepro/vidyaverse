@@ -37,8 +37,9 @@ export const chatController = {
     // chat routes don't resolve one) so listing behaviour is unchanged.
     const isPlatformAdmin = ['super_admin', 'support'].includes(user.globalRole);
     if (!isPlatformAdmin && targets.length > 0) {
+      // F4: parent memberships don't open staff chat (either side), for now.
       const callerRoles = await prisma.userInstitutionRole.findMany({
-        where: { userId: user.userId },
+        where: { userId: user.userId, role: { not: 'parent' } },
         select: { institutionId: true },
       });
       const callerInstitutionIds = [...new Set(callerRoles.map((r) => r.institutionId))];
@@ -46,7 +47,7 @@ export const chatController = {
         return reply.status(403).send({ error: 'No institution context for chat' });
       }
       const shared = await prisma.userInstitutionRole.findMany({
-        where: { userId: { in: targets }, institutionId: { in: callerInstitutionIds } },
+        where: { userId: { in: targets }, institutionId: { in: callerInstitutionIds }, role: { not: 'parent' } },
         select: { userId: true },
       });
       const reachable = new Set(shared.map((r) => r.userId));

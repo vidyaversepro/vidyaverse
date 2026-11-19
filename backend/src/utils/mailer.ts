@@ -110,6 +110,12 @@ async function sendViaResend(to: string, subject: string, html: string) {
  * 500 at the registration form.
  */
 export const sendEmail = async (to: string, subject: string, html: string) => {
+    // `.invalid` can never receive mail (RFC 2606). Parent phone logins carry such
+    // a stand-in address (F4); sending to it would only bounce and hurt the sender.
+    if (/\.invalid$/i.test(to.trim())) {
+        logger.warn(`Skipping email "${subject}": the address has no mailbox`);
+        return { skipped: true as const, reason: 'no_mailbox' as const };
+    }
     if (!useResend && !smtpConfigured) {
         logger.error('❌ No email transport configured — set RESEND_API_KEY, or SMTP_USER + SMTP_PASSWORD');
         throw new Error('Email service not configured. Set RESEND_API_KEY (preferred) or SMTP credentials in .env');

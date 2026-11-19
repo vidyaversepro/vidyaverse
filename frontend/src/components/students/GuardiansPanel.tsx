@@ -70,7 +70,7 @@ export function GuardiansPanel({ studentId }: { studentId: string }) {
                                     <span className="ml-2 text-sm font-normal text-muted-foreground">{GUARDIAN_ROLE_LABELS[g.role] ?? g.role}</span>
                                 </p>
                                 <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                                    <Phone className="h-3.5 w-3.5" aria-hidden /> {g.phone}
+                                    <Phone className="h-3.5 w-3.5" aria-hidden /> {g.phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2')}
                                 </p>
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5">

@@ -72,6 +72,48 @@ export async function sendTemplateMessage(input: SendTemplateInput): Promise<Sen
 }
 
 /**
+ * F4: send a one-time sign-in code with a Meta `authentication` template (the
+ * code goes in the body and in the copy-code button). The sender number and
+ * template are platform-level, not per school.
+ */
+export async function sendAuthenticationCode(input: {
+  phoneNumberId: string;
+  toWhatsappNumber: string;
+  templateName: string;
+  languageCode: string;
+  code: string;
+}): Promise<SendTemplateResult> {
+  const token = env.WHATSAPP_ACCESS_TOKEN;
+  if (!token || !input.phoneNumberId) return { ok: true, skipped: true };
+  const payload = {
+    messaging_product: 'whatsapp',
+    to: input.toWhatsappNumber.replace('+', ''),
+    type: 'template',
+    template: {
+      name: input.templateName,
+      language: { code: input.languageCode },
+      components: [
+        { type: 'body', parameters: [{ type: 'text', text: input.code }] },
+        { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: input.code }] },
+      ],
+    },
+  };
+  const url = `https://graph.facebook.com/${env.WHATSAPP_API_VERSION}/${input.phoneNumberId}/messages`;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as { messages?: Array<{ id: string }>; error?: unknown };
+    if (!res.ok) return { ok: false, error: JSON.stringify(data) };
+    return { ok: true, waMessageId: data.messages?.[0]?.id };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
  * Send a free-text WhatsApp session message. Only valid inside the 24h service
  * window (i.e. as a reply to an inbound message). Used by the inbound pipeline.
  */
