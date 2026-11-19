@@ -14,6 +14,7 @@ export const QUEUE_NAMES = {
     MONTHLY_USAGE_RESET: 'monthly-usage-reset',
     ACADEMIC_SESSION_LINK: 'academic-session-link',
     LIBRARY_CARD_GENERATION: 'library-card-generation',
+    GUARDIAN_SYNC: 'guardian-sync',
 } as const;
 
 // Job data types

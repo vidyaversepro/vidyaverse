@@ -48,10 +48,26 @@ Two things found that matter once parents are let in:
 - **Parents never reach these routes**: they are closed to the new role by default, and parents get their own `/me/children` routes (Phase 3) with the guardian check on every one.
 - Also seen: the student dashboard's fee card calls `GET /payments/student/:id`, which goes through `rbac` and needs a membership, so students linked without one can't load it (read from the code, not tried in the browser). Phase 3 serves fees to families another way.
 
-**Phase 1. Guardian accounts and the parent role.**
-- Migration: `parent` in `InstitutionRole`; `Guardian.userId` (nullable, unique); phone columns for the plugin.
-- `rbac` gains `parents: true` opt-in; MFA policy leaves parents alone.
-- Guardian sync from student data + backfill script; admin Family tab shows and edits guardians and their login status.
+**Phase 1. Guardian accounts and the parent role.** Done 19 Nov (local, not browser-checked).
+- **Switched on by the Mobile App module** (owner's choice): a parent account is refused everywhere with `PARENT_PORTAL_OFF` unless the school has `mobile_app`. No new setting.
+- **Migrations:**
+  - `20261122090000_guardian_accounts`: `parent` added to `InstitutionRole`; `guardians.user_id` (nullable), unique per school `(institution_id, user_id)` so one parent can have children in two schools, foreign key to users with `ON DELETE SET NULL`.
+  - `20261122091000_guardian_link_source`: `guardian_student_links.from_student_record` marks links made from the student's own numbers.
+  - The phone columns for the sign-in plugin come with Phase 2, when the plugin is added.
+- **`rbac`:** parents are closed by default, like students. A route opens with `parents: true` (or `roles: ['parent']`) and then still needs the Mobile App module. Code `PARENT_NOT_ALLOWED` when closed.
+- **Parents are not staff:** they are left out of the staff list and custom roles (`NOT_STAFF`), `/me/permissions` says `staff: false`, and OIDC membership claims leave them out, so the other apps never treat a parent as school staff. MFA is required only of school and platform admins, so parents are not asked for it.
+- **Guardian sync** (`modules/guardians/guardian-sync.ts`):
+  - The primary mobile (`contact`) becomes the primary guardian, named from the father, mother or guardian name; `guardianPhone` becomes a second guardian when it differs. Numbers are stored as 91 + 10 digits; anything that is not an Indian mobile is skipped.
+  - Runs after student create, bulk create, CSV import, admission, update and the Family/Contact tabs, and nightly at 02:45 (`guardian-sync` queue). It never fails the save.
+  - When a number changes on the record, the old number's link is removed. Links added by hand are never touched by the sync.
+  - Backfill: `npx tsx src/scripts/backfill-guardians.ts [institutionId] [--report]`. On the local load-test copy: 2,016 students → 1,000 guardians and 2,016 links in 28 s.
+- **API** `/api/v1/guardians`: list a student's guardians (admins and teachers); add, edit, make primary, change notify settings, remove (admins). A link from the record can't be removed here (409 `FROM_STUDENT_RECORD`); change the number on the record instead. Every change is audit-logged. In the F3 map the endpoints count as the Students module.
+- **Family tab:** a Guardians panel under the form shows each guardian with Primary, "From student record" and portal sign-in status; staff with `students.manage` can add, make primary and remove. Not shown on the parent self-service form.
+- **Tests:** `guardians/__tests__/guardian-sync.test.ts` (23), `tests/integration/guardian-accounts.test.ts` (5), contract `tests/contracts/guardians.json`.
+- **Carry into Phase 3:**
+  - Every parent route checks the guardian link, not the membership role, so a teacher who is also a parent works.
+  - For a link from the record, also check at request time that the number is still on the student (`studentGuardianNumbers`), so a number changed during the day stops working before the nightly sync.
+  - Numbers typed on the self-service form become guardians: those links are only as trusted as the form link the school sent. The form should not be sent to anyone but the family.
 
 **Phase 2. OTP login.**
 - better-auth `phone-number` plugin with our send callback and stand-in email; membership as `parent` in each linked child's school on first sign-in.
@@ -92,4 +108,4 @@ Two things found that matter once parents are let in:
 
 ## Deploy (with Phase 0, F1 and F3, when the owner says go)
 
-Migrations from Phase 1 on, the guardian backfill script, then deploy. Parents can sign in only once the OTP template is approved.
+Migrations from Phase 1 on (`prisma migrate deploy`), then deploy, then the guardian backfill script once per environment (the nightly job keeps it current after that). Parents can sign in only once the OTP template is approved.

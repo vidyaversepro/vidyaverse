@@ -188,10 +188,10 @@ export const accessRolesService = {
         return present((await findRole(institutionId, id))!);
     },
 
-    /** Staff of the school (not students) with their built-in role and custom roles. */
+    /** Staff of the school (not students or parents) with their built-in role and custom roles. */
     async members(institutionId: string) {
         const rows = await prisma.userInstitutionRole.findMany({
-            where: { institutionId, role: { not: 'student' } },
+            where: { institutionId, role: { notIn: ['student', 'parent'] } },
             select: {
                 id: true, role: true, userId: true,
                 user: { select: { name: true, email: true } },
@@ -215,7 +215,9 @@ export const accessRolesService = {
         });
         if (!member) throw new NotFoundError('Staff member not found');
         if (member.userId === actor.userId) throw new ForbiddenError('You cannot change your own roles', 'OWN_ROLES');
-        if (member.role === 'student') throw new BadRequestError('Students cannot hold staff roles', 'NOT_STAFF');
+        if (member.role === 'student' || member.role === 'parent') {
+            throw new BadRequestError('Students and parents cannot hold staff roles', 'NOT_STAFF');
+        }
         if (member.role === 'main_admin') throw new BadRequestError('The main admin already has full access', 'MAIN_ADMIN');
 
         const ids = [...new Set(roleIds)];

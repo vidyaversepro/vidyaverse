@@ -4,9 +4,10 @@ import { prisma } from '../config/database.js';
 import { BadRequestError, ForbiddenError, UnauthorizedError } from '../utils/errors.js';
 import { loadCustomAccess, routePermission, type MemberAccess } from '../modules/access-roles/access.js';
 import { OPEN, PLATFORM, builtInPermissions } from '../modules/access-roles/catalog.js';
+import { entitlementsService } from '../modules/entitlements/entitlements.service.js';
 
 type GlobalRole = 'super_admin' | 'support';
-type InstitutionRole = 'main_admin' | 'school_admin' | 'teacher' | 'student';
+type InstitutionRole = 'main_admin' | 'school_admin' | 'teacher' | 'student' | 'parent';
 type Role = GlobalRole | InstitutionRole;
 
 interface RBACOptions {
@@ -21,6 +22,12 @@ interface RBACOptions {
      * marksheet and certificate in the school.)
      */
     students?: boolean;
+    /**
+     * F4: parent accounts may use this route. Off by default, like `students`:
+     * a parent reaches only routes built for them (the parent portal), and
+     * only in a school with the Mobile App module on.
+     */
+    parents?: boolean;
 }
 
 /**
@@ -105,7 +112,7 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                 throw new UnauthorizedError('Authentication required');
             }
 
-            const { roles, requireInstitution = true, checkAssignment: _checkAssignment = false, students = false } = options;
+            const { roles, requireInstitution = true, checkAssignment: _checkAssignment = false, students = false, parents = false } = options;
 
             // Super admin bypasses all checks
             if (request.user.globalRole === 'super_admin') {
@@ -200,6 +207,17 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                 // Students only where the route allows them (see RBACOptions.students).
                 if (userRole.role === 'student' && !students && !(roles ?? []).includes('student')) {
                     throw new ForbiddenError('Not available to student accounts', 'STUDENT_NOT_ALLOWED');
+                }
+
+                // Parents only where the route allows them, and only while the
+                // school has the parent portal (the Mobile App module) on.
+                if (userRole.role === 'parent') {
+                    if (!parents && !(roles ?? []).includes('parent')) {
+                        throw new ForbiddenError('Not available to parent accounts', 'PARENT_NOT_ALLOWED');
+                    }
+                    if (!(await entitlementsService.isModuleEnabled(institutionId, 'mobile_app'))) {
+                        throw new ForbiddenError('The parent portal is not switched on for this school', 'PARENT_PORTAL_OFF');
+                    }
                 }
 
                 // Check role permission. A custom staff role that passed its permission

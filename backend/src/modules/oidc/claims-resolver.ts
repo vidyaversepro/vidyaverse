@@ -62,7 +62,9 @@ export async function resolveOidcClaims(
       },
     });
 
-    claims.memberships = memberships.map<MembershipClaim>((m) => ({
+    // Parent memberships (F4) stay out until the relying apps understand the
+    // role; an unknown role must not be read as staff there.
+    claims.memberships = memberships.filter((m) => m.role !== 'parent').map<MembershipClaim>((m) => ({
       institution_id: m.institutionId,
       institution_code: m.institution.code,
       institution_name: m.institution.name,

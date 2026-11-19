@@ -203,7 +203,7 @@ const RULES: Rule[] = [
 
 /** First path segment → module, for routes no rule above names. GET = view, others = manage. */
 const SEGMENTS: Record<string, string> = {
-    student: 'students',
+    student: 'students', guardians: 'students',
     admissions: 'admissions',
     class: 'classes', section: 'classes', stream: 'classes', branch: 'classes',
     'academic-sessions': 'sessions',

@@ -1,0 +1,29 @@
+{
+  "GET /api/v1/guardians/student/:studentId": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "firstName": "string",
+          "fromStudentRecord": "boolean",
+          "guardianId": "string",
+          "hasLogin": "boolean",
+          "isPrimary": "boolean",
+          "lastName": "string",
+          "linkId": "string",
+          "notify": {
+            "attendance": "boolean",
+            "exams": "boolean",
+            "fees": "boolean",
+            "homework": "boolean",
+            "transport": "boolean"
+          },
+          "phone": "string",
+          "role": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

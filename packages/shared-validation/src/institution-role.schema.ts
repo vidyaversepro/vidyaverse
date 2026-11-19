@@ -5,6 +5,7 @@ export const institutionRoleSchema = z.enum([
   'school_admin',
   'teacher',
   'student',
+  'parent',
 ]);
 export type InstitutionRole = z.infer<typeof institutionRoleSchema>;
 

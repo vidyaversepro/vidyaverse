@@ -7,6 +7,7 @@ import { AcademicTab } from './tabs/AcademicTab';
 import { PersonalTab } from './tabs/PersonalTab';
 import { PhotoTab } from './tabs/PhotoTab';
 import { FamilyTab } from './tabs/FamilyTab';
+import { GuardiansPanel } from './GuardiansPanel';
 import { ContactTab } from './tabs/ContactTab';
 import { OtherTab } from './tabs/OtherTab';
 import { CheckCircle2, CircleDashed, Lock } from 'lucide-react';
@@ -415,6 +416,11 @@ export function StudentTabForm({ studentId, institutionId, mode, onClose, token,
                         </fieldset>
                     </form>
                 </FormProvider>
+
+                {/* F4: guardians, for staff looking at a saved student (never on the parents' form link). */}
+                {activeTab === 'family' && studentId && (mode === 'admin' || mode === 'view') && (
+                    <GuardiansPanel studentId={studentId} />
+                )}
 
                 {/* Audit Panel (Admin only) */}
                 {mode === 'admin' && studentData?.createdAt && (

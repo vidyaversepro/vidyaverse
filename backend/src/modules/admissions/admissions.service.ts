@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import type { EnquirySource, EnquiryStatus, EnquiryActivityType } from '@prisma/client';
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
+import { syncStudentGuardians } from '../guardians/guardian-sync.js';
 import { logger } from '../../utils/logger.js';
 import { NotFoundError } from '../../utils/errors.js';
 
@@ -160,6 +161,7 @@ export const admissionsService = {
       select: { id: true },
     });
 
+    await syncStudentGuardians(student.id, 'manual');
     await db.enquiry.update({ where: { id: enquiryId }, data: { status: 'admitted', convertedStudentId: student.id } });
     await this._activity(institutionId, enquiryId, 'converted', `Converted to student ${student.id}`, actorUserId);
     logger.info('[admissions] enquiry converted to student', { enquiryId, studentId: student.id });

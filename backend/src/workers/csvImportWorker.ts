@@ -2,6 +2,7 @@ import { Worker, Job } from 'bullmq';
 import { CSV_IMPORT_QUEUE_NAME } from '../config/queue.js';
 
 import { prisma } from '../config/database.js';
+import { syncStudentGuardians } from '../modules/guardians/guardian-sync.js';
 import { getMinioClient } from '../config/minio.js';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
@@ -133,6 +134,7 @@ export const csvImportWorker = new Worker<BulkCsvImportJobData>(
                                 }
 
                                 // Each student insert is its own transaction for isolation
+                                let createdId: string | undefined;
                                 await prisma.$transaction(async (tx) => {
                                     let slot = await tx.admissionSlot.findUnique({
                                         where: { sectionId_rollNo: { sectionId, rollNo } }
@@ -165,7 +167,8 @@ export const csvImportWorker = new Worker<BulkCsvImportJobData>(
                                     const rawContact = sanitize(row.contact);
                                     const contact = normalizeDigits(rawContact);
 
-                                    await tx.student.create({
+                                    createdId = (await tx.student.create({
+                                        select: { id: true },
                                         data: {
                                             institutionId,
                                             sectionId,
@@ -194,8 +197,10 @@ export const csvImportWorker = new Worker<BulkCsvImportJobData>(
                                             dataStatus: 'filled',
                                             customData: {}
                                         }
-                                    });
+                                    })).id;
                                 });
+                                // After the commit, so the sync sees the new row.
+                                await syncStudentGuardians(createdId, 'import');
 
                                 successCount++;
                             } catch (err) {

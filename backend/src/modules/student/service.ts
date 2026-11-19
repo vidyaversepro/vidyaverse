@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database';
+import { syncStudentGuardians } from '../guardians/guardian-sync.js';
 import { Prisma, DataStatus, SlotStatus } from '@prisma/client';
 import { enrollmentService } from '../../lib/enrollment.js';
 import { nanoid } from 'nanoid';
@@ -370,6 +371,7 @@ export const createStudentService = (tx: any = prisma) => ({
         });
 
         if (createdStudent) {
+            await syncStudentGuardians(createdStudent.id);
             logAudit({
                 action: 'STUDENT_CREATED',
                 userId,
@@ -447,6 +449,7 @@ export const createStudentService = (tx: any = prisma) => ({
                     }
                 });
 
+                await syncStudentGuardians(res.student?.id);
                 results.push({
                     index: i,
                     success: true,
@@ -480,7 +483,7 @@ export const createStudentService = (tx: any = prisma) => ({
     },
 
     async update(id: string, data: Prisma.StudentUpdateInput) {
-        return tx.student.update({
+        const updated = await tx.student.update({
             where: { id },
             data,
             include: {
@@ -493,6 +496,8 @@ export const createStudentService = (tx: any = prisma) => ({
                 },
             },
         });
+        await syncStudentGuardians(id);
+        return updated;
     },
 
     async saveTab(id: string, tabName: 'academic' | 'personal' | 'photo' | 'family' | 'contact' | 'other', tabData: any, institutionId?: string, userRole?: { role: string; assignedSections: string[] | null }) {
@@ -593,7 +598,7 @@ export const createStudentService = (tx: any = prisma) => ({
         const nextTab = currentIndex < tabOrder.length - 1 ? tabOrder[currentIndex + 1] : tabOrder[currentIndex];
 
         // 4. Update both in a transaction
-        return tx.$transaction(async (tx: any) => {
+        const saved = await tx.$transaction(async (tx: any) => {
             const updatedStudent = await tx.student.update({
                 where: { id },
                 data: updatePayload
@@ -628,6 +633,9 @@ export const createStudentService = (tx: any = prisma) => ({
 
             return { student: updatedStudent, progress: updatedProgress };
         });
+        // F4: the family and contact tabs carry the guardians' numbers.
+        if (tabName === 'family' || tabName === 'contact') await syncStudentGuardians(id);
+        return saved;
     },
 
     async uploadPhoto(id: string, buffer: Buffer, institutionId?: string, userRole?: { role: string; assignedSections: string[] | null }) {

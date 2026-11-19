@@ -359,6 +359,7 @@ model User {
   saathiSent                SocialSaathiLink[]      @relation("SaathiSent")
   saathiReceived            SocialSaathiLink[]      @relation("SaathiReceived")
   student                   Student?
+  guardians                 Guardian[]
   institutionRoles          UserInstitutionRole[]
   authoredArticles          VisionariumArticle[]    @relation("UserArticles")
   visionariumSubmissions    VisionariumSubmission[] @relation("UserSubmissions")
@@ -1873,14 +1874,20 @@ model Guardian {
   marketingConsent  Boolean               @default(false) @map("marketing_consent")
   whatsappVerified  Boolean               @default(false) @map("whatsapp_verified")
   source            GuardianSource        @default(backfill)
+  /// F4: the guardian's parent-portal login, once they have signed in. One login
+  /// can be a guardian in several schools (one row per school).
+  userId            String?               @map("user_id") @db.VarChar(36)
   createdAt         DateTime              @default(now()) @map("created_at")
   updatedAt         DateTime              @updatedAt @map("updated_at")
   studentLinks      GuardianStudentLink[]
   institution       Institution           @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user              User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@unique([institutionId, whatsappNumber])
+  @@unique([institutionId, userId])
   @@index([institutionId])
   @@index([whatsappNumber])
+  @@index([userId])
   @@map("guardians")
 }
 
@@ -1895,6 +1902,10 @@ model GuardianStudentLink {
   notifyHomework   Boolean     @default(true) @map("notify_homework")
   notifyExams      Boolean     @default(true) @map("notify_exams")
   notifyTransport  Boolean     @default(false) @map("notify_transport")
+  /// F4: made by the guardian sync from the student's own phone numbers. Such a
+  /// link goes when the number leaves the student record; links an admin adds
+  /// by hand (false) stay until removed.
+  fromStudentRecord Boolean    @default(false) @map("from_student_record")
   createdAt        DateTime    @default(now()) @map("created_at")
   updatedAt        DateTime    @updatedAt @map("updated_at")
   guardian         Guardian    @relation(fields: [guardianId], references: [id], onDelete: Cascade)
@@ -3514,6 +3525,8 @@ enum InstitutionRole {
   school_admin
   teacher
   student
+  /// F4: a guardian's sign-in to the parent portal. Closed by default; see rbac `parents`.
+  parent
 }
 
 enum SlotStatus {

@@ -215,6 +215,7 @@ import { startPhotoZipImportWorker } from './photoZipImportWorker.js';
 import { startMonthlyUsageResetWorker, scheduleMonthlyUsageReset } from './monthlyUsageResetWorker.js';
 import { startAcademicSessionLinkWorker, scheduleAcademicSessionLink } from './academicSessionLinkWorker.js';
 import { startLibraryCardWorker } from '../modules/library-cards/bulk-job.js';
+import { startGuardianSyncWorker, scheduleGuardianSync } from './guardianSyncWorker.js';
 
 /**
  * Start all workers
@@ -230,11 +231,13 @@ export function startAllWorkers() {
         startMonthlyUsageResetWorker(),
         startAcademicSessionLinkWorker(),
         startLibraryCardWorker(),
+        startGuardianSyncWorker(),
     ];
 
     // Schedule cron jobs
     scheduleMonthlyUsageReset().catch(err => logger.error('Failed to schedule monthly reset', { error: err.message }));
     scheduleAcademicSessionLink().catch(err => logger.error('Failed to schedule academic-session link', { error: err.message }));
+    scheduleGuardianSync().catch(err => logger.error('Failed to schedule guardian sync', { error: err.message }));
 
     logger.info(`Started ${workers.length} workers`);
     return workers;

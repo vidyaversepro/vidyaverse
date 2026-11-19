@@ -80,7 +80,7 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
                     custom: !!custom,
                     roles: custom ? custom.roles.map((r) => ({ key: r.key, name: r.name })) : [],
                     permissions,
-                    staff: platform || (!!record && record.role !== 'student'),
+                    staff: platform || (!!record && record.role !== 'student' && record.role !== 'parent'),
                     platform,
                 },
             });
