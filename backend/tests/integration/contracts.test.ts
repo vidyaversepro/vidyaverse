@@ -30,7 +30,7 @@ import { RowFactory } from '../support/row-factory';
 import { ROUTE_PARAMS, NOT_ID_ROUTES, OWN_INSTITUTION } from '../support/route-params';
 import { shapeOf, compareShapes, type Shape } from '../support/shape';
 import { auth } from '../../src/lib/auth';
-import { createTestInstitution, createTestUser, createTestSession } from '../setup';
+import { createTestInstitution, createTestUser, createTestSession, withOwnerBreakGlass } from '../setup';
 import { fullDatamodel } from '../../src/lib/schema-meta';
 
 const CONTRACT_DIR = path.join(process.cwd(), 'tests/contracts');
@@ -104,8 +104,13 @@ describe('API contract snapshots (H4)', () => {
         const previousOwner = process.env.SUPER_ADMIN_EMAIL;
         process.env.SUPER_ADMIN_EMAIL = ownerEmail;
         try {
-            const owner = await auth.api.signUpEmail({ body: { email: ownerEmail, password: 'TestPassword123!', name: 'Contract Owner', globalRole: 'super_admin' } });
-            await prisma.user.update({ where: { id: owner.user.id }, data: { emailVerified: true, isActive: true } });
+            // Signed up as an ordinary account, then promoted with the database
+            // trigger's break-glass open (it refuses any new super_admin row).
+            const owner = await auth.api.signUpEmail({ body: { email: ownerEmail, password: 'TestPassword123!', name: 'Contract Owner', globalRole: 'user' } });
+            await withOwnerBreakGlass((tx) => tx.user.update({
+                where: { id: owner.user.id },
+                data: { globalRole: 'super_admin', emailVerified: true, isActive: true },
+            }));
             cookies.super_admin = (await createTestSession(owner.user.id)).cookie;
         } finally {
             process.env.SUPER_ADMIN_EMAIL = previousOwner;

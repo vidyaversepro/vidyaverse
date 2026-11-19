@@ -2,6 +2,7 @@ import { vi, beforeAll, afterAll } from 'vitest';
 import { prisma } from '../src/config/database';
 import { auth } from '../src/lib/auth';
 import { env } from '../src/config/env';
+import { OWNER_BREAK_GLASS_SQL } from '../src/config/super-admin-guard';
 
 // Most suites create school_admin users without enrolling a second factor;
 // admin-mfa.test.ts turns enforcement back on for itself.
@@ -101,13 +102,20 @@ export const createTestUser = async (institutionId: string, role = 'school_admin
                 email,
                 password,
                 name: 'Test User',
-                globalRole: role === 'super_admin' ? 'super_admin' : 'user'
+                globalRole: 'user'
             }
         });
 
         if (!res || !res.user) {
             console.error("signUpEmail response:", res);
             throw new Error('Failed to create test user via better-auth API');
+        }
+
+        // The database trigger refuses a new super_admin row, so the owner is
+        // promoted after signup with the break-glass open (and the guard only
+        // allows it for SUPER_ADMIN_EMAIL).
+        if (role === 'super_admin') {
+            await withOwnerBreakGlass((tx) => tx.user.update({ where: { id: res.user.id }, data: { globalRole: 'super_admin' } }));
         }
 
         // Append the custom institution roles & activate
@@ -130,6 +138,20 @@ export const createTestUser = async (institutionId: string, role = 'school_admin
         throw err;
     }
 };
+
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Runs `fn` in a transaction with the owner break-glass open, so the database
+ * trigger (trg_protect_super_admin) lets it create, demote or delete the owner
+ * row. Needs a superuser connection, which the test database user is. The
+ * Prisma guard still applies: only SUPER_ADMIN_EMAIL may hold the role.
+ */
+export const withOwnerBreakGlass = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> =>
+    prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(OWNER_BREAK_GLASS_SQL);
+        return fn(tx);
+    });
 
 export const createTestSession = async (userId: string) => {
     const user = await prisma.user.findUnique({ where: { id: userId } });

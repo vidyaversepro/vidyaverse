@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { scryptSync, randomBytes } from 'node:crypto';
 import { createPgAdapter } from '../src/config/pg-adapter.js';
+import { OWNER_BREAK_GLASS_SQL } from '../src/config/super-admin-guard.js';
 
 /**
  * Hash password matching Better Auth's internal format exactly.
@@ -49,21 +50,26 @@ async function main() {
     // Use Better Auth's native password hashing (scrypt) so login works correctly
     const superAdminPassword = await hashPassword('Admin@123');
 
-    const superAdmin = await prisma.user.upsert({
-        where: { email: superAdminEmail },
-        update: {
-            globalRole: 'super_admin',
-            isActive: true,
-            isVerified: true,
-        },
-        create: {
-            email: superAdminEmail,
-            name: 'Super Administrator',
-            globalRole: 'super_admin',
-            isActive: true,
-            isVerified: true,
-            emailVerified: true
-        },
+    // trg_protect_super_admin refuses to create the owner unless a superuser
+    // connection opens the break-glass in the same transaction.
+    const superAdmin = await prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe(OWNER_BREAK_GLASS_SQL);
+        return tx.user.upsert({
+            where: { email: superAdminEmail },
+            update: {
+                globalRole: 'super_admin',
+                isActive: true,
+                isVerified: true,
+            },
+            create: {
+                email: superAdminEmail,
+                name: 'Super Administrator',
+                globalRole: 'super_admin',
+                isActive: true,
+                isVerified: true,
+                emailVerified: true
+            },
+        });
     });
 
     // Create the Better-Auth credential account

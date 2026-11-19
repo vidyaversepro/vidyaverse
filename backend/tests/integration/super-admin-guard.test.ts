@@ -7,6 +7,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { prisma } from '../../src/config/database';
 import { SuperAdminProtectionError } from '../../src/config/super-admin-guard';
+import { withOwnerBreakGlass } from '../setup';
 
 const tag = `sag-${randomUUID().slice(0, 8)}`;
 const ownerEmail = `${tag}-owner@example.test`;
@@ -30,16 +31,19 @@ describe('super-admin guard (Prisma extension)', () => {
     beforeAll(async () => {
         previousOwnerEmail = process.env.SUPER_ADMIN_EMAIL;
         process.env.SUPER_ADMIN_EMAIL = ownerEmail;
-        const owner = await prisma.user.create({
+        // The database trigger refuses any new super_admin row unless the
+        // break-glass is open; the guard still checks the email.
+        const owner = await withOwnerBreakGlass((tx) => tx.user.create({
             data: { id: randomUUID(), email: ownerEmail, name: 'Owner', globalRole: 'super_admin' },
-        });
+        }));
         ownerId = owner.id;
     });
 
     afterAll(async () => {
-        // The guard refuses to delete the owner, so clear the email first.
+        // The guard refuses to delete the owner, so clear the email first; the
+        // trigger refuses too, so open the break-glass.
         process.env.SUPER_ADMIN_EMAIL = previousOwnerEmail;
-        await prisma.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${tag}-%'`);
+        await withOwnerBreakGlass((tx) => tx.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${tag}-%'`));
     });
 
     it('lets the configured owner email hold the role', async () => {

@@ -17,6 +17,15 @@ import { Prisma } from '@prisma/client';
  */
 const OWNER_ROLE = 'super_admin';
 
+/**
+ * Break-glass for the database trigger (migration
+ * 20261119120000_protect_super_admin_trigger): run this first inside an
+ * interactive transaction, on a superuser connection, to create, demote or
+ * delete the owner row (seeding a new database, rotating the owner). It lasts
+ * until the transaction ends. Without a superuser it changes nothing.
+ */
+export const OWNER_BREAK_GLASS_SQL = `SELECT set_config('app.allow_superadmin_change', 'on', true)`;
+
 function ownerEmail(): string | null {
     return process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || null;
 }
