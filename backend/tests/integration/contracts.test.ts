@@ -106,7 +106,7 @@ describe('API contract snapshots (H4)', () => {
         try {
             // Signed up as an ordinary account, then promoted with the database
             // trigger's break-glass open (it refuses any new super_admin row).
-            const owner = await auth.api.signUpEmail({ body: { email: ownerEmail, password: 'TestPassword123!', name: 'Contract Owner', globalRole: 'user' } });
+            const owner = await auth.api.signUpEmail({ body: { email: ownerEmail, password: 'TestPassword123!', name: 'Contract Owner' } });
             await withOwnerBreakGlass((tx) => tx.user.update({
                 where: { id: owner.user.id },
                 data: { globalRole: 'super_admin', emailVerified: true, isActive: true },

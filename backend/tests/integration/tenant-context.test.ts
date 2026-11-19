@@ -28,7 +28,7 @@ describe('tenant context in RBAC', () => {
         adminA = (await createTestSession(a.id)).cookie;
 
         const email = `support${Math.random().toString(36).slice(2, 8)}@example.com`;
-        const res = await auth.api.signUpEmail({ body: { email, password: 'TestPassword123!', name: 'Support Agent', globalRole: 'user' } });
+        const res = await auth.api.signUpEmail({ body: { email, password: 'TestPassword123!', name: 'Support Agent' } });
         supportId = res.user.id;
         await prisma.user.update({ where: { id: supportId }, data: { emailVerified: true, globalRole: 'support' } });
         supportCookie = (await createTestSession(supportId)).cookie;
