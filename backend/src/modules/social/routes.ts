@@ -34,15 +34,15 @@ export async function routes(app: FastifyInstance) {
 
     // Membership-checked when the post names (or the user has) an institution.
     app.post('/posts', {
-        preHandler: [app.authenticate, app.rbac({ requireInstitution: false })],
+        preHandler: [app.authenticate, app.rbac({ requireInstitution: false, students: true })],
     }, controller.createPost);
 
     app.get('/posts/institution', {
-        preHandler: [app.authenticate, app.requireInstitution],
+        preHandler: [app.authenticate, app.rbac({ students: true })], // the school's Saathi feed is for students too
     }, controller.getInstitutionFeed);
 
     app.get('/posts/class', {
-        preHandler: [app.authenticate, app.requireInstitution],
+        preHandler: [app.authenticate, app.rbac({ students: true })], // the school's Saathi feed is for students too
     }, controller.getClassFeed);
 
     app.get('/posts/me', {

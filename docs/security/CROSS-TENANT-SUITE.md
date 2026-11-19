@@ -72,3 +72,42 @@ than `institutionId` (for example `classId` on a list endpoint) are not probed
 automatically yet; the review above covered the modules where they were found,
 and `content-visibility.test.ts` pins those. Extending the probe to fill
 query/body ids from the row factory is the next step.
+
+## Inside one school: student accounts (November 2026)
+
+The cross-tenant probe proves school A cannot reach school B. It does not ask
+what a **student** of school A can reach in school A. The student role probe
+(`tests/integration/student-role-probe.test.ts`) does: it marks one row of every
+model in a school, signs in a student of that school, calls all 408 routes, and
+fails on any response carrying the marker that is not on its allowlist, or any
+row the student changed.
+
+**What it found (19 Nov 2026):** a student account could read school data on 62
+routes, because RBAC let any member through a route that had no role list:
+every invoice and fee concession, admission enquiries (applicants' phone
+numbers), other students' marksheets, certificates, transfer certificates,
+hall tickets, ID and library cards, attendance, hostel allotments and mess
+bills, approval requests, inventory, saved reports, document templates and the
+gradebook. No student write got through.
+
+**The rule now** (`plugins/rbac.plugin.ts`): a student reaches an
+institution-scoped route only if the route names `'student'` in its roles or
+passes `students: true` to `fastify.rbac`. Routes opted in:
+
+| Route | Why |
+|---|---|
+| `GET /payments/student/:studentId` | own invoices only (checked in the handler; another student's id is a 403) |
+| `GET /entitlements/me` | which modules the school has on |
+| Saathi: `POST /social/posts`, `GET /social/posts/institution`, `/posts/class` | the school and class feeds |
+| `GET /chat/conversations` | the student's own conversations |
+| Visionarium reading, test series, attempts, submissions | student features |
+
+The probe's allowlist (`STUDENT_READABLE`) names the nine reads that still show
+school-wide data to a student, each with its reason. The same file checks that
+every call the student app makes (`/student/*` pages) still answers 200.
+
+**Rules for new code:** a route for staff needs nothing extra; students are kept
+out by default. A route students use passes `students: true` and, if it takes a
+student id, checks it is the caller's own. A route that should not be open to
+teachers still needs its own `requireRole` (teachers are not restricted by this
+rule; that review is part of F3, permissions).

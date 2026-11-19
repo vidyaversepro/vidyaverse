@@ -147,13 +147,10 @@ request path to see whether the ceiling moved.
 
 ## 6. Found, not fixed here
 
-- **Role gaps inside a school.** These routes check only that the caller belongs to the school,
-  not their role, so any student or parent account can call them:
-  `GET /payments/invoices` (every invoice), `GET /payments/summary`, `GET /payments/student/:studentId`
-  (any student's invoices), `GET /fees-advanced/defaulters`, `GET /admissions/enquiries` and
-  `/admissions/enquiries/:id` (applicants' phone numbers), `GET /gradebook/report-card`
-  (any student's marks). This is the F3 permissions work. It is listed here because the
-  load test's student accounts can reach them.
+- **Role gaps inside a school (fixed since).** The load test's student accounts could call
+  staff routes such as every invoice, the fee defaulter list and admission enquiries. A probe
+  over all routes found 62 such reads; RBAC now keeps students out of any route that does not
+  opt them in. See [CROSS-TENANT-SUITE.md](../security/CROSS-TENANT-SUITE.md), "Inside one school".
 - **`GET /fees-advanced/defaulters` writes** (it marks overdue installments on every call) and
   returns every past-due invoice without a limit: about 800 rows for the load school. It
   passes today. Move the status update to a daily job and page the list before schools with

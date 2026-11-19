@@ -17,7 +17,7 @@ export async function chatRoutes(fastify: FastifyInstance) {
   // The school, when the request names one, is membership-checked; without one
   // the list is every conversation the user is in.
   fastify.get('/conversations', {
-    preHandler: [fastify.authenticate, fastify.rbac({ requireInstitution: false })],
+    preHandler: [fastify.authenticate, fastify.rbac({ requireInstitution: false, students: true })],
   }, chatController.listConversations);
 
   fastify.post('/conversations', {

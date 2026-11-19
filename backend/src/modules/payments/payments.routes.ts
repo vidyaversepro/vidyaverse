@@ -1,5 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { paymentsService } from './payments.service.js';
+import { prisma } from '../../config/database.js';
+import { ForbiddenError } from '../../utils/errors.js';
 import {
   createFeeStructureSchema,
   createFeeInvoiceSchema,
@@ -52,14 +54,21 @@ const paymentsRoutes: FastifyPluginAsync = async (fastify) => {
     }),
   });
 
+  // Staff see any student's invoices; a student sees only their own (the
+  // student dashboard calls this with the signed-in student's id).
   fastify.get('/student/:studentId', {
-    preHandler: [fastify.requireInstitution],
-    handler: async (request) => ({
-      success: true,
-      data: await paymentsService.listInvoices(request.institutionId!, {
-        studentId: (request.params as any).studentId,
-      }),
-    }),
+    preHandler: [fastify.rbac({ students: true })],
+    handler: async (request) => {
+      const { studentId } = request.params as { studentId: string };
+      if (request.userRole?.role === 'student') {
+        const own = await prisma.student.findFirst({
+          where: { id: studentId, userId: request.user!.userId, institutionId: request.institutionId! },
+          select: { id: true },
+        });
+        if (!own) throw new ForbiddenError('Students can only see their own invoices');
+      }
+      return { success: true, data: await paymentsService.listInvoices(request.institutionId!, { studentId }) };
+    },
   });
 
   fastify.post('/invoices/:id/payment-link', {

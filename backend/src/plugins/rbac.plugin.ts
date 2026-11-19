@@ -11,6 +11,14 @@ interface RBACOptions {
     roles?: Role[];
     requireInstitution?: boolean;
     checkAssignment?: boolean; // For teachers: check if assigned to the resource
+    /**
+     * Student accounts may use this route. Off by default: a student reaches an
+     * institution-scoped route only when the route says so here or names
+     * 'student' in `roles`. (Before, any route without a role list was open to
+     * students, so a student account could read every invoice, enquiry,
+     * marksheet and certificate in the school.)
+     */
+    students?: boolean;
 }
 
 /**
@@ -44,7 +52,7 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                 throw new UnauthorizedError('Authentication required');
             }
 
-            const { roles, requireInstitution = true, checkAssignment: _checkAssignment = false } = options;
+            const { roles, requireInstitution = true, checkAssignment: _checkAssignment = false, students = false } = options;
 
             // Super admin bypasses all checks
             if (request.user.globalRole === 'super_admin') {
@@ -134,6 +142,11 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                     if (userRole.studentAccessExpires && userRole.studentAccessExpires < new Date()) {
                         throw new ForbiddenError('Student access has expired');
                     }
+                }
+
+                // Students only where the route allows them (see RBACOptions.students).
+                if (userRole.role === 'student' && !students && !(roles ?? []).includes('student')) {
+                    throw new ForbiddenError('Not available to student accounts', 'STUDENT_NOT_ALLOWED');
                 }
 
                 // Check role permission

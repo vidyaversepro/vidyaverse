@@ -5,9 +5,10 @@ export async function routes(app: FastifyInstance) {
     // Reads that mix platform content with a school's own resolve the school
     // through RBAC (membership-checked) but do not require one: without it the
     // reader sees published platform content only.
-    const readerScope = app.rbac({ requireInstitution: false });
-    // Everything else is school data and needs a verified school.
-    const member = app.rbac({});
+    const readerScope = app.rbac({ requireInstitution: false, students: true });
+    // Everything else is school data and needs a verified school membership.
+    // Students included: test series, attempts and submissions are student features.
+    const member = app.rbac({ students: true });
 
     // ─── Articles ────────────────────────────────────────────────────────────────
 
