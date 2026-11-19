@@ -97,10 +97,29 @@ Two things found that matter once parents are let in:
   - Locally, test sign-ups wait on failing SMTP, so `admin-mfa.test.ts` can time out in setup; it passes with SMTP off.
   - Parent sessions use better-auth's default length; Phase 5 decides if phones should stay signed in longer.
 
-**Phase 3. `/me/children` API.**
-- `GET /me/children` (the switcher) and per child: profile, attendance, timetable (week), homework, published results and report cards, invoices, notices (all + parents), transport, documents.
-- Every per-child route checks the guardian–student link.
-- Tests: `parent-role-probe` (cloned from the student probe): a parent sees only linked children, across two schools.
+**Phase 3. `/me/children` API.** Done 20 Nov (local).
+- **Routes** (`modules/guardians/parent-portal.routes.ts`, all GET, under `/api/v1/me/children`):
+  - `/` is the child switcher: name, photo, class and section, school name and logo, relation, primary flag.
+  - `/:studentId` returns the profile (adds status and class teacher).
+  - Then per child: `/attendance` (`?from=&to=`, default last 30 days, at most a year; stats with a percentage where late counts as present and a half day as half), `/timetable` (the week, breaks included), `/homework` (published or closed work for the section from the last 60 days, with this child's submission and a state of pending, missing, submitted or graded), `/results` (published or sent marksheets only), `/fees` (invoices except cancelled ones, captured payments with receipt links, total due, overdue count), `/notices` (audience all or parents, published and not expired), `/transport` and `/hostel` (null when none), `/documents` (ID cards, hall tickets, certificates, TC with a PDF).
+- **One gate for every per-child route:** `resolveChild` in `parent-portal.service.ts`. It checks the guardian link itself, not the membership role, and no `rbac` is involved, because children can be in several schools. A child is reachable only when:
+  - the signed-in user is the guardian on a link to that student;
+  - a link made from the student record still matches a number on the record. This is checked on each request, so a number the school changed stops working at once, not after the nightly sync;
+  - the student is active, pending or suspended (not graduated, transferred or withdrawn);
+  - the school has the Mobile App module (checked on each request too).
+  - Anything else is the same 404 `CHILD_NOT_FOUND`, so a parent can't probe for other students. Staff and students just get an empty list.
+- **What is left out:** guardian phone numbers and other family fields are never returned, nor are gateway ids or payment links (Phase 4 adds Pay). Responses carry `Cache-Control: private, no-store`. File links are signed by the existing private-reference signing.
+- **F3 map:** `/me/children` is an open route there (the gate above does the checking).
+- **Fixed on the way:** the student `/auth/me/attendance` passed the school id where the student id goes, so students always saw no attendance.
+- **Tests:** `tests/integration/parent-role-probe.test.ts` (7). A parent signed in by phone code with children in two schools:
+  - sees exactly those two, and not the child in a school without the Mobile App module;
+  - every route opens for them and is the same 404 for a classmate, that child, an unknown id and a junk id;
+  - staff get an empty list;
+  - only this child's attendance, homework and fees show, and only notices for all or parents;
+  - drafts and cancelled invoices are hidden;
+  - a number taken off the record, a child who left, and the module going off each close access at once.
+  - Contract `tests/contracts/me.json`.
+- **Not covered by tests:** results, timetable, transport, hostel and documents have no seeded data; the probe only checks they open for the parent and stay closed to everyone else.
 
 **Phase 4. Pay and receipt.**
 - `POST /me/children/:id/invoices/:invoiceId/pay` returns a payment link (reuses an unexpired one).

@@ -134,7 +134,8 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
             if (!student) return reply.status(404).send({ success: false, message: 'Student not found' });
 
             const { attendanceService } = await import('../attendance/attendance.service.js');
-            const data = await attendanceService.getStudentAttendance(student.institutionId, student.id, query.startDate, query.endDate);
+            // (studentId, institutionId): the two were swapped before, so this always came back empty.
+            const data = await attendanceService.getStudentAttendance(student.id, student.institutionId, query.startDate, query.endDate);
             return reply.send({ success: true, data });
         },
     });

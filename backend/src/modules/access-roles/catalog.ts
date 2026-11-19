@@ -124,6 +124,7 @@ const WRITE = 'WRITE'; // any method but GET
 const RULES: Rule[] = [
     // Open to every member: their own account, the social features, the app shell.
     [ANY, /^\/auth(\/|$)/, OPEN],
+    [ANY, /^\/me\/children(\/|$)/, OPEN], // F4 parent portal: guardian link checked per route
     [ANY, /^\/(social|chat|calls)(\/|$)/, OPEN],
     [ANY, /^\/entitlements\/(me|capabilities)(\/|$)/, OPEN],
     [ANY, /^\/academic\/my-/, OPEN],
