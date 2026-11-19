@@ -164,14 +164,25 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
     }
 
     if (session) {
-        const role = (session.user as { globalRole?: string })?.globalRole;
-        if (role === 'super_admin' || role === 'admin') {
-            return <Navigate to="/app/dashboard" replace />;
-        }
-        return <Navigate to="/student/feed" replace />;
+        return <Navigate to="/home" replace />;
     }
 
     return <>{children}</>;
+}
+
+/**
+ * Where a signed-in person lands: the staff area for platform admins and school
+ * staff (any non-student membership, F3), the student area for everyone else.
+ */
+function HomeRedirect() {
+    const { data: session, isPending } = useSession();
+    const role = (session?.user as { globalRole?: string } | undefined)?.globalRole;
+    const platform = role === 'super_admin' || role === 'admin';
+    const { data: perms, isPending: permsPending } = useMyPermissions({ enabled: !!session && !platform });
+
+    if (isPending || (!!session && !platform && permsPending)) return <PageLoader />;
+    if (!session) return <Navigate to="/login" replace />;
+    return <Navigate to={platform || perms?.staff ? '/app/dashboard' : '/student/feed'} replace />;
 }
 
 // =============================================================================
@@ -198,6 +209,7 @@ export default function App() {
             <TooltipProvider delayDuration={300}>
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                 <Routes>
+                    <Route path="/home" element={<HomeRedirect />} />
                     {/* Landing Page at ROOT */}
                     <Route
                         path="/"

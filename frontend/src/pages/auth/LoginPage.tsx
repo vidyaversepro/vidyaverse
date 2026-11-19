@@ -84,7 +84,7 @@ export default function LoginPage() {
         } else if (returnTo) {
             window.location.href = returnTo;
         } else {
-            navigate('/student/feed');
+            navigate('/home'); // staff area or student area, by membership
         }
     };
 

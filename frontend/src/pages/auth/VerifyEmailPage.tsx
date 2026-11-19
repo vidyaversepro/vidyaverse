@@ -64,8 +64,7 @@ export default function VerifyEmailPage() {
     // Verified — autoSignInAfterVerification already established the session.
     if (session && !error) {
         // Mirrors PublicRoute's landing logic; there is no bare /dashboard route.
-        const role = (session.user as { globalRole?: string })?.globalRole;
-        const home = role === 'super_admin' || role === 'admin' ? '/app/dashboard' : '/student/feed';
+        const home = '/home'; // staff area or student area, by membership
         return (
             <AuthShell
                 statusIcon={<CheckCircle2 className="w-[30px] h-[30px]" />}

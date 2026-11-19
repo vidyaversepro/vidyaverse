@@ -265,12 +265,23 @@ function MemberRolesDialog({ member, roles, onClose }: { member: StaffMember | n
 function StaffTab({ roles, canManage, myUserId }: { roles: AccessRole[]; canManage: boolean; myUserId?: string }) {
   const { data: members, isLoading } = useStaffMembers();
   const [editing, setEditing] = useState<StaffMember | null>(null);
+  const [query, setQuery] = useState('');
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  const q = query.trim().toLowerCase();
+  const shown = (members ?? []).filter((m) => !q
+    || `${m.name ?? ''} ${m.email} ${m.customRoles.map((r) => r.name).join(' ')} ${BUILT_IN_LABEL[m.role] ?? m.role}`.toLowerCase().includes(q));
   return (
     <Card className="rounded-2xl">
       <CardContent className="p-0">
+        <div className="flex flex-wrap items-center gap-3 border-b p-3 sm:px-5">
+          <Input
+            aria-label="Search staff" placeholder="Search by name, email or role" value={query}
+            onChange={(e) => setQuery(e.target.value)} className="w-full sm:max-w-sm"
+          />
+          <span className="text-xs text-muted-foreground">{shown.length} of {plural(members?.length ?? 0, 'staff member')}</span>
+        </div>
         <ul className="divide-y">
-          {(members ?? []).map((m) => {
+          {shown.map((m) => {
             const changeable = canManage && m.role !== 'main_admin' && m.userId !== myUserId;
             return (
               <li key={m.membershipId} className="flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5">
@@ -287,7 +298,7 @@ function StaffTab({ roles, canManage, myUserId }: { roles: AccessRole[]; canMana
               </li>
             );
           })}
-          {!members?.length && <li className="p-5 text-sm text-muted-foreground">No staff yet.</li>}
+          {!shown.length && <li className="p-5 text-sm text-muted-foreground">{members?.length ? 'No one matches.' : 'No staff yet.'}</li>}
         </ul>
       </CardContent>
       <MemberRolesDialog member={editing} roles={roles} onClose={() => setEditing(null)} />

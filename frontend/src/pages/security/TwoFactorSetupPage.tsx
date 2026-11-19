@@ -44,7 +44,7 @@ export default function TwoFactorSetupPage() {
     const destination = safeDestination(
         searchParams.get('next'),
         searchParams.get('return_to'),
-        isAdmin ? '/app/dashboard' : '/student/feed',
+        '/home', // staff area or student area, by membership
     );
     const manualKey = useMemo(() => {
         try {

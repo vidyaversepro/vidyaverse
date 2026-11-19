@@ -197,7 +197,7 @@ export const accessRolesService = {
                 user: { select: { name: true, email: true } },
                 accessRoleAssignments: { select: { role: { select: { id: true, key: true, name: true } } } },
             },
-            orderBy: { createdAt: 'asc' },
+            orderBy: [{ user: { name: 'asc' } }, { id: 'asc' }],
         });
         return rows.map((m) => ({
             membershipId: m.id, userId: m.userId, name: m.user.name, email: m.user.email, role: m.role,
