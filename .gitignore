@@ -114,3 +114,6 @@ update-password*.ts
 *-dump.md
 vidyaverse-pro-dump.md
 templates_audit_dump.md
+
+# Load-test fixtures (session cookies for the local load school)
+backend/load/.data/

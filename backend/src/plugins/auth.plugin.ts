@@ -18,14 +18,21 @@ declare module 'fastify' {
     }
 }
 
+/** Requests that have already passed `authenticate` (session found, MFA satisfied). */
+const authenticated = new WeakSet<FastifyRequest>();
+
 const authPlugin: FastifyPluginAsync = async (fastify) => {
     // Decorate request with user data
     fastify.decorateRequest('user', null);
     fastify.decorateRequest('institutionId', null);
     fastify.decorateRequest('userRole', null);
 
-    // Authentication hook
+    // Authentication hook. The global wall in index.ts runs it for every protected
+    // request, and most modules run it again in their own onRequest hook (and some
+    // routes a third time as a preHandler). Each run used to repeat the session and
+    // MFA lookups; once a request has passed, later runs return at once.
     fastify.decorate('authenticate', async (request: FastifyRequest, _reply: FastifyReply) => {
+        if (authenticated.has(request)) return;
         try {
             const sessionData = await auth.api.getSession({
                 headers: request.headers as Record<string, string>
@@ -52,6 +59,7 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
         // Outside the try: a missing second factor is a 403 with its own code,
         // which the SPA turns into a redirect to enrolment — not a 401.
         await assertMfaSatisfied(request.url, request.user);
+        authenticated.add(request);
     });
 
     // Optional authentication (doesn't fail if no token)

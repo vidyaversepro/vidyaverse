@@ -30,7 +30,7 @@ must not restart every replica at once. Uptime checks use `/health/ready`.
 
 **When the budget is spent** (more than 43 min down in a month, or a route above its P95 target for a
 week): feature work pauses for that area until the cause is fixed and a regression test covers it.
-Peak days (result day, fee deadline, admission launch) get the H8 load tests first.
+Peak days (result day, fee deadline, admission launch) get the H8 load tests first: [LOAD-TESTS.md](LOAD-TESTS.md).
 
 ## 3. Setup and deploy checklist
 

@@ -1,6 +1,7 @@
 import type { CceTermType } from '@prisma/client';
+import { prisma } from '../../config/database.js';
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
-import { NotFoundError } from '../../utils/errors.js';
+import { BadRequestError, NotFoundError } from '../../utils/errors.js';
 
 /** CBSE CCE grade bands for a percentage (0–100). */
 export function cbseGrade(percent: number): string {
@@ -64,13 +65,39 @@ export const gradebookService = {
     });
   },
 
-  /** Bulk mark entry for one assessment. Returns count saved. */
+  /**
+   * Bulk mark entry for one assessment, as ONE statement. It used to save each mark
+   * separately (two queries per student), so a class of 42 took 84 round trips and
+   * the H8 result-day test measured P95 1.7 s. Marks for students outside this
+   * institution are skipped. If a student appears twice, the last entry wins.
+   * Returns the number of marks saved.
+   */
   async bulkEnterMarks(institutionId: string, assessmentId: string, marks: Array<{ studentId: string; marksObtained: number | string; remarks?: string }>) {
-    let saved = 0;
+    const db = getTenantPrisma(institutionId);
+    const assessment = await db.cceAssessment.findFirst({ where: { id: assessmentId }, select: { id: true, maxMarks: true } });
+    if (!assessment) throw new NotFoundError('Assessment not found');
+    const max = Number(assessment.maxMarks) || 100;
+
+    const byStudent = new Map<string, { marks: number; remarks: string | null }>();
     for (const m of marks) {
-      await this.enterMark(institutionId, { assessmentId, ...m });
-      saved += 1;
+      const obtained = Number(m.marksObtained);
+      if (typeof m.studentId !== 'string' || !Number.isFinite(obtained)) {
+        throw new BadRequestError('Each mark needs a studentId and a numeric marksObtained');
+      }
+      byStudent.set(m.studentId, { marks: obtained, remarks: m.remarks ?? null });
     }
+    if (byStudent.size === 0) return { saved: 0 };
+
+    const ids = [...byStudent.keys()];
+    const values = [...byStudent.values()];
+    const saved = await prisma.$executeRaw`
+      INSERT INTO cce_marks (id, institution_id, assessment_id, student_id, marks_obtained, grade, remarks, created_at, updated_at)
+      SELECT gen_random_uuid()::text, ${institutionId}, ${assessment.id}, s.student_id, s.marks, s.grade, s.remarks, now(), now()
+      FROM unnest(${ids}::text[], ${values.map((v) => String(v.marks))}::numeric[], ${values.map((v) => cbseGrade((v.marks / max) * 100))}::text[], ${values.map((v) => v.remarks)}::text[])
+        AS s(student_id, marks, grade, remarks)
+      WHERE EXISTS (SELECT 1 FROM students st WHERE st.id = s.student_id AND st.institution_id = ${institutionId})
+      ON CONFLICT (assessment_id, student_id) DO UPDATE
+        SET marks_obtained = EXCLUDED.marks_obtained, grade = EXCLUDED.grade, remarks = EXCLUDED.remarks, updated_at = now()`;
     return { saved };
   },
 

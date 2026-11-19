@@ -43,7 +43,8 @@
     },
     "include": [
         "src/**/*",
-        "prisma/seed.ts"
+        "prisma/seed.ts",
+        "load/seed.ts"
     ],
     "exclude": [
         "node_modules",
