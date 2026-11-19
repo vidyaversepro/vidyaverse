@@ -49,5 +49,14 @@
     "husky": "^9.1.7",
     "kill-port": "^2.0.1",
     "lint-staged": "^16.3.2"
+  },
+  "pnpm": {
+    "packageExtensions": {
+      "@hookform/resolvers@3": {
+        "peerDependencies": {
+          "zod": "*"
+        }
+      }
+    }
   }
 }
