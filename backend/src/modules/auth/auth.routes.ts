@@ -2,6 +2,8 @@
 import { FastifyPluginAsync } from 'fastify';
 import { auth } from '../../lib/auth.js';
 import { prisma } from '../../config/database.js';
+import { loadCustomAccess } from '../access-roles/access.js';
+import { ALL_PERMISSIONS, builtInPermissions } from '../access-roles/catalog.js';
 
 const authRoutes: FastifyPluginAsync = async (fastify) => {
     // Get Current User attached to Better Auth session
@@ -47,6 +49,40 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
             return reply.send({
                 success: true,
                 data: { role: record?.role ?? null },
+            });
+        },
+    });
+    // GET /me/permissions — F3: what the user may do in the selected school (or
+    // their only one). The app hides what is not allowed; the API enforces it.
+    // `custom` is true when the user holds custom staff roles; their permissions
+    // then replace the route role lists. `staff` lets them into the staff area.
+    fastify.get('/me/permissions', {
+        preHandler: [fastify.authenticate],
+        handler: async (request, reply) => {
+            const user = request.user as any;
+            const institutionId = request.headers['x-institution-id'] as string | undefined;
+            const memberships = await prisma.userInstitutionRole.findMany({
+                where: { userId: user.userId, ...(institutionId ? { institutionId } : {}) },
+                select: { institutionId: true, role: true },
+                take: 2,
+            });
+            const record = institutionId || memberships.length === 1 ? memberships[0] : undefined;
+            const platform = user.globalRole === 'super_admin' || user.globalRole === 'admin';
+            const custom = record ? (await loadCustomAccess(user.userId)).get(record.institutionId) : undefined;
+            const permissions = custom
+                ? [...custom.permissions].sort()
+                : record ? builtInPermissions(record.role) : platform ? [...ALL_PERMISSIONS] : [];
+            return reply.send({
+                success: true,
+                data: {
+                    institutionId: record?.institutionId ?? null,
+                    role: record?.role ?? null,
+                    custom: !!custom,
+                    roles: custom ? custom.roles.map((r) => ({ key: r.key, name: r.name })) : [],
+                    permissions,
+                    staff: platform || (!!record && record.role !== 'student'),
+                    platform,
+                },
             });
         },
     });

@@ -150,6 +150,7 @@ model Institution {
   academicSessions     AcademicSession[]
   academicTerms        AcademicTerm[]
   academicCalendarDays AcademicCalendarDay[]
+  accessRoles          AccessRole[]
 
   @@index([code])
   @@index([subscriptionStatus, subscriptionTier])
@@ -398,6 +399,8 @@ model UserInstitutionRole {
   updatedAt            DateTime        @updatedAt @map("updated_at")
   institution          Institution     @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// F3: custom staff roles. None = the built-in role above decides, exactly as before.
+  accessRoleAssignments AccessRoleAssignment[]
 
   @@unique([userId, institutionId])
   @@index([role])
@@ -4273,4 +4276,59 @@ model AcademicCalendarDay {
   @@unique([sessionId, date, kind])
   @@index([institutionId, date])
   @@map("academic_calendar_days")
+}
+
+/// F3: a school's own staff role (librarian, accountant, ...), usually cloned from a
+/// template in modules/access-roles/catalog.ts. Its permissions replace the route
+/// role lists for the members it is assigned to.
+model AccessRole {
+  id            String                 @id @default(uuid()) @db.VarChar(36)
+  institutionId String                 @map("institution_id") @db.VarChar(36)
+  /// Slug, unique per school, e.g. "librarian" or "librarian-2".
+  key           String                 @db.VarChar(60)
+  name          String                 @db.VarChar(80)
+  description   String?                @db.VarChar(500)
+  /// The template it was cloned from, if any.
+  template      String?                @db.VarChar(60)
+  /// The built-in role its members act as inside the modules they may use:
+  /// school_admin (school-wide) or teacher (only assigned classes and sections).
+  baseRole      InstitutionRole        @map("base_role")
+  archivedAt    DateTime?              @map("archived_at")
+  createdById   String?                @map("created_by_id") @db.VarChar(36)
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+  institution   Institution            @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  permissions   AccessRolePermission[]
+  assignments   AccessRoleAssignment[]
+
+  @@unique([institutionId, key])
+  @@index([institutionId])
+  @@map("access_roles")
+}
+
+/// One `module.action` permission of an AccessRole, e.g. "fees.waive".
+model AccessRolePermission {
+  id         String     @id @default(uuid()) @db.VarChar(36)
+  roleId     String     @map("role_id") @db.VarChar(36)
+  permission String     @db.VarChar(60)
+  role       AccessRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permission])
+  @@map("access_role_permissions")
+}
+
+/// A staff membership holding an AccessRole. A member may hold several; their
+/// permissions add up. (The roadmap calls this UserInstitutionRoleAssignment.)
+model AccessRoleAssignment {
+  id           String              @id @default(uuid()) @db.VarChar(36)
+  membershipId String              @map("membership_id") @db.VarChar(36)
+  roleId       String              @map("role_id") @db.VarChar(36)
+  assignedById String?             @map("assigned_by_id") @db.VarChar(36)
+  createdAt    DateTime            @default(now()) @map("created_at")
+  membership   UserInstitutionRole @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role         AccessRole          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([membershipId, roleId])
+  @@index([roleId])
+  @@map("access_role_assignments")
 }

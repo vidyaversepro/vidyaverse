@@ -10,6 +10,7 @@ import { Suspense } from 'react';
 // Layout (kept eager — always needed)
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
+import { useMyPermissions } from '@/lib/queries/access-roles/access-roles-queries';
 
 // =============================================================================
 // LAZY-LOADED PAGES — each gets its own chunk + error boundary
@@ -51,6 +52,7 @@ const AcademicSessionsPage = lazyPage(() => import('@/pages/academic-sessions/Ac
 const ExamSchedulesPage = lazyPage(() => import('@/pages/hall-tickets/ExamSchedulesPage'));
 const HallTicketsPage = lazyPage(() => import('@/pages/hall-tickets/HallTicketsPage'));
 const LibraryCardsPage = lazyPage(() => import('@/pages/library-cards/LibraryCardsPage'));
+const StaffRolesPage = lazyPage(() => import('@/pages/staff-roles/StaffRolesPage'));
 const MarksEntryPage = lazyPage(() => import('@/pages/marksheets/MarksEntryPage'));
 const MarksheetsPage = lazyPage(() => import('@/pages/marksheets/MarksheetsPage'));
 const TransferCertificatesPage = lazyPage(() => import('@/pages/transfer-certificates/TransferCertificatesPage'));
@@ -133,8 +135,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
     const { data: session, isPending } = useSession();
+    const role = (session?.user as { globalRole?: string } | undefined)?.globalRole;
+    const platform = role === 'super_admin' || role === 'admin';
+    // F3: school staff (any non-student membership, built-in or custom role) use
+    // the staff area too; what they see inside is filtered by their permissions.
+    const { data: perms, isPending: permsPending } = useMyPermissions({ enabled: !!session && !platform });
 
-    if (isPending) {
+    if (isPending || (!!session && !platform && permsPending)) {
         return <PageLoader />;
     }
 
@@ -142,8 +149,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
         return <Navigate to="/login" replace />;
     }
 
-    const role = (session.user as { globalRole?: string })?.globalRole;
-    if (role !== 'super_admin' && role !== 'admin') {
+    if (!platform && !perms?.staff) {
         return <Navigate to="/" replace />;
     }
 
@@ -322,6 +328,7 @@ export default function App() {
                         <Route path="jobs" element={<ErrorBoundary><Suspense fallback={<PageLoader />}><JobDashboardPage /></Suspense></ErrorBoundary>} />
                         <Route path="settings" element={<SettingsPage />} />
                         <Route path="academic-sessions" element={<AcademicSessionsPage />} />
+                        <Route path="staff-roles" element={<StaffRolesPage />} />
                         <Route path="oauth-clients" element={<OAuthClientsPage />} />
                         <Route path="visionarium" element={<VisionariumPage />} />
                         <Route path="visionarium/test-series" element={<TestSeriesPage />} />

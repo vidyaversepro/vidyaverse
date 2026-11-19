@@ -29,7 +29,7 @@ const GLOBAL_ROLES_REQUIRING_MFA = new Set(['super_admin', 'admin', 'support']);
 const INSTITUTION_ROLES_REQUIRING_MFA = ['main_admin', 'school_admin'] as const;
 
 /** API paths an unenrolled admin can still call: what the SPA needs to boot and show enrolment. */
-const EXEMPT_PATHS = new Set(['/api/v1/auth/me', '/api/v1/auth/me/institution-role']);
+const EXEMPT_PATHS = new Set(['/api/v1/auth/me', '/api/v1/auth/me/institution-role', '/api/v1/auth/me/permissions']);
 
 const CACHE_TTL_MS = 60_000;
 const requirementCache = new Map<string, { required: boolean; at: number }>();

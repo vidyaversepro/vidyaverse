@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Button } from '@/components/ui/button';
 import { signOut } from '@/lib/auth.client';
 import { useThemeStore } from '@/stores/theme.store';
+import { useMyPermissions } from '@/lib/queries/access-roles/access-roles-queries';
 import { useLayoutStore } from '@/stores/layout.store';
 import { useMyEntitlements } from '@/lib/queries/admin/entitlements-queries';
 import { cn } from '@/lib/utils';
@@ -34,13 +35,13 @@ import {
     type SidebarItem,
 } from '@/components/layout/nav-config';
 
-type BottomTab = { key: string; label: string; icon: typeof Home; href?: string };
+type BottomTab = { key: string; label: string; icon: typeof Home; href?: string; permission?: string };
 
 const adminBottomTabs: BottomTab[] = [
     { key: 'home', label: 'Home', icon: Home, href: '/app/dashboard' },
-    { key: 'students', label: 'Students', icon: GraduationCap, href: '/app/students' },
-    { key: 'docs', label: 'Docs', icon: FileText, href: '/app/id-cards' },
-    { key: 'chat', label: 'Chat', icon: MessageCircle, href: '/app/communications' },
+    { key: 'students', label: 'Students', icon: GraduationCap, href: '/app/students', permission: 'students.view' },
+    { key: 'docs', label: 'Docs', icon: FileText, href: '/app/id-cards', permission: 'documents.view' },
+    { key: 'chat', label: 'Chat', icon: MessageCircle, href: '/app/communications', permission: 'messaging.view' },
     { key: 'more', label: 'More', icon: LayoutGrid },
 ];
 
@@ -78,7 +79,13 @@ export default function DashboardLayout() {
     const { data: myEnt } = useMyEntitlements({ enabled: !isStudentRoute });
     const flatSidebarItems = isStudentRoute ? studentSidebarItems : adminSidebarItems;
     const homeLink = isStudentRoute ? '/student/feed' : '/app/dashboard';
-    const bottomTabs = isStudentRoute ? studentBottomTabs : adminBottomTabs;
+    // F3: staff see only what their role allows (the API refuses the rest anyway).
+    // Platform admins and loading states fall back to showing everything.
+    const { data: myPerms } = useMyPermissions({ enabled: !isStudentRoute });
+    const permSet = !isStudentRoute && myPerms && !myPerms.platform ? new Set(myPerms.permissions) : null;
+    const allowed = (permission?: string) =>
+        !permission || (permission === 'platform' ? !permSet : !permSet || permSet.has(permission));
+    const bottomTabs = isStudentRoute ? studentBottomTabs : adminBottomTabs.filter((t) => allowed(t.permission));
 
     // Gate nav by the institution's enabled modules. Fail-open: items without a
     // module key, or when entitlements aren't available (e.g. super-admin without
@@ -87,7 +94,7 @@ export default function DashboardLayout() {
         !isStudentRoute && myEnt
             ? new Set<string>([...(myEnt.enabledModules ?? []), ...(myEnt.coreModules ?? [])])
             : null;
-    const isVisible = (i: SidebarItem) => !i.module || !enabledSet || enabledSet.has(i.module);
+    const isVisible = (i: SidebarItem) => (!i.module || !enabledSet || enabledSet.has(i.module)) && allowed(i.permission);
 
     // Grouped nav for the desktop sidebar and the mobile "More" sheet — same
     // filtered set feeds both so they never diverge.

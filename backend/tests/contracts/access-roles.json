@@ -1,0 +1,72 @@
+{
+  "GET /api/v1/access-roles": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": "unknown"
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/access-roles/catalog": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "builtIn": {
+          "[]": {
+            "permissions": {
+              "[]": "string"
+            },
+            "role": "string"
+          }
+        },
+        "modules": {
+          "[]": {
+            "actions": {
+              "[]": {
+                "action": "string",
+                "description": "string",
+                "permission": "string"
+              }
+            },
+            "key": "string",
+            "label": "string"
+          }
+        },
+        "templates": {
+          "[]": {
+            "baseRole": "string",
+            "description": "string",
+            "key": "string",
+            "name": "string",
+            "permissions": {
+              "[]": "string"
+            }
+          }
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/access-roles/members": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "customRoles": {
+            "[]": "unknown"
+          },
+          "email": "string",
+          "membershipId": "string",
+          "name": "string",
+          "role": "string",
+          "userId": "string"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

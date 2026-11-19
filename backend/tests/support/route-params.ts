@@ -14,6 +14,8 @@ export const ROUTE_PARAMS: Array<[RegExp, Record<string, ParamSource>]> = [
     [/^\/academic\/institutions\//, { id: 'Institution' }],
     [/^\/academic-sessions\/:id\/calendar\//, { id: 'AcademicSession', dayId: 'AcademicCalendarDay' }],
     [/^\/academic-sessions\//, { id: 'AcademicSession' }],
+    [/^\/access-roles\/members\//, { membershipId: 'UserInstitutionRole' }],
+    [/^\/access-roles\//, { id: 'AccessRole' }],
     [/^\/admin\/institutions\//, { id: 'Institution' }],
     [/^\/admin\/oauth-clients\//, { clientId: { model: 'OauthApplication', field: 'clientId' } }],
     [/^\/admissions\/enquiries\//, { id: 'Enquiry' }],

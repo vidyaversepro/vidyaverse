@@ -2,6 +2,8 @@ import { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
 import fp from 'fastify-plugin';
 import { prisma } from '../config/database.js';
 import { BadRequestError, ForbiddenError, UnauthorizedError } from '../utils/errors.js';
+import { loadCustomAccess, routePermission, type MemberAccess } from '../modules/access-roles/access.js';
+import { OPEN, PLATFORM, builtInPermissions } from '../modules/access-roles/catalog.js';
 
 type GlobalRole = 'super_admin' | 'support';
 type InstitutionRole = 'main_admin' | 'school_admin' | 'teacher' | 'student';
@@ -43,7 +45,58 @@ function institutionCandidates(request: FastifyRequest): string[] {
         .filter((v): v is string => typeof v === 'string' && v.length > 0);
 }
 
+/** The institution a request is about: the one it names, else the user's only membership. */
+async function resolveInstitution(request: FastifyRequest, userId: string): Promise<string | undefined> {
+    const candidates = institutionCandidates(request);
+    if (new Set(candidates).size > 1) {
+        throw new BadRequestError('The request names more than one institution', 'INSTITUTION_CONTEXT_CONFLICT');
+    }
+    if (candidates[0]) return candidates[0];
+    const memberships = await prisma.userInstitutionRole.findMany({ where: { userId }, select: { institutionId: true }, take: 2 });
+    return memberships.length === 1 ? memberships[0].institutionId : undefined;
+}
+
 const rbacPlugin: FastifyPluginAsync = async (fastify) => {
+    fastify.decorateRequest('access', null);
+
+    // F3: members holding a custom staff role (librarian, accountant, ...) may use
+    // a route only when one of their roles has the permission the route maps to
+    // (modules/access-roles/catalog.ts). Unmapped routes are refused to them.
+    // Members without a custom role skip this entirely; the route role lists
+    // below decide for them, as before. Runs before body validation, so a refused
+    // member learns nothing about what the route expects.
+    fastify.addHook('preValidation', async (request) => {
+        const user = request.user;
+        if (!user || user.globalRole === 'super_admin' || user.globalRole === 'support') return;
+        const url = request.routeOptions?.url;
+        if (!url) return; // not-found handler
+        const custom = await loadCustomAccess(user.userId);
+        if (custom.size === 0) return;
+
+        const needed = routePermission(request.method, url);
+        if (needed === PLATFORM) return; // the route checks the global role itself
+        const institutionId = await resolveInstitution(request, user.userId);
+        const access = institutionId ? custom.get(institutionId) : undefined;
+        if (!access) {
+            // A built-in membership in this school (or none: RBAC refuses that), or a
+            // request that names no school while the user has several.
+            if (!institutionId && needed !== OPEN) throw new ForbiddenError('Institution context required');
+            return;
+        }
+        if (needed === OPEN) {
+            request.access = { ...access, granted: null };
+            return;
+        }
+        if (needed === null) {
+            request.log?.warn({ method: request.method, url }, 'Denied: route has no permission mapping');
+            throw new ForbiddenError('This page is not available to custom staff roles', 'PERMISSION_UNMAPPED');
+        }
+        if (!access.permissions.has(needed)) {
+            throw new ForbiddenError(`Your staff role does not include ${needed}`, 'PERMISSION_DENIED');
+        }
+        request.access = { ...access, granted: needed };
+    });
+
     // RBAC middleware factory
     fastify.decorate(
         'rbac',
@@ -149,8 +202,12 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
                     throw new ForbiddenError('Not available to student accounts', 'STUDENT_NOT_ALLOWED');
                 }
 
-                // Check role permission
-                if (roles && roles.length > 0) {
+                // Check role permission. A custom staff role that passed its permission
+                // check above stands in for the role list, except on routes only the
+                // main admin may use (custom roles are never the main admin).
+                const viaPermission = request.access?.institutionId === institutionId && !!request.access.granted
+                    && !(roles ?? []).every((r) => r === 'main_admin');
+                if (roles && roles.length > 0 && !viaPermission) {
                     if (!roles.includes(userRole.role as Role)) {
                         throw new ForbiddenError(`Required role: ${roles.join(' or ')}`);
                     }
@@ -193,6 +250,22 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
             }
             if (!roles.includes(request.user.globalRole as GlobalRole)) {
                 throw new ForbiddenError(`Required global role: ${roles.join(' or ')}`);
+            }
+        }
+    );
+
+    // requirePermission('fees.waive'): for routes that check a permission rather than
+    // a role list. Built-in roles hold the permissions builtInPermissions() gives them.
+    fastify.decorate(
+        'requirePermission',
+        (permission: string) => async (request: FastifyRequest, reply: FastifyReply) => {
+            if (request.user?.globalRole === 'super_admin') return;
+            if (!request.userRole) await (fastify as any).rbac({})(request, reply);
+            if (request.user?.globalRole === 'super_admin') return;
+            const custom = request.access?.institutionId === request.institutionId ? request.access : null;
+            const held = custom ? custom.permissions : new Set(builtInPermissions(request.userRole?.role ?? ''));
+            if (!held.has(permission)) {
+                throw new ForbiddenError(`Your role does not include ${permission}`, 'PERMISSION_DENIED');
             }
         }
     );
@@ -243,6 +316,10 @@ const rbacPlugin: FastifyPluginAsync = async (fastify) => {
 };
 
 declare module 'fastify' {
+    interface FastifyRequest {
+        /** Set for members holding a custom staff role (F3). `granted` is the permission this route used. */
+        access: (MemberAccess & { granted: string | null }) | null;
+    }
     interface FastifyInstance {
         authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
         optionalAuth: (request: FastifyRequest) => Promise<void>;
@@ -250,6 +327,7 @@ declare module 'fastify' {
         requireInstitution: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
         requireRole: (roles: string[]) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
         requireGlobalRole: (roles: string[]) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+        requirePermission: (permission: string) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
         checkSectionAccess: (request: FastifyRequest, sectionId: string) => Promise<boolean>;
         checkClassAccess: (request: FastifyRequest, classId: string) => Promise<boolean>;
     }

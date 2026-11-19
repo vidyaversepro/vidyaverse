@@ -26,3 +26,4 @@ export * from './institution-role.schema.js';
 export * from './student-link.schema.js';
 export * from './chat.schema.js';
 export * from './academic-session.schema.js';
+export * from './access-role.schema.js';

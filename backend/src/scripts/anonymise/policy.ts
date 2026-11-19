@@ -152,6 +152,9 @@ export const POLICY: Record<string, ModelPolicy> = {
     AcademicSession: { keep: ['name'] },
     AcademicTerm: { keep: ['name'] },
     AcademicCalendarDay: { keep: ['title'] },
+    // F3: staff role definitions ("Librarian", "fees.view") describe jobs, not people.
+    AccessRole: { keep: ['key', 'name', 'description', 'template'] },
+    AccessRolePermission: { keep: ['permission'] },
     FeeInvoice: { scrub: { notes: 'redact', paymentLinkUrl: 'clear' }, keep: ['invoiceNumber'] },
     FeePayment: { scrub: { receiptUrl: 'clear' } },
     InboundMedia: {

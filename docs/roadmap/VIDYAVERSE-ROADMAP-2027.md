@@ -248,6 +248,7 @@ Everything later depends on these. All are additive.
 - **Build:** a terminology map in `moduleConfig` so the UI says Class, Semester or Batch as appropriate. New models (`Program`, `Course`, `CourseOffering`, `Enrollment`) are used only when HIGHER_ED is active (detailed in Phase 3).
 
 **F3. Fine-grained permissions** *(idea seen in: G's action-permission matrix)*
+- **Status:** built locally 19 Nov 2026, not deployed; see [F3-PERMISSIONS.md](F3-PERMISSIONS.md). Parent, student and alumni templates wait for F4 and later.
 - **What:**
   - Capability-based RBAC (`module.action`, for example `fees.waive` or `marks.publish`) with **role templates**: principal, vice-principal, class teacher, subject teacher, accountant, librarian, transport manager, warden, receptionist, exam controller, HOD, registrar, dean, counsellor, nurse, parent, student, alumni.
   - Institutions can clone a template and adjust it.

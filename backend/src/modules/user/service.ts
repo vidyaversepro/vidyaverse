@@ -1,3 +1,4 @@
+import { clearAccessCache } from '../access-roles/access.js';
 import { prisma } from '../../config/database';
 import { Prisma, GlobalRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
@@ -181,8 +182,9 @@ export const service = {
     },
 
     async assignRole(userId: string, institutionId: string, role: string) {
-        // Upsert logic for roles
-        return prisma.userInstitutionRole.upsert({
+        // Setting a built-in role ends any custom staff roles (F3): the member is
+        // now exactly that role, nothing narrower or wider.
+        const result = await prisma.userInstitutionRole.upsert({
             where: {
                 userId_institutionId: {
                     userId,
@@ -196,6 +198,9 @@ export const service = {
                 role: role as import('@prisma/client').InstitutionRole,
             },
         });
+        const { count } = await prisma.accessRoleAssignment.deleteMany({ where: { membershipId: result.id } });
+        if (count > 0) clearAccessCache(userId);
+        return result;
     }
 };
 

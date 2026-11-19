@@ -3,6 +3,7 @@ import { usePageInstitution } from '@/hooks/usePageInstitution';
 import { useMyInstitutionRole } from '@/lib/queries/auth-queries';
 import { PageLoader } from '@/lib/lazy-page';
 import { lazy, Suspense } from 'react';
+import { useMyPermissions } from '@/lib/queries/access-roles/access-roles-queries';
 
 const SuperAdminDashboardView = lazy(
   () => import('./views/SuperAdminDashboardView'),
@@ -16,6 +17,9 @@ const SchoolAdminDashboardView = lazy(
 const TeacherDashboardView = lazy(
   () => import('./views/TeacherDashboardView'),
 );
+const CustomRoleDashboardView = lazy(
+  () => import('./views/CustomRoleDashboardView'),
+);
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -28,6 +32,8 @@ export default function DashboardPage() {
     globalRole !== 'super_admin' ? institutionId : undefined,
   );
 
+  const { data: perms, isLoading: permsLoading } = useMyPermissions({ enabled: globalRole !== 'super_admin' });
+
   // super_admin: platform-wide view, no institution role needed
   if (globalRole === 'super_admin') {
     return (
@@ -38,7 +44,17 @@ export default function DashboardPage() {
   }
 
   // institution-scoped admin: wait for role resolution
-  if (isLoading) return <PageLoader />;
+  if (isLoading || permsLoading) return <PageLoader />;
+
+  // F3: staff with custom roles get a home page of what they may open; the
+  // built-in dashboards call APIs their role does not include.
+  if (perms?.custom) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <CustomRoleDashboardView roles={perms.roles} permissions={perms.permissions} />
+      </Suspense>
+    );
+  }
 
   return (
     <Suspense fallback={<PageLoader />}>
