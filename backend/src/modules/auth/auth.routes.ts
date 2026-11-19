@@ -33,16 +33,16 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
         preHandler: [fastify.authenticate],
         handler: async (request, reply) => {
             const user = request.user as any;
-            const institutionId = request.headers['x-institution-id'] as string;
+            const institutionId = request.headers['x-institution-id'] as string | undefined;
 
-            if (!institutionId) {
-                return reply.send({ success: true, data: { role: null } });
-            }
-
-            const record = await prisma.userInstitutionRole.findFirst({
-                where: { userId: user.userId, institutionId },
+            // No school selected: a user with exactly one membership is in that
+            // school (RBAC resolves it the same way); anyone else has no role here.
+            const memberships = await prisma.userInstitutionRole.findMany({
+                where: { userId: user.userId, ...(institutionId ? { institutionId } : {}) },
                 select: { role: true },
+                take: 2,
             });
+            const record = institutionId || memberships.length === 1 ? memberships[0] : undefined;
 
             return reply.send({
                 success: true,

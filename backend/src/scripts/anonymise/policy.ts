@@ -148,6 +148,10 @@ export const POLICY: Record<string, ModelPolicy> = {
     Message: { scrub: { failureReason: 'redact' }, keep: ['templateCode', 'status'] },
     DigestQueue: { scrub: { eventPayload: 'clear' }, keep: ['eventType'] },
     FeeStructure: { keep: ['academicYear', 'name'] },
+    // F1: session and term names ("2026-27", "Term 1") and holiday titles are not personal.
+    AcademicSession: { keep: ['name'] },
+    AcademicTerm: { keep: ['name'] },
+    AcademicCalendarDay: { keep: ['title'] },
     FeeInvoice: { scrub: { notes: 'redact', paymentLinkUrl: 'clear' }, keep: ['invoiceNumber'] },
     FeePayment: { scrub: { receiptUrl: 'clear' } },
     InboundMedia: {

@@ -4,6 +4,7 @@ import { logger } from '../utils/logger.js';
 import { superAdminGuard } from './super-admin-guard.js';
 import { aadhaarProtection } from './aadhaar-protection.js';
 import { createPgAdapter } from './pg-adapter.js';
+import { academicSessionLink } from './academic-session-link.js';
 
 const prismaClientSingleton = () => {
     const base = new PrismaClient({
@@ -16,10 +17,12 @@ const prismaClientSingleton = () => {
         // (trg_protect_super_admin). Its lookups use `base`, unguarded.
         .$extends(superAdminGuard(base))
         // Encrypts Aadhaar on every Student write and masks it in every result.
-        .$extends(aadhaarProtection());
+        .$extends(aadhaarProtection())
+        // F1: sets academicSessionId on every write that sets an academic year.
+        .$extends(academicSessionLink(base));
 };
 
-/** The app's client: PrismaClient plus the two security extensions. */
+/** The app's client: PrismaClient plus the security and academic-session extensions. */
 export type AppPrismaClient = ReturnType<typeof prismaClientSingleton>;
 
 declare global {

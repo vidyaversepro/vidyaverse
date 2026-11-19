@@ -147,6 +147,10 @@ model Institution {
   visitingCards                  VisitingCard[]
   visitorLogs                    VisitorLog[]
 
+  academicSessions     AcademicSession[]
+  academicTerms        AcademicTerm[]
+  academicCalendarDays AcademicCalendarDay[]
+
   @@index([code])
   @@index([subscriptionStatus, subscriptionTier])
   @@index([isActive])
@@ -430,19 +434,19 @@ model Class {
 }
 
 model Stream {
-  id            String      @id @default(uuid()) @db.VarChar(36)
-  institutionId String      @map("institution_id") @db.VarChar(36)
-  classId       String      @map("class_id") @db.VarChar(36)
-  name          String      @db.VarChar(100)
-  description   String?     @db.Text
-  displayOrder  Int         @default(0) @map("display_order")
+  id              String      @id @default(uuid()) @db.VarChar(36)
+  institutionId   String      @map("institution_id") @db.VarChar(36)
+  classId         String      @map("class_id") @db.VarChar(36)
+  name            String      @db.VarChar(100)
+  description     String?     @db.Text
+  displayOrder    Int         @default(0) @map("display_order")
   /// The curriculum v2 stream this is ("CBSE_SCI_PCM"), for the class's node. Students in its sections inherit it.
-  combinationCode String?   @map("combination_code") @db.VarChar(60)
-  createdAt     DateTime    @default(now()) @map("created_at")
-  updatedAt     DateTime    @updatedAt @map("updated_at")
-  sections      Section[]
-  class         Class       @relation(fields: [classId], references: [id], onDelete: Cascade)
-  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  combinationCode String?     @map("combination_code") @db.VarChar(60)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+  sections        Section[]
+  class           Class       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  institution     Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
   @@unique([classId, name])
   @@index([institutionId], map: "streams_institution_id_idx")
@@ -503,6 +507,7 @@ model Student {
   admissionNumber         String?                  @unique @map("admission_number") @db.VarChar(50)
   name                    String                   @db.VarChar(255)
   academicYear            String                   @default("2025-2026") @map("academic_year") @db.VarChar(20)
+  academicSessionId       String?                  @map("academic_session_id") @db.VarChar(36)
   fatherName              String?                  @map("father_name") @db.VarChar(255)
   motherName              String?                  @map("mother_name") @db.VarChar(255)
   guardianName            String?                  @map("guardian_name") @db.VarChar(255)
@@ -576,6 +581,9 @@ model Student {
   visionariumTestAttempts VisionariumTestAttempt[] @relation("StudentTestAttempts")
   visitingCards           VisitingCard[]
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([branchId])
   @@index([sectionId])
@@ -798,24 +806,28 @@ model Certificate {
 }
 
 model ExamSchedule {
-  id            String             @id @default(uuid()) @db.VarChar(36)
-  institutionId String             @map("institution_id") @db.VarChar(36)
-  examName      String             @map("exam_name") @db.VarChar(255)
-  examType      ExamType           @default(internal) @map("exam_type")
-  academicYear  String?            @map("academic_year") @db.VarChar(20)
-  startDate     DateTime           @map("start_date") @db.Date
-  endDate       DateTime           @map("end_date") @db.Date
-  instructions  String?            @db.Text
-  reportingTime DateTime?          @map("reporting_time") @db.Time(0)
-  status        ExamScheduleStatus @default(draft)
-  createdAt     DateTime           @default(now()) @map("created_at")
-  updatedAt     DateTime           @updatedAt @map("updated_at")
-  institution   Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  subjects      ExamSubject[]
-  hallTickets   HallTicket[]
-  marks         Mark[]
-  marksheets    Marksheet[]
+  id                String             @id @default(uuid()) @db.VarChar(36)
+  institutionId     String             @map("institution_id") @db.VarChar(36)
+  examName          String             @map("exam_name") @db.VarChar(255)
+  examType          ExamType           @default(internal) @map("exam_type")
+  academicYear      String?            @map("academic_year") @db.VarChar(20)
+  academicSessionId String?            @map("academic_session_id") @db.VarChar(36)
+  startDate         DateTime           @map("start_date") @db.Date
+  endDate           DateTime           @map("end_date") @db.Date
+  instructions      String?            @db.Text
+  reportingTime     DateTime?          @map("reporting_time") @db.Time(0)
+  status            ExamScheduleStatus @default(draft)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  institution       Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  subjects          ExamSubject[]
+  hallTickets       HallTicket[]
+  marks             Mark[]
+  marksheets        Marksheet[]
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@map("exam_schedules")
 }
@@ -873,6 +885,7 @@ model CalculationEngine {
   id                   String               @id @default(uuid()) @db.VarChar(36)
   institutionId        String               @map("institution_id") @db.VarChar(36)
   academicYear         String               @map("academic_year") @db.VarChar(20)
+  academicSessionId    String?              @map("academic_session_id") @db.VarChar(36)
   cgpaFormula          String               @map("cgpa_formula") @db.Text
   percentageFormula    String               @map("percentage_formula") @db.Text
   percentileFormula    String               @map("percentile_formula") @db.Text
@@ -893,7 +906,10 @@ model CalculationEngine {
   institution          Institution          @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   marksheets           Marksheet[]
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
   @@unique([institutionId, academicYear])
+  @@index([academicSessionId])
   @@index([institutionId])
   @@map("calculation_engines")
 }
@@ -1989,54 +2005,62 @@ model DigestQueue {
 }
 
 model FeeStructure {
-  id               String       @id @default(uuid()) @db.VarChar(36)
-  institutionId    String       @map("institution_id") @db.VarChar(36)
-  academicYear     String       @map("academic_year") @db.VarChar(20)
-  classId          String?      @map("class_id") @db.VarChar(36)
-  name             String       @db.VarChar(255)
-  category         FeeCategory
-  amount           Decimal      @db.Decimal(10, 2)
-  frequency        FeeFrequency
-  dueDayOfMonth    Int?         @map("due_day_of_month")
-  lateFeeAmount    Decimal?     @map("late_fee_amount") @db.Decimal(10, 2)
-  lateFeeAfterDays Int?         @map("late_fee_after_days")
-  isActive         Boolean      @default(true) @map("is_active")
-  createdAt        DateTime     @default(now()) @map("created_at")
-  updatedAt        DateTime     @updatedAt @map("updated_at")
-  invoices         FeeInvoice[]
-  institution      Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  id                String       @id @default(uuid()) @db.VarChar(36)
+  institutionId     String       @map("institution_id") @db.VarChar(36)
+  academicYear      String       @map("academic_year") @db.VarChar(20)
+  academicSessionId String?      @map("academic_session_id") @db.VarChar(36)
+  classId           String?      @map("class_id") @db.VarChar(36)
+  name              String       @db.VarChar(255)
+  category          FeeCategory
+  amount            Decimal      @db.Decimal(10, 2)
+  frequency         FeeFrequency
+  dueDayOfMonth     Int?         @map("due_day_of_month")
+  lateFeeAmount     Decimal?     @map("late_fee_amount") @db.Decimal(10, 2)
+  lateFeeAfterDays  Int?         @map("late_fee_after_days")
+  isActive          Boolean      @default(true) @map("is_active")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  invoices          FeeInvoice[]
+  institution       Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([classId])
   @@map("fee_structures")
 }
 
 model FeeInvoice {
-  id             String            @id @default(uuid()) @db.VarChar(36)
-  institutionId  String            @map("institution_id") @db.VarChar(36)
-  studentId      String            @map("student_id") @db.VarChar(36)
-  feeStructureId String?           @map("fee_structure_id") @db.VarChar(36)
-  invoiceNumber  String            @map("invoice_number") @db.VarChar(100)
-  amount         Decimal           @db.Decimal(10, 2)
-  discount       Decimal           @default(0.00) @db.Decimal(10, 2)
-  lateFee        Decimal           @default(0.00) @map("late_fee") @db.Decimal(10, 2)
-  netAmount      Decimal           @map("net_amount") @db.Decimal(10, 2)
-  dueDate        DateTime          @map("due_date") @db.Date
-  status         InvoiceStatus     @default(unpaid)
-  paidAmount     Decimal           @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
-  paidAt         DateTime?         @map("paid_at")
-  notes          String?           @db.Text
-  paymentLinkUrl String?           @map("payment_link_url") @db.VarChar(500)
-  gatewayOrderId String?           @map("gateway_order_id") @db.VarChar(255)
-  createdAt      DateTime          @default(now()) @map("created_at")
-  updatedAt      DateTime          @updatedAt @map("updated_at")
-  feeStructure   FeeStructure?     @relation(fields: [feeStructureId], references: [id])
-  institution    Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  student        Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  paymentClaims  FeePaymentClaim[]
-  payments       FeePayment[]
+  id                String            @id @default(uuid()) @db.VarChar(36)
+  institutionId     String            @map("institution_id") @db.VarChar(36)
+  academicSessionId String?           @map("academic_session_id") @db.VarChar(36)
+  studentId         String            @map("student_id") @db.VarChar(36)
+  feeStructureId    String?           @map("fee_structure_id") @db.VarChar(36)
+  invoiceNumber     String            @map("invoice_number") @db.VarChar(100)
+  amount            Decimal           @db.Decimal(10, 2)
+  discount          Decimal           @default(0.00) @db.Decimal(10, 2)
+  lateFee           Decimal           @default(0.00) @map("late_fee") @db.Decimal(10, 2)
+  netAmount         Decimal           @map("net_amount") @db.Decimal(10, 2)
+  dueDate           DateTime          @map("due_date") @db.Date
+  status            InvoiceStatus     @default(unpaid)
+  paidAmount        Decimal           @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
+  paidAt            DateTime?         @map("paid_at")
+  notes             String?           @db.Text
+  paymentLinkUrl    String?           @map("payment_link_url") @db.VarChar(500)
+  gatewayOrderId    String?           @map("gateway_order_id") @db.VarChar(255)
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  feeStructure      FeeStructure?     @relation(fields: [feeStructureId], references: [id])
+  institution       Institution       @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  student           Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  paymentClaims     FeePaymentClaim[]
+  payments          FeePayment[]
+
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
 
   @@unique([institutionId, invoiceNumber])
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([studentId])
   @@index([status])
@@ -2731,21 +2755,25 @@ model GatePass {
 }
 
 model CceAssessment {
-  id            String      @id @default(uuid()) @db.VarChar(36)
-  institutionId String      @map("institution_id") @db.VarChar(36)
-  sectionId     String      @map("section_id") @db.VarChar(36)
-  subjectName   String      @map("subject_name") @db.VarChar(255)
-  name          String      @db.VarChar(255)
-  termType      CceTermType @map("term_type")
-  maxMarks      Decimal     @default(100.00) @map("max_marks") @db.Decimal(6, 2)
-  weightage     Int         @default(100)
-  conductedOn   DateTime?   @map("conducted_on") @db.Date
-  status        CceStatus   @default(open)
-  createdAt     DateTime    @default(now()) @map("created_at")
-  updatedAt     DateTime    @updatedAt @map("updated_at")
-  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  marks         CceMark[]
+  id                String      @id @default(uuid()) @db.VarChar(36)
+  institutionId     String      @map("institution_id") @db.VarChar(36)
+  academicSessionId String?     @map("academic_session_id") @db.VarChar(36)
+  sectionId         String      @map("section_id") @db.VarChar(36)
+  subjectName       String      @map("subject_name") @db.VarChar(255)
+  name              String      @db.VarChar(255)
+  termType          CceTermType @map("term_type")
+  maxMarks          Decimal     @default(100.00) @map("max_marks") @db.Decimal(6, 2)
+  weightage         Int         @default(100)
+  conductedOn       DateTime?   @map("conducted_on") @db.Date
+  status            CceStatus   @default(open)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  institution       Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  marks             CceMark[]
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([sectionId])
   @@index([termType])
@@ -3002,36 +3030,44 @@ model StaffAttendance {
 }
 
 model FeeConcession {
-  id            String           @id @default(uuid()) @db.VarChar(36)
-  institutionId String           @map("institution_id") @db.VarChar(36)
-  studentId     String           @map("student_id") @db.VarChar(36)
-  name          String           @db.VarChar(255)
-  type          ConcessionType   @default(scholarship)
-  amount        Decimal?         @db.Decimal(10, 2)
-  percent       Decimal?         @db.Decimal(5, 2)
-  academicYear  String           @map("academic_year") @db.VarChar(20)
-  status        ConcessionStatus @default(active)
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @updatedAt @map("updated_at")
-  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  id                String           @id @default(uuid()) @db.VarChar(36)
+  institutionId     String           @map("institution_id") @db.VarChar(36)
+  studentId         String           @map("student_id") @db.VarChar(36)
+  name              String           @db.VarChar(255)
+  type              ConcessionType   @default(scholarship)
+  amount            Decimal?         @db.Decimal(10, 2)
+  percent           Decimal?         @db.Decimal(5, 2)
+  academicYear      String           @map("academic_year") @db.VarChar(20)
+  academicSessionId String?          @map("academic_session_id") @db.VarChar(36)
+  status            ConcessionStatus @default(active)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  institution       Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([studentId])
   @@map("fee_concessions")
 }
 
 model FeeInstallmentPlan {
-  id              String           @id @default(uuid()) @db.VarChar(36)
-  institutionId   String           @map("institution_id") @db.VarChar(36)
-  studentId       String           @map("student_id") @db.VarChar(36)
-  totalAmount     Decimal          @map("total_amount") @db.Decimal(10, 2)
-  numInstallments Int              @map("num_installments")
-  academicYear    String           @map("academic_year") @db.VarChar(20)
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  institution     Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
-  installments    FeeInstallment[]
+  id                String           @id @default(uuid()) @db.VarChar(36)
+  institutionId     String           @map("institution_id") @db.VarChar(36)
+  studentId         String           @map("student_id") @db.VarChar(36)
+  totalAmount       Decimal          @map("total_amount") @db.Decimal(10, 2)
+  numInstallments   Int              @map("num_installments")
+  academicYear      String           @map("academic_year") @db.VarChar(20)
+  academicSessionId String?          @map("academic_session_id") @db.VarChar(36)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  institution       Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  installments      FeeInstallment[]
 
+  academicSession AcademicSession? @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+
+  @@index([academicSessionId])
   @@index([institutionId])
   @@index([studentId])
   @@map("fee_installment_plans")
@@ -4141,4 +4177,100 @@ model EmailSuppression {
 
   @@index([reason])
   @@map("email_suppressions")
+}
+
+// ── F1: academic sessions, terms and the school calendar ──────────────────────
+// A session is one academic year (or a coaching cycle). `academicYear` strings on
+// older models stay and are still written; `academicSessionId` is the new link
+// (expand/contract). Closing a session locks marks, attendance and invoice edits
+// for it; an admin can reopen it, which writes an audit row.
+
+enum AcademicSessionStatus {
+  draft
+  active
+  closed
+  archived
+}
+
+enum AcademicTermKind {
+  term
+  semester
+  trimester
+  quarter
+}
+
+enum AcademicCalendarDayKind {
+  holiday
+  special_working
+  exam
+  event
+}
+
+model AcademicSession {
+  id                  String                @id @default(uuid()) @db.VarChar(36)
+  institutionId       String                @map("institution_id") @db.VarChar(36)
+  /// Same style as the academicYear strings, e.g. "2026-27".
+  name                String                @db.VarChar(20)
+  startDate           DateTime              @map("start_date") @db.Date
+  endDate             DateTime              @map("end_date") @db.Date
+  status              AcademicSessionStatus @default(draft)
+  /// The session the school is in now. At most one per institution (partial unique index in the migration).
+  isCurrent           Boolean               @default(false) @map("is_current")
+  /// Days of the week with no school, 0 = Sunday … 6 = Saturday.
+  weeklyOffDays       Int[]                 @default([0]) @map("weekly_off_days")
+  closedAt            DateTime?             @map("closed_at")
+  closedById          String?               @map("closed_by_id") @db.VarChar(36)
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  institution         Institution           @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  terms               AcademicTerm[]
+  calendarDays        AcademicCalendarDay[]
+  students            Student[]
+  examSchedules       ExamSchedule[]
+  calculationEngines  CalculationEngine[]
+  feeStructures       FeeStructure[]
+  feeConcessions      FeeConcession[]
+  feeInstallmentPlans FeeInstallmentPlan[]
+  feeInvoices         FeeInvoice[]
+  cceAssessments      CceAssessment[]
+
+  @@unique([institutionId, name])
+  @@index([institutionId, startDate])
+  @@map("academic_sessions")
+}
+
+model AcademicTerm {
+  id            String           @id @default(uuid()) @db.VarChar(36)
+  institutionId String           @map("institution_id") @db.VarChar(36)
+  sessionId     String           @map("session_id") @db.VarChar(36)
+  name          String           @db.VarChar(100)
+  kind          AcademicTermKind @default(term)
+  sequence      Int
+  startDate     DateTime         @map("start_date") @db.Date
+  endDate       DateTime         @map("end_date") @db.Date
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  institution   Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  session       AcademicSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, sequence])
+  @@index([institutionId])
+  @@map("academic_terms")
+}
+
+model AcademicCalendarDay {
+  id            String                  @id @default(uuid()) @db.VarChar(36)
+  institutionId String                  @map("institution_id") @db.VarChar(36)
+  sessionId     String                  @map("session_id") @db.VarChar(36)
+  date          DateTime                @db.Date
+  kind          AcademicCalendarDayKind
+  title         String                  @db.VarChar(255)
+  createdAt     DateTime                @default(now()) @map("created_at")
+  updatedAt     DateTime                @updatedAt @map("updated_at")
+  institution   Institution             @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  session       AcademicSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, date, kind])
+  @@index([institutionId, date])
+  @@map("academic_calendar_days")
 }

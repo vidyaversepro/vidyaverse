@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { documentQRCode } from '../../lib/document-signing.js';
 import { prisma } from '../../config/database.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
+import { assertSessionOpen } from '../academic-sessions/locks.js';
+import { currentAcademicYear } from '../academic-sessions/current.js';
 import { templateService } from '../templates/template.service.js';
 import { templateResolver } from '../templates/template-resolver.js';
 import { generatePDFFromHTML } from '../../utils/pdf-generator.js';
@@ -56,7 +58,7 @@ export const createMarksheetService = (tx: any = prisma) => ({
         const engine = await tx.calculationEngine.create({
             data: {
                 institutionId,
-                academicYear: (data as any).academicYear || '2023-2024',
+                academicYear: (data as any).academicYear || await currentAcademicYear(institutionId),
                 cgpaFormula: (data as any).formula || '',
                 percentageFormula: (data as any).formula || '',
                 percentileFormula: (data as any).formula || '',
@@ -97,11 +99,10 @@ export const createMarksheetService = (tx: any = prisma) => ({
         });
         if (existing) return existing;
 
-        const now = new Date().getFullYear();
         return tx.calculationEngine.create({
             data: {
                 institutionId,
-                academicYear: academicYear || `${now}-${now + 1}`,
+                academicYear: academicYear || await currentAcademicYear(institutionId),
                 cgpaFormula: 'sum(gradePoints)/subjectCount',
                 percentageFormula: 'sum(obtained)/sum(max)*100',
                 percentileFormula: 'rankBasedPercentile',
@@ -124,6 +125,14 @@ export const createMarksheetService = (tx: any = prisma) => ({
     // ============================================================================
 
     async enterMark(institutionId: string, data: MarkEntryInput) {
+        // The exam must be this school's (it was never checked) and its session open.
+        const exam = await tx.examSchedule.findFirst({
+            where: { id: data.examScheduleId, institutionId },
+            select: { academicSessionId: true },
+        });
+        if (!exam) throw new NotFoundError('Exam schedule not found');
+        await assertSessionOpen(exam.academicSessionId, 'marks');
+
         // Verify student exists
         const student = await tx.student.findFirst({
             where: { id: data.studentId, institutionId },
@@ -174,6 +183,13 @@ export const createMarksheetService = (tx: any = prisma) => ({
             successful: 0,
             failed: [] as { studentId: string; error: string }[],
         };
+        // Refuse the whole batch up front instead of failing every row one by one.
+        const exam = await tx.examSchedule.findFirst({
+            where: { id: data.examScheduleId, institutionId },
+            select: { academicSessionId: true },
+        });
+        if (!exam) throw new NotFoundError('Exam schedule not found');
+        await assertSessionOpen(exam.academicSessionId, 'marks');
 
         for (const entry of data.entries) {
             try {

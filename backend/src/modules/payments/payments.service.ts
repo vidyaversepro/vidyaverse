@@ -2,6 +2,8 @@ import type { FeeCategory, FeeFrequency, GatewayProvider, InvoiceStatus, Payment
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
 import { logger } from '../../utils/logger.js';
 import { NotFoundError } from '../../utils/errors.js';
+import { assertDateOpen, assertSessionOpen, assertYearOpen } from '../academic-sessions/locks.js';
+import { currentAcademicYear } from '../academic-sessions/current.js';
 import { messagingService } from '../messaging/messaging.service.js';
 import { createRazorpayPaymentLink } from '../../lib/payments/razorpay.js';
 import { entitlementsService } from '../entitlements/entitlements.service.js';
@@ -35,10 +37,12 @@ export interface CreateInvoiceInput {
 export const paymentsService = {
   async createFeeStructure(institutionId: string, data: CreateFeeStructureInput) {
     const db = getTenantPrisma(institutionId);
+    const academicYear = data.academicYear ?? await currentAcademicYear(institutionId);
+    await assertYearOpen(institutionId, academicYear, 'fee structures');
     return db.feeStructure.create({
       data: {
         institutionId,
-        academicYear: data.academicYear ?? '2025-2026',
+        academicYear,
         classId: data.classId ?? null,
         name: data.name,
         category: data.category,
@@ -51,13 +55,23 @@ export const paymentsService = {
     });
   },
 
-  async listFeeStructures(institutionId: string) {
+  async listFeeStructures(institutionId: string, opts: { academicSessionId?: string } = {}) {
     const db = getTenantPrisma(institutionId);
-    return db.feeStructure.findMany({ where: { isActive: true }, orderBy: { createdAt: 'desc' } });
+    return db.feeStructure.findMany({
+      where: { isActive: true, ...(opts.academicSessionId ? { academicSessionId: opts.academicSessionId } : {}) },
+      orderBy: { createdAt: 'desc' },
+    });
   },
 
   async createInvoice(institutionId: string, data: CreateInvoiceInput) {
     const db = getTenantPrisma(institutionId);
+    // The invoice belongs to its structure's session, else the one its due date falls in.
+    const structure = data.feeStructureId
+      ? await db.feeStructure.findFirst({ where: { id: data.feeStructureId }, select: { academicSessionId: true } })
+      : null;
+    if (data.feeStructureId && !structure) throw new NotFoundError('Fee structure not found');
+    if (structure?.academicSessionId) await assertSessionOpen(structure.academicSessionId, 'invoices');
+    else await assertDateOpen(institutionId, data.dueDate, 'invoices');
     const net = n(data.amount) - n(data.discount) + n(data.lateFee);
     const invoiceNumber = `INV-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     return db.feeInvoice.create({
@@ -76,11 +90,12 @@ export const paymentsService = {
     });
   },
 
-  async listInvoices(institutionId: string, opts: { studentId?: string; status?: InvoiceStatus; limit?: number } = {}) {
+  async listInvoices(institutionId: string, opts: { studentId?: string; status?: InvoiceStatus; limit?: number; academicSessionId?: string } = {}) {
     const db = getTenantPrisma(institutionId);
     return db.feeInvoice.findMany({
       where: {
         ...(opts.studentId ? { studentId: opts.studentId } : {}),
+        ...(opts.academicSessionId ? { academicSessionId: opts.academicSessionId } : {}),
         ...(opts.status ? { status: opts.status } : {}),
       },
       orderBy: { createdAt: 'desc' },

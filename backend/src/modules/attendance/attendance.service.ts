@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { cache, getRedisClient } from '../../config/redis.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
+import { assertDateOpen } from '../academic-sessions/locks.js';
 import { logger } from '../../utils/logger.js';
 import crypto from 'crypto';
 import type {
@@ -23,6 +24,7 @@ export const attendanceService = {
 
     async createSession(institutionId: string, userId: string, data: AttendanceSessionCreateInput) {
         const { classId, sectionId, subjectId, date, type, startTime, endTime, location, notes } = data;
+        await assertDateOpen(institutionId, date, 'attendance');
 
         // Verify section exists
         const section = await prisma.section.findFirst({
@@ -160,6 +162,7 @@ export const attendanceService = {
         if (session.status === 'closed') {
             throw new BadRequestError('Session is closed');
         }
+        await assertDateOpen(institutionId, session.date, 'attendance');
 
         // Get students in the section
         const sectionStudents = await prisma.student.findMany({
@@ -259,6 +262,7 @@ export const attendanceService = {
         if (!record || record.session.institutionId !== institutionId) {
             throw new NotFoundError('Attendance record not found');
         }
+        await assertDateOpen(institutionId, record.session.date, 'attendance');
 
         return prisma.attendanceRecord.update({
             where: { id: recordId },
@@ -327,6 +331,7 @@ export const attendanceService = {
         if (session.status === 'closed') {
             throw new BadRequestError('Attendance session is closed');
         }
+        await assertDateOpen(institutionId, session.date, 'attendance');
 
         // Verify student belongs to the section
         const student = await prisma.student.findFirst({

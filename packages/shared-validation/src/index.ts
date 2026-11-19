@@ -25,3 +25,4 @@ export * from './admissions.schema.js';
 export * from './institution-role.schema.js';
 export * from './student-link.schema.js';
 export * from './chat.schema.js';
+export * from './academic-session.schema.js';

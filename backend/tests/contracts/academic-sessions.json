@@ -1,0 +1,58 @@
+{
+  "GET /api/v1/academic-sessions": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "[]": {
+          "_count": {
+            "calendarDays": "number",
+            "students": "number",
+            "terms": "number"
+          },
+          "closedAt": "null",
+          "closedById": "null",
+          "createdAt": "datetime",
+          "endDate": "datetime",
+          "id": "string",
+          "institutionId": "string",
+          "isCurrent": "boolean",
+          "name": "string",
+          "startDate": "datetime",
+          "status": "string",
+          "updatedAt": "datetime",
+          "weeklyOffDays": {
+            "[]": "number"
+          }
+        }
+      },
+      "success": "boolean"
+    }
+  },
+  "GET /api/v1/academic-sessions/current": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "data": {
+        "closedAt": "null",
+        "closedById": "null",
+        "createdAt": "datetime",
+        "endDate": "datetime",
+        "id": "string",
+        "institutionId": "string",
+        "isCurrent": "boolean",
+        "name": "string",
+        "startDate": "datetime",
+        "status": "string",
+        "terms": {
+          "[]": "unknown"
+        },
+        "updatedAt": "datetime",
+        "weeklyOffDays": {
+          "[]": "number"
+        }
+      },
+      "success": "boolean"
+    }
+  }
+}

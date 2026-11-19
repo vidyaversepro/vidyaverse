@@ -233,6 +233,7 @@ Each item lists **What**, **Why (India)**, **Build** (fitting the current archit
 Everything later depends on these. All are additive.
 
 **F1. Academic sessions and terms as entities** *(idea seen in: G F O S)*
+- **Status:** built locally 19 Nov 2026, not deployed; see [F1-ACADEMIC-SESSIONS.md](F1-ACADEMIC-SESSIONS.md).
 - **What:** `AcademicSession` (2026‑27, start and end dates, status draft → active → closed → archived) and `AcademicTerm` (term, semester or trimester), plus a working-day calendar with holidays and special days.
 - **Build:**
   - New models. A nullable `academicSessionId` goes on every model that has the `academicYear` string, backfilled by a job that parses the strings. Keep writing the strings until all readers have moved over (expand/contract).

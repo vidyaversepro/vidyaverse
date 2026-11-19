@@ -45,6 +45,7 @@ export const controller = {
             streamId: query.streamId,
             status: query.status,
             dataStatus: query.dataStatus,
+            academicSessionId: query.academicSessionId,
             sortBy: query.sortBy,
             sortOrder: query.sortOrder as 'asc' | 'desc' | undefined,
         });

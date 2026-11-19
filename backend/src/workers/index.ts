@@ -213,6 +213,7 @@ export function startGroupPhotoWorker() {
 
 import { startPhotoZipImportWorker } from './photoZipImportWorker.js';
 import { startMonthlyUsageResetWorker, scheduleMonthlyUsageReset } from './monthlyUsageResetWorker.js';
+import { startAcademicSessionLinkWorker, scheduleAcademicSessionLink } from './academicSessionLinkWorker.js';
 
 /**
  * Start all workers
@@ -226,10 +227,12 @@ export function startAllWorkers() {
         startGroupPhotoWorker(),
         startPhotoZipImportWorker(),
         startMonthlyUsageResetWorker(),
+        startAcademicSessionLinkWorker(),
     ];
 
     // Schedule cron jobs
     scheduleMonthlyUsageReset().catch(err => logger.error('Failed to schedule monthly reset', { error: err.message }));
+    scheduleAcademicSessionLink().catch(err => logger.error('Failed to schedule academic-session link', { error: err.message }));
 
     logger.info(`Started ${workers.length} workers`);
     return workers;

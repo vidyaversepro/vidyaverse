@@ -36,6 +36,7 @@ export const createStudentService = (tx: any = prisma) => ({
         streamId?: string;
         status?: string;
         dataStatus?: string;
+        academicSessionId?: string;
         sortBy?: string;
         sortOrder?: 'asc' | 'desc';
     }) {
@@ -55,6 +56,7 @@ export const createStudentService = (tx: any = prisma) => ({
             ...(Object.keys(sectionFilter).length > 0 && { section: sectionFilter }),
             ...(params?.status && { status: params.status as import('@prisma/client').StudentStatus }),
             ...(params?.dataStatus && { dataStatus: params.dataStatus as any }),
+            ...(params?.academicSessionId && { academicSessionId: params.academicSessionId }),
             ...(params?.search && {
                 OR: [
                     { name: { contains: params.search } },
@@ -326,7 +328,8 @@ export const createStudentService = (tx: any = prisma) => ({
             data: {
                 name: data.name,
                 admissionNumber: data.admissionNumber || null,
-                academicYear: data.academicYear || '2025-2026',
+                // Left out, the student is in the school's current year (config/academic-session-link.ts).
+                academicYear: data.academicYear || undefined,
                 fatherName: data.fatherName || null,
                 motherName: data.motherName || null,
                 guardianName: data.guardianName || null,
@@ -418,7 +421,7 @@ export const createStudentService = (tx: any = prisma) => ({
                     data: {
                         name: name.trim(),
                         admissionNumber: (data.admissionNumber as string) || null,
-                        academicYear: (data.academicYear as string) || '2025-2026',
+                        academicYear: (data.academicYear as string) || undefined,
                         fatherName: (data.fatherName as string) || null,
                         motherName: (data.motherName as string) || null,
                         guardianName: (data.guardianName as string) || null,

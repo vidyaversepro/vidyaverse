@@ -32,6 +32,7 @@ import {
     GraduationCap as GradCap,
     ClipboardList as ClipboardListIcon,
     Megaphone,
+    CalendarRange,
     BarChart3 as BarChart,
     Building,
     Fingerprint,
@@ -123,6 +124,7 @@ export const adminNavGroups: NavGroup[] = [
         title: 'System',
         items: [
             { label: 'Mobile App', icon: Smartphone, href: '/app/mobile-app', module: 'mobile_app' },
+            { label: 'Academic Year', icon: CalendarRange, href: '/app/academic-sessions' },
             { label: 'OAuth Clients', icon: KeyRound, href: '/app/oauth-clients' },
             { label: 'Settings', icon: Settings, href: '/app/settings' },
         ],

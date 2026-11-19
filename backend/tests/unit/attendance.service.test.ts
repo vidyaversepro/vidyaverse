@@ -4,6 +4,8 @@ import { attendanceService } from '../../src/modules/attendance/attendance.servi
 // Mock dependencies
 vi.mock('../../src/config/database', () => ({
     prisma: {
+        // F1 lock check: no session covers the test dates, so nothing is locked.
+        academicSession: { findFirst: vi.fn().mockResolvedValue(null) },
         section: { findFirst: vi.fn() },
         attendanceSession: {
             findFirst: vi.fn(),

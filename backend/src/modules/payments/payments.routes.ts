@@ -15,7 +15,10 @@ const paymentsRoutes: FastifyPluginAsync = async (fastify) => {
     preHandler: [fastify.requireInstitution],
     handler: async (request) => ({
       success: true,
-      data: await paymentsService.listFeeStructures(request.institutionId!),
+      data: await paymentsService.listFeeStructures(request.institutionId!, {
+        academicSessionId: typeof (request.query as Record<string, unknown>)?.academicSessionId === 'string'
+          ? (request.query as Record<string, string>).academicSessionId : undefined,
+      }),
     }),
   });
 

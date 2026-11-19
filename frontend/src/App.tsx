@@ -47,6 +47,7 @@ const TemplateNewPage = lazyPage(() => import('@/pages/templates/TemplateNewPage
 const TemplateEditorPage = lazyPage(() => import('@/pages/templates/TemplateEditorPage'));
 const GroupPhotosPage = lazyPage(() => import('@/pages/group-photos/GroupPhotosPage'));
 const SettingsPage = lazyPage(() => import('@/pages/settings/SettingsPage'));
+const AcademicSessionsPage = lazyPage(() => import('@/pages/academic-sessions/AcademicSessionsPage'));
 const ExamSchedulesPage = lazyPage(() => import('@/pages/hall-tickets/ExamSchedulesPage'));
 const HallTicketsPage = lazyPage(() => import('@/pages/hall-tickets/HallTicketsPage'));
 const LibraryCardsPage = lazyPage(() => import('@/pages/library-cards/LibraryCardsPage'));
@@ -320,6 +321,7 @@ export default function App() {
                         <Route path="transfer-certificates" element={<ErrorBoundary><Suspense fallback={<PageLoader />}><TransferCertificatesPage /></Suspense></ErrorBoundary>} />
                         <Route path="jobs" element={<ErrorBoundary><Suspense fallback={<PageLoader />}><JobDashboardPage /></Suspense></ErrorBoundary>} />
                         <Route path="settings" element={<SettingsPage />} />
+                        <Route path="academic-sessions" element={<AcademicSessionsPage />} />
                         <Route path="oauth-clients" element={<OAuthClientsPage />} />
                         <Route path="visionarium" element={<VisionariumPage />} />
                         <Route path="visionarium/test-series" element={<TestSeriesPage />} />

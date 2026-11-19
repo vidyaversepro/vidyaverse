@@ -47,7 +47,7 @@ describe('visiting card verification', () => {
         // An ordinary signed-in user from school B does the verifying.
         const viewer = await createTestUser(b.id, 'teacher');
         viewerCookie = (await createTestSession(viewer.id)).cookie;
-    });
+    }, 60_000); // three sign-ups, each waiting on the sign-up mail
 
     afterAll(async () => {
         for (const side of [a, b]) {

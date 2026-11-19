@@ -37,8 +37,8 @@ const hallTicketRoutes = async (fastify) => {
         preHandler: [fastify.requireInstitution],
         handler: async (request) => {
             const institutionId = request.institutionId;
-            const { status } = request.query;
-            const schedules = await getService(request).listExamSchedules(institutionId, status);
+            const { status, academicSessionId } = request.query;
+            const schedules = await getService(request).listExamSchedules(institutionId, status, academicSessionId);
             return {
                 success: true,
                 data: schedules,

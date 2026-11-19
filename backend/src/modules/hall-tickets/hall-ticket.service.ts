@@ -85,10 +85,11 @@ export const createHallTicketService = (tx: any = prisma) => ({
         return schedule;
     },
 
-    async listExamSchedules(institutionId: string, status?: string) {
+    async listExamSchedules(institutionId: string, status?: string, academicSessionId?: string) {
         const schedules = await tx.examSchedule.findMany({
             where: {
                 institutionId,
+                ...(academicSessionId && { academicSessionId }),
                 ...(status && { status: status as import('@prisma/client').ExamScheduleStatus }),
             },
             include: {

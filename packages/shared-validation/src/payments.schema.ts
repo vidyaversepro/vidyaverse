@@ -54,6 +54,7 @@ export const createFeeInvoiceSchema = z.object({
 export const listInvoicesQuerySchema = z.object({
   studentId: z.string().uuid().optional(),
   status: invoiceStatusSchema.optional(),
+  academicSessionId: z.string().uuid().optional(),
 });
 
 export type CreateFeeStructureInput = z.infer<typeof createFeeStructureSchema>;

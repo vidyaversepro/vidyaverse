@@ -2,6 +2,7 @@ import type { CceTermType } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { getTenantPrisma } from '../../lib/prisma-tenant.js';
 import { BadRequestError, NotFoundError } from '../../utils/errors.js';
+import { assertDateOpen, assertSessionOpen } from '../academic-sessions/locks.js';
 
 /** CBSE CCE grade bands for a percentage (0–100). */
 export function cbseGrade(percent: number): string {
@@ -18,6 +19,7 @@ export function cbseGrade(percent: number): string {
 export const gradebookService = {
   async createAssessment(institutionId: string, data: { sectionId: string; subjectName: string; name: string; termType: CceTermType; maxMarks?: number | string; weightage?: number; conductedOn?: string }) {
     const db = getTenantPrisma(institutionId);
+    await assertDateOpen(institutionId, data.conductedOn ?? new Date(), 'assessments');
     return db.cceAssessment.create({
       data: {
         institutionId,
@@ -44,8 +46,9 @@ export const gradebookService = {
   /** Enter (or update) a single student's mark; grade auto-computed against assessment maxMarks. */
   async enterMark(institutionId: string, data: { assessmentId: string; studentId: string; marksObtained: number | string; remarks?: string }) {
     const db = getTenantPrisma(institutionId);
-    const assessment = await db.cceAssessment.findFirst({ where: { id: data.assessmentId }, select: { id: true, maxMarks: true, status: true } });
+    const assessment = await db.cceAssessment.findFirst({ where: { id: data.assessmentId }, select: { id: true, maxMarks: true, status: true, academicSessionId: true } });
     if (!assessment) throw new NotFoundError('Assessment not found');
+    await assertSessionOpen(assessment.academicSessionId, 'marks');
 
     const obtained = Number(data.marksObtained);
     const max = Number(assessment.maxMarks) || 100;
@@ -74,8 +77,9 @@ export const gradebookService = {
    */
   async bulkEnterMarks(institutionId: string, assessmentId: string, marks: Array<{ studentId: string; marksObtained: number | string; remarks?: string }>) {
     const db = getTenantPrisma(institutionId);
-    const assessment = await db.cceAssessment.findFirst({ where: { id: assessmentId }, select: { id: true, maxMarks: true } });
+    const assessment = await db.cceAssessment.findFirst({ where: { id: assessmentId }, select: { id: true, maxMarks: true, academicSessionId: true } });
     if (!assessment) throw new NotFoundError('Assessment not found');
+    await assertSessionOpen(assessment.academicSessionId, 'marks');
     const max = Number(assessment.maxMarks) || 100;
 
     const byStudent = new Map<string, { marks: number; remarks: string | null }>();

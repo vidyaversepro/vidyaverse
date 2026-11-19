@@ -83,6 +83,7 @@ import { inventoryModule } from './modules/inventory/index.js';
 import { healthModule } from './modules/health/index.js';
 import { visitorModule } from './modules/visitor/index.js';
 import { gradebookModule } from './modules/gradebook/index.js';
+import { academicSessionsModule } from './modules/academic-sessions/index.js';
 import { assignmentsModule } from './modules/assignments/index.js';
 import { noticesModule } from './modules/notices/index.js';
 import { reportsModule } from './modules/reports/index.js';
@@ -485,6 +486,7 @@ export async function buildApp() {
     await fastify.register(healthModule);
     await fastify.register(visitorModule);
     await fastify.register(gradebookModule);
+    await fastify.register(academicSessionsModule);
     await fastify.register(assignmentsModule);
     await fastify.register(noticesModule);
     await fastify.register(reportsModule);

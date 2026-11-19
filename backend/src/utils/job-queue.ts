@@ -12,6 +12,7 @@ export const QUEUE_NAMES = {
     VISITING_CARD_GENERATION: 'visiting-card-generation',
     PHOTO_ZIP_IMPORT: 'photo-zip-import',
     MONTHLY_USAGE_RESET: 'monthly-usage-reset',
+    ACADEMIC_SESSION_LINK: 'academic-session-link',
 } as const;
 
 // Job data types
