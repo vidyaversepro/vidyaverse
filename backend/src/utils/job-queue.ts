@@ -103,7 +103,11 @@ export function createWorker<T = unknown, R = unknown>(
         // connection; duplicate() otherwise inherits the app client's value.
         connection: redis.duplicate({ maxRetriesPerRequest: null }),
         concurrency: options.concurrency ?? 5,
-        lockDuration: options.lockDuration,
+        // Only when given: BullMQ merges `{ ...defaults, ...opts }`, so an explicit
+        // `lockDuration: undefined` wiped its 30 s default, and the stalled-job
+        // check sent nil to Redis every 30 s ("Lua redis lib command arguments
+        // must be strings or integers", logged as "Worker error: ...").
+        ...(options.lockDuration !== undefined ? { lockDuration: options.lockDuration } : {}),
     });
 
     worker.on('completed', (job) => {

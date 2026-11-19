@@ -12,10 +12,13 @@ import fastifyCsrf from '@fastify/csrf-protection';
 import fastifyWebsocket from '@fastify/websocket';
 
 
-import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio } from './config/index.js';
+import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio, prisma, getRedisClient } from './config/index.js';
 import { registerPrivateReferenceSigning } from './utils/storage-access.js';
 import { applyRouteRateLimits } from './config/rate-limits.js';
 import { recordRouteInventory } from './utils/route-inventory.js';
+import { genRequestId, registerRequestId } from './observability/request-id.js';
+import { checkReadiness } from './observability/readiness.js';
+import { REDACT_PATHS } from './observability/redact.js';
 import Redis from 'ioredis';
 
 /** Dedicated connection for the rate limiter: short timeouts, no offline queue. */
@@ -101,6 +104,18 @@ export async function buildApp() {
     const fastify = Fastify({
         logger: {
             level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+            // Same redaction as utils/logger.ts: Fastify's request logger is a
+            // separate pino instance and would otherwise log emails and tokens.
+            redact: { paths: REDACT_PATHS, censor: '[REDACTED]' },
+            serializers: {
+                // No query strings in access logs: the chat socket carries its
+                // session as ?token=, OAuth callbacks carry codes.
+                req: (req: { method: string; url: string; ip?: string }) => ({
+                    method: req.method,
+                    url: req.url.split('?')[0],
+                    remoteAddress: req.ip,
+                }),
+            },
         },
         bodyLimit: env.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
         // Behind Traefik (and optionally Cloudflare) the socket peer is the proxy.
@@ -114,16 +129,14 @@ export async function buildApp() {
         // Document verification tokens in /api/v1/verify/:token are ~120 chars;
         // the default (100) made every one of them a 404.
         maxParamLength: 256,
+        // Unique per request (Fastify's own "req-1" restarts at every boot);
+        // returned as X-Request-Id and in error bodies. See observability/request-id.ts.
+        genReqId: genRequestId,
     });
 
     // Capture unhandled route errors to Sentry/GlitchTip (no-op without SENTRY_DSN).
     Sentry.setupFastifyErrorHandler(fastify);
-
-    // Deliberately throws so error tracking can be verified end-to-end. Public
-    // (no auth preHandler). Safe to remove once GlitchTip wiring is confirmed.
-    fastify.get('/debug-sentry', async () => {
-        throw new Error('GlitchTip test error — vidyaverse-backend (safe to ignore)');
-    });
+    registerRequestId(fastify);
 
     // Inline Zod validator — replaces fastify-type-provider-zod (incompatible with Fastify v4).
     // Duck-types the schema object: if it has .safeParse(), treat it as a Zod schema.
@@ -268,6 +281,7 @@ export async function buildApp() {
     // ─────────────────────────────────────────────────────────────────────────
     const PUBLIC_EXACT = new Set<string>([
         '/health',
+        '/health/ready',
         '/api/v1/system/health',
         '/test-ping',
     ]);
@@ -322,6 +336,19 @@ export async function buildApp() {
         status: 'ok',
         timestamp: new Date().toISOString(),
     }));
+
+    // Readiness — the uptime monitor's check: database and Redis answer within
+    // 2 s each, or 503. /health above stays dependency-free for Docker.
+    fastify.get('/health/ready', async (_request, reply) => {
+        const report = await checkReadiness([
+            { name: 'database', run: () => prisma.$queryRawUnsafe('SELECT 1') },
+            { name: 'redis', run: () => getRedisClient().ping() },
+        ]);
+        return reply
+            .status(report.status === 'ok' ? 200 : 503)
+            .header('Cache-Control', 'no-store')
+            .send(report);
+    });
 
     // Static file serving for uploaded assets (local dev fallback for MinIO)
     fastify.get('/uploads/*', async (request, reply) => {

@@ -5582,6 +5582,15 @@
             }
           }
         },
+        "/health/ready": {
+          "get": {
+            "responses": {
+              "{}": {
+                "description": "string"
+              }
+            }
+          }
+        },
         "/test-ping": {
           "get": {
             "responses": {
@@ -5646,6 +5655,23 @@
     "shape": {
       "status": "string",
       "timestamp": "datetime"
+    }
+  },
+  "GET /health/ready": {
+    "status": 200,
+    "as": "main_admin",
+    "shape": {
+      "checks": {
+        "database": {
+          "ms": "number",
+          "ok": "boolean"
+        },
+        "redis": {
+          "ms": "number",
+          "ok": "boolean"
+        }
+      },
+      "status": "string"
     }
   },
   "GET /test-ping": {

@@ -9,5 +9,6 @@ import type { FastifyCorsOptions } from '@fastify/cors';
 export const CORS_METHODS = ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'];
 
 export function corsOptions(origin: FastifyCorsOptions['origin']): FastifyCorsOptions {
-    return { origin, credentials: true, methods: CORS_METHODS };
+    // X-Request-Id: the frontend reads it to show next to an error message.
+    return { origin, credentials: true, methods: CORS_METHODS, exposedHeaders: ['x-request-id'] };
 }

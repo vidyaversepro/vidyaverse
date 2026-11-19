@@ -38,7 +38,8 @@
     "shape": {
       "error": {
         "code": "string",
-        "message": "string"
+        "message": "string",
+        "requestId": "string"
       },
       "success": "boolean"
     }

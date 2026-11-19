@@ -55,8 +55,7 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.get('/me/student', {
         preHandler: [fastify.authenticate],
         handler: async (request, reply) => {
-            request.log.info({ user: request.user }, '/me/student called with user');
-            console.log('DEBUG /me/student user:', request.user);
+            request.log.debug({ userId: request.user.userId }, '/me/student');
             const student = await prisma.student.findUnique({
                 where: { userId: request.user.userId },
                 select: {
