@@ -38,9 +38,16 @@ export const assignmentsService = {
   /** Student submission. Auto-flags 'late' when past the assignment due date. */
   async submit(institutionId: string, assignmentId: string, data: { studentId: string; content?: string; attachmentUrl?: string }) {
     const db = getTenantPrisma(institutionId);
-    const assignment = await db.assignment.findFirst({ where: { id: assignmentId }, select: { id: true, dueDate: true, status: true } });
+    const assignment = await db.assignment.findFirst({ where: { id: assignmentId }, select: { id: true, dueDate: true, status: true, sectionId: true } });
     if (!assignment) throw new NotFoundError('Assignment not found');
     if (assignment.status === 'draft') throw new ValidationError('Assignment is not yet published');
+    // The student comes from the request, so it must be this school's and in the
+    // assignment's section (the tenant client limits the lookup to this school).
+    const student = await db.student.findFirst({ where: { id: data.studentId }, select: { sectionId: true } });
+    if (!student) throw new NotFoundError('Student not found');
+    if (student.sectionId !== assignment.sectionId) {
+      throw new ValidationError("This student is not in the assignment's section");
+    }
 
     const isLate = assignment.dueDate ? new Date() > assignment.dueDate : false;
     return db.assignmentSubmission.upsert({
