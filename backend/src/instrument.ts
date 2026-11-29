@@ -1,4 +1,24 @@
 import * as Sentry from '@sentry/node';
+import { scrubText } from './utils/log.js';
+
+// Students are minors: a report keeps the error, its stack, the request method and the request_id
+// tag, and nothing else about the request or the person (no body, query string, cookies, headers,
+// IP or user). Emails and long numbers are removed from the error text.
+export function scrubEvent<T extends Sentry.ErrorEvent>(event: T): T {
+  if (event.request) {
+    event.request = {
+      method: event.request.method,
+      url: event.request.url?.split('?')[0],
+    };
+  }
+  delete event.user;
+  delete event.breadcrumbs;
+  if (event.message) event.message = scrubText(event.message, 500);
+  for (const ex of event.exception?.values ?? []) {
+    if (ex.value) ex.value = scrubText(ex.value, 500);
+  }
+  return event;
+}
 
 // Initialise error tracking as early as possible. This module is imported at the
 // very top of index.ts — before anything else — so Sentry can instrument the
@@ -20,7 +40,7 @@ if (process.env.SENTRY_DSN) {
       if (typeof status === 'number' && status >= 400 && status < 500) {
         return null;
       }
-      return event;
+      return scrubEvent(event);
     },
   });
 }

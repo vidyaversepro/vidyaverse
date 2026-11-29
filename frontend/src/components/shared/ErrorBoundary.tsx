@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import * as Sentry from '@sentry/react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 interface Props {
@@ -9,24 +10,36 @@ interface Props {
 interface State {
     hasError: boolean;
     error: Error | null;
+    ref: string | null;
+}
+
+/** 8 random hex characters shown to the user and sent with the report. */
+function newErrorRef(): string {
+    const bytes = new Uint8Array(4);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export class ErrorBoundary extends Component<Props, State> {
     public state: State = {
         hasError: false,
         error: null,
+        ref: null,
     };
 
     public static getDerivedStateFromError(error: Error): State {
-        return { hasError: true, error };
+        return { hasError: true, error, ref: newErrorRef() };
     }
 
     public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.error('[ErrorBoundary] Uncaught error:', error, errorInfo);
+        // Reported to the existing error tracker (a no-op when VITE_SENTRY_DSN is not set) with the
+        // reference shown to the user, so "ref 3f9a..." can be found there.
+        Sentry.captureException(error, { tags: { ref: this.state.ref ?? undefined } });
     }
 
     private handleReset = () => {
-        this.setState({ hasError: false, error: null });
+        this.setState({ hasError: false, error: null, ref: null });
     };
 
     public render() {
@@ -51,6 +64,9 @@ export class ErrorBoundary extends Component<Props, State> {
                             <pre className="mt-2 p-3 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs text-left text-red-600 dark:text-red-400 overflow-auto max-h-32">
                                 {this.state.error.message}
                             </pre>
+                        )}
+                        {this.state.ref && (
+                            <p className="text-xs text-gray-400">Reference: {this.state.ref}</p>
                         )}
                         <button
                             onClick={this.handleReset}

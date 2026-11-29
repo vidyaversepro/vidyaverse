@@ -3,32 +3,37 @@ import fp from 'fastify-plugin';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/errors.js';
-import { logger } from '../utils/logger.js';
+import { errorFields, log } from '../utils/log.js';
 
 const errorHandlerPlugin: FastifyPluginAsync = async (fastify) => {
     fastify.setErrorHandler((error: FastifyError | AppError, request, reply) => {
-        // Log the error
-        logger.error({
-            err: {
-                message: error.message,
-                stack: error.stack,
-                code: 'code' in error ? String((error as unknown as Record<string, unknown>).code) : undefined,
-            },
-            req: {
+        // Unexpected failures (5xx) leave one JSON log line and get a reference in the response, so a
+        // user's "ref 3f9a..." finds this exact failure. Expected 4xx errors are not logged here (the
+        // request log already records their status). Never logs the URL, query, body or IP.
+        const ref = String(request.id);
+        const logServerError = (status: number) => {
+            if (status < 500) return;
+            const route = (request.routeOptions as { url?: string } | undefined)?.url;
+            log('error', 'api error', {
+                ref,
                 method: request.method,
-                url: request.url,
-                ip: request.ip,
-            },
-        });
+                route: route ?? 'unmatched',
+                status,
+                code: 'code' in error ? String((error as unknown as Record<string, unknown>).code) : undefined,
+                ...errorFields(error),
+            });
+        };
 
         // Handle AppError (our custom errors)
         if (error instanceof AppError) {
+            logServerError(error.statusCode);
             return reply.status(error.statusCode).send({
                 success: false,
                 error: {
                     message: error.message,
                     code: error.code,
                     details: error.details,
+                    ...(error.statusCode >= 500 ? { ref } : {}),
                 },
             });
         }
@@ -97,11 +102,13 @@ const errorHandlerPlugin: FastifyPluginAsync = async (fastify) => {
 
         // Default 500 error
         const statusCode = error.statusCode || 500;
+        logServerError(statusCode);
         return reply.status(statusCode).send({
             success: false,
             error: {
                 message: statusCode === 500 ? 'Internal server error' : error.message,
                 code: 'INTERNAL_ERROR',
+                ...(statusCode >= 500 ? { ref } : {}),
             },
         });
     });

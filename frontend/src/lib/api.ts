@@ -53,6 +53,14 @@ api.interceptors.response.use(
             );
         }
 
+        // Server faults carry a reference (see the backend error handler). Put it on the message
+        // wherever the page already shows it, so a user can quote it to support.
+        const failure = error.response.data?.error;
+        if (error.response.status >= 500 && failure && typeof failure.message === 'string' && typeof failure.ref === 'string') {
+            error.apiRef = failure.ref;
+            if (!failure.message.includes(failure.ref)) failure.message = `${failure.message} (ref ${failure.ref})`;
+        }
+
         return Promise.reject(error);
     }
 );

@@ -42,6 +42,17 @@ if (import.meta.env.VITE_SENTRY_DSN) {
         tracesSampleRate: 0,
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 0,
+        // Students are minors: keep the error and its stack, drop page URLs with query strings,
+        // user details and breadcrumbs, and remove emails and long numbers from the text.
+        beforeSend(event) {
+            const clean = (t: string) =>
+                t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]').replace(/\d{6,}/g, '[number]');
+            if (event.request) event.request = { url: event.request.url?.split('?')[0] };
+            delete event.user;
+            delete event.breadcrumbs;
+            for (const ex of event.exception?.values ?? []) if (ex.value) ex.value = clean(ex.value);
+            return event;
+        },
     });
 }
 

@@ -15,6 +15,8 @@ import fastifyWebsocket from '@fastify/websocket';
 import { env, connectDatabase, disconnectDatabase, connectRedis, disconnectRedis, initializeMinio } from './config/index.js';
 import { authPlugin, rbacPlugin, errorHandlerPlugin } from './plugins/index.js';
 import { logger } from './utils/logger.js';
+import { requestIdFrom } from './utils/request-id.js';
+import observabilityPlugin from './plugins/observability.plugin.js';
 
 // Validation: see packages/shared-validation/
 
@@ -85,9 +87,18 @@ export async function buildApp() {
     const fastify = Fastify({
         logger: {
             level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+            // Request log lines carry the method and path only, never the query string.
+            serializers: {
+                req: (req) => ({ method: req.method, url: String(req.url ?? '').split('?')[0] }),
+            },
         },
+        // x-request-id from the proxy is kept if it looks like an id, otherwise a new one is made.
+        requestIdHeader: false,
+        genReqId: (req) => requestIdFrom(req.headers['x-request-id']),
         bodyLimit: env.MAX_UPLOAD_SIZE_MB * 1024 * 1024,
     });
+
+    await fastify.register(observabilityPlugin);
 
     // Capture unhandled route errors to Sentry/GlitchTip (no-op without SENTRY_DSN).
     Sentry.setupFastifyErrorHandler(fastify);
