@@ -7,3 +7,7 @@ services:
     command: --config /etc/livekit.yaml
     restart: unless-stopped
     network_mode: "host"
+    environment:
+      # "<api-key>: <api-secret>" — set in Coolify, never committed. Must match the
+      # backend's LIVEKIT_API_KEY and LIVEKIT_API_SECRET.
+      - LIVEKIT_KEYS=${LIVEKIT_KEYS:?LIVEKIT_KEYS must be set}

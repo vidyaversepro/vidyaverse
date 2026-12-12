@@ -11,8 +11,10 @@ rtc:
   udp_port: 50000
   # Advertise the VPS public IP in ICE candidates so browsers can reach media.
   use_external_ip: true
-keys:
-  6be81eac462eefbe0df8abfb9a22530deab34a52249dd93e: 6f2de52ab0e4f2a18530312a406d993458dd65c4bdb0dec7
+# API key and secret are NOT kept in this file. LiveKit reads them from the
+# LIVEKIT_KEYS environment variable, format "<api-key>: <api-secret>", set in
+# Coolify (see livekit.yml). The backend uses the same pair as LIVEKIT_API_KEY
+# and LIVEKIT_API_SECRET.
 logging:
   json: false
   level: info
