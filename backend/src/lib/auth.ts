@@ -36,7 +36,7 @@ const trustedOrigins = [
 const baseConfig = {
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    database: prismaAdapter(prisma, { provider: 'mysql' }),
+    database: prismaAdapter(prisma, { provider: 'postgresql' }),
     emailAndPassword: {
         enabled: true,
         // Vidyaverse is the identity provider for Book Buddy and Study Buddy, and
