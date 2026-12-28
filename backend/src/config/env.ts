@@ -108,6 +108,10 @@ const envSchema = z.object({
 
     // Better Auth
     BETTER_AUTH_URL: z.string().default('http://localhost:3002'),
+    // "Continue with Google". Inert until both are set; the redirect URI to authorise in Google
+    // Cloud is ${BETTER_AUTH_URL}/api/auth/callback/google.
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
 
     // OIDC Provider (Phase 2 — federation). When OIDC_ENABLED=false the plugin is

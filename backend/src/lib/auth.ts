@@ -2,10 +2,11 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { jwt } from 'better-auth/plugins/jwt';
 import { oidcProvider } from 'better-auth/plugins/oidc-provider';
+import { emailOTP } from 'better-auth/plugins/email-otp';
 import { prisma } from '../config/database.js';
 import { sendEmail } from '../utils/mailer.js';
 import { env } from '../config/env.js';
-import { passwordResetEmail, welcomeEmail, verifyEmailEmail } from '../utils/email-templates.js';
+import { passwordResetEmail, welcomeEmail, verifyEmailEmail, signInCodeEmail, SIGN_IN_CODE_MINUTES } from '../utils/email-templates.js';
 import { resolveOidcClaims } from '../modules/oidc/claims-resolver.js';
 import { hashClientSecret } from '../modules/oidc/client-secret-hash.js';
 import { normaliseEmail } from './email/normalise.js';
@@ -24,6 +25,7 @@ const trustedOrigins = [
     'http://127.0.0.1:5174',
     'https://vgraphics.in',
     'https://api.vgraphics.in',
+    'https://vidyaverse.vpd.ceo',
     ...(env.PDLMS_ORIGIN ? [env.PDLMS_ORIGIN] : []),
     ...(env.DCP_ORIGIN ? [env.DCP_ORIGIN] : []),
 ];
@@ -113,15 +115,52 @@ const baseConfig = {
             '/forget-password': { window: 900, max: 5 },
             '/reset-password': { window: 900, max: 8 },
             '/send-verification-email': { window: 900, max: 5 },
+            // Email sign-in codes: few sends (each one is an email), a handful of guesses per minute.
+            '/email-otp/send-verification-otp': { window: 900, max: 5 },
+            '/sign-in/email-otp': { window: 60, max: 8 },
         },
     },
+    // "Continue with Google", only when real credentials are set (an unregistered provider
+    // would send people to Google with no client id). Google has verified the address, which is
+    // what requireEmailVerification asks of a password sign-up, so a Google sign-up may create
+    // the account unless registration is switched off (ENABLE_REGISTRATION=false).
+    socialProviders:
+        env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+            ? {
+                  google: {
+                      clientId: env.GOOGLE_CLIENT_ID,
+                      clientSecret: env.GOOGLE_CLIENT_SECRET,
+                      disableSignUp: !env.ENABLE_REGISTRATION,
+                  },
+              }
+            : {},
     trustedOrigins,
 } satisfies BetterAuthOptions;
 
 // OIDC provider is opt-in via OIDC_ENABLED so existing dev/test environments
 // keep their behaviour. When enabled, Vidyaverse becomes an Identity Provider
 // for PDLMS and DigiClassroom (see docs/identity-federation-design.md).
-const plugins = env.OIDC_ENABLED
+// Sign in with a 6-digit code emailed from vpd.ceo (Resend, EMAIL_FROM). Existing accounts only:
+// new accounts still come through sign-up (with its verification email) or Google, and an
+// unknown address gets the same "code sent" answer and no email. A send failure is logged, not
+// thrown, so it cannot answer differently from the unknown-address case.
+const emailCodePlugin = emailOTP({
+    otpLength: 6,
+    expiresIn: SIGN_IN_CODE_MINUTES * 60,
+    allowedAttempts: 5,
+    storeOTP: 'hashed',
+    disableSignUp: true,
+    sendVerificationOTP: async ({ email, otp, type }) => {
+        const mail = signInCodeEmail(otp, type);
+        try {
+            await sendEmail(email, mail.subject, mail.html);
+        } catch (err) {
+            console.error('[auth] sign-in code email failed:', (err as Error).message);
+        }
+    },
+});
+
+const oidcPlugins = env.OIDC_ENABLED
     ? [
           jwt({
               jwks: {
@@ -158,6 +197,8 @@ const plugins = env.OIDC_ENABLED
           }),
       ]
     : [];
+
+const plugins = [emailCodePlugin, ...oidcPlugins];
 
 export const auth = betterAuth({
     ...baseConfig,

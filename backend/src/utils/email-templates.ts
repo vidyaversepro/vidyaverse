@@ -169,6 +169,36 @@ export function verifyEmailEmail(name: string, verifyLink: string): string {
     );
 }
 
+/** Minutes a sign-in code lasts. lib/auth.ts uses this for the emailOTP plugin, so the email never promises a different time. */
+export const SIGN_IN_CODE_MINUTES = 10;
+
+type CodePurpose = 'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
+const CODE_PURPOSE: Record<CodePurpose, string> = {
+    'sign-in': 'Use this code to sign in to Vidyaverse Pro.',
+    'email-verification': 'Use this code to confirm your email address on Vidyaverse Pro.',
+    'forget-password': 'Use this code to reset your Vidyaverse Pro password.',
+    'change-email': 'Use this code to confirm your new email address on Vidyaverse Pro.',
+};
+const escapeHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** A 6-digit code emailed for passwordless sign-in (better-auth emailOTP). */
+export function signInCodeEmail(code: string, purpose: CodePurpose): { subject: string; html: string } {
+    const line = CODE_PURPOSE[purpose];
+    const safe = escapeHtml(code);
+    return {
+        subject: `${code} is your Vidyaverse Pro code`,
+        html: emailLayout(
+            `${heading('Your Vidyaverse Pro code')}
+        ${para(escapeHtml(line))}
+        <p style="font-size:32px;letter-spacing:8px;font-weight:700;margin:0 0 16px;color:${BRAND.ink}">${safe}</p>
+        ${note(`It works once and expires in ${SIGN_IN_CODE_MINUTES} minutes.`)}
+        ${note('If you did not ask for it, ignore this email: nobody can sign in without the code.')}`,
+            `${safe} is your Vidyaverse Pro code`
+        ),
+    };
+}
+
 /** Welcome / signup email. */
 export function welcomeEmail(name: string): string {
     const loginUrl = `${(env.FRONTEND_URL || 'https://vidyaverse.vinstitution.com').replace(/\/$/, '')}/login`;
