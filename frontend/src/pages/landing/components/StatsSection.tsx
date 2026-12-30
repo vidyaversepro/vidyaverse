@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 
 /* Reference-matching animated counter with easeOut. */
 function useCounter(target: number, suffix = '', duration = 2000) {
-    const [value, setValue] = useState(0);
+    const [value, setValue] = useState(target);
     const ref = useRef<HTMLDivElement>(null);
     const done = useRef(false);
 

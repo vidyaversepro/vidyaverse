@@ -65,7 +65,7 @@ export function AuthShell({ statusIcon, statusTone, statusBg, heading, sub, info
                 </div>
 
                 <div className="relative text-[12.5px] opacity-70 font-semibold">
-                    Trusted by 240+ institutions across India
+                    For schools, colleges and coaching institutes
                 </div>
             </div>
 

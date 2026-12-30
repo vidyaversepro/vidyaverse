@@ -7,15 +7,15 @@ const useCases = [
     {
         icon: GraduationCap,
         title: 'Admission Season Rush',
-        desc: '"We admit 500+ students in 2 weeks. ID cards used to take days. Now it\'s done in 30 minutes with bulk upload."',
-        stat: '95% faster',
+        desc: 'Upload the whole admission list once. Records are created together, and ID cards are printed in one batch.',
+        stat: 'Bulk upload',
         color: 'var(--ink-peacock)',
         rgbVar: '--peacock-teal-rgb',
     },
     {
         icon: Trophy,
         title: 'Award Day Ceremonies',
-        desc: '"Need 200 certificates for annual day? Choose template, select students, generate. Parents love how professional they look."',
+        desc: 'Certificates for annual day: choose a template, select the students and generate them together.',
         stat: '3-click generation',
         color: 'var(--ink-indigo)',
         rgbVar: '--indigo-rgb',
@@ -23,32 +23,32 @@ const useCases = [
     {
         icon: ClipboardList,
         title: 'Exam Time Chaos',
-        desc: '"Hall tickets with seat numbers, marksheets with auto-calculated grades — all from one dashboard. Zero manual errors."',
-        stat: 'Zero errors',
+        desc: 'Hall tickets with seat numbers, and marksheets with grades worked out for you, from one dashboard.',
+        stat: 'Grades worked out',
         color: 'var(--ink-clay)',
         rgbVar: '--deep-saffron-rgb',
     },
     {
         icon: Camera,
         title: 'Photo Day Workflow',
-        desc: '"Upload one group photo, AI extracts individual faces, auto-assigns to student profiles. What took 3 days now takes 20 minutes."',
-        stat: '10× faster',
+        desc: 'Upload one group photo. AI finds each face and suggests the matching student for you to confirm.',
+        stat: 'AI face matching',
         color: 'var(--ink-teal)',
         rgbVar: '--teal-rgb',
     },
     {
         icon: Users,
         title: 'Parent Communication',
-        desc: '"Auto-generated portfolios with QR codes. Parents scan and see grades, certificates — all in one place. No more manual reports."',
-        stat: '100% transparency',
+        desc: 'Notices, fee reminders and payment links reach parents on WhatsApp, from the same record the school keeps.',
+        stat: 'On WhatsApp',
         color: 'var(--ink-lotus)',
         rgbVar: '--lotus-pink-rgb',
     },
     {
         icon: BookOpen,
         title: 'Transfer Season',
-        desc: '"Transfer certificates with tamper-proof records and digital verification. No more lost paperwork."',
-        stat: 'Fully digital',
+        desc: 'Transfer certificates carry a signed QR code. Another school can scan it and check it, without a login.',
+        stat: 'Signed QR',
         color: 'var(--ink-kumkum)',
         rgbVar: '--brand-rgb',
     },
@@ -66,16 +66,16 @@ export default function UseCases() {
                     className="text-center max-w-[720px] mx-auto mb-14"
                 >
                     <span className="text-xs font-bold tracking-[0.16em] uppercase" style={{ color: 'var(--brand)' }}>
-                        Real impact
+                        Through the school year
                     </span>
                     <h2
                         className="my-3.5 leading-[1.08] text-[clamp(30px,5.2vw,54px)]"
                         style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
                     >
-                        Real problems. Real solutions.
+                        The busy days, made simpler.
                     </h2>
                     <p className="leading-[1.6] text-[clamp(15px,2vw,19px)] [text-wrap:pretty]" style={{ color: 'var(--text2)' }}>
-                        See how institutions like yours save hours every week with Vidyaverse.
+                        What Vidyaverse does for your office when the work comes all at once.
                     </p>
                 </motion.div>
 
@@ -111,7 +111,7 @@ export default function UseCases() {
                             <h3 className="text-[19px] font-extrabold mb-2.5" style={{ color: 'var(--text)' }}>
                                 {uc.title}
                             </h3>
-                            <p className="text-[13.5px] leading-[1.6] italic" style={{ color: 'var(--text2)' }}>
+                            <p className="text-[13.5px] leading-[1.6]" style={{ color: 'var(--text2)' }}>
                                 {uc.desc}
                             </p>
                         </motion.div>
